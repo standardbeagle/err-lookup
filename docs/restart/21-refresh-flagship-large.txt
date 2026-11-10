@@ -1,0 +1,24 @@
+# Restart batch — see docs/RESTART-PLAN.md. One owner/repo per line, worked in
+# file order by `scripts/restart-session.sh <config> <this file>`.
+#
+# Full re-analysis (run with --force) of the 18 flagship libraries with more
+# than 1,500 source files, smallest first, 9,115 records today. Decide on
+# these one at a time: any of them can use a week's allowance on its own.
+prisma/prisma
+openai/openai-python
+rails/rails
+langchain-ai/langchain
+facebook/react
+laravel/framework
+netty/netty
+angular/angular
+dotnet/efcore
+huggingface/transformers
+pnpm/pnpm
+golang/go
+spring-projects/spring-boot
+vercel/next.js
+spring-projects/spring-framework
+kubernetes/kubernetes
+symfony/symfony
+nodejs/node

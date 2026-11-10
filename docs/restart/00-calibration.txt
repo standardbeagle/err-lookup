@@ -1,0 +1,10 @@
+# Restart batch — see docs/RESTART-PLAN.md. One owner/repo per line, worked in
+# file order by `scripts/restart-session.sh <config> <this file>`.
+#
+# The three repos every model comparison in docs/ was run on. Run with --force
+# against a throwaway database (ERRLOOKUP_DB), once per bulk config, before any
+# corpus work: it measures cost per record on the account and completes the
+# comparison the 2026-09-10 evaluation left at one repo.
+fastapi/fastapi
+nestjs/nest
+tokio-rs/tokio

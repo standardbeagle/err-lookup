@@ -1,0 +1,85 @@
+# Restart batch — see docs/RESTART-PLAN.md. One owner/repo per line, worked in
+# file order by `scripts/restart-session.sh <config> <this file>`.
+#
+# Full re-analysis (run with --force) of 72 widely used libraries already
+# published, smallest first, 11,828 records today. These are the libraries a
+# pasted error is most likely to come from, and several are missing their
+# best-known messages (axios has no "Request failed with status code", clap
+# none of its argument errors, sqlalchemy and okhttp none of theirs): the
+# 2026-11 search test set could find no record to aim at.
+#
+# Limited to repos of at most 1,500 source files. The larger flagships
+# (kubernetes, golang/go, nodejs/node, terraform, next.js, ...) are in
+# 21-refresh-flagship-large.txt.
+expressjs/express
+tj/commander.js
+auth0/node-jsonwebtoken
+node-fetch/node-fetch
+spf13/cobra
+psf/requests
+encode/httpx
+reduxjs/redux
+pallets/flask
+sindresorhus/got
+serde-rs/json
+seanmonstar/reqwest
+fastify/fastify
+gin-gonic/gin
+serde-rs/serde
+brianc/node-postgres
+aio-libs/aiohttp
+DapperLib/Dapper
+go-gorm/gorm
+guzzle/guzzle
+hyperium/hyper
+heartcombo/devise
+axios/axios
+jekyll/jekyll
+google/gson
+serilog/serilog
+sidekiq/sidekiq
+clap-rs/clap
+redis/redis-py
+scrapy/scrapy
+colinhacks/zod
+knex/knex
+python-poetry/poetry
+square/retrofit
+docker/compose
+pytest-dev/pytest
+actix/actix-web
+pydantic/pydantic
+sqlalchemy/sqlalchemy
+puppeteer/puppeteer
+npm/cli
+Automattic/mongoose
+composer/composer
+vuejs/core
+celery/celery
+pandas-dev/pandas
+rust-lang/cargo
+sequelize/sequelize
+pypa/pip
+square/okhttp
+sveltejs/svelte
+eslint/eslint
+App-vNext/Polly
+tokio-rs/tokio
+fastapi/fastapi
+grpc/grpc-go
+typeorm/typeorm
+vitest-dev/vitest
+FasterXML/jackson-databind
+ansible/ansible
+numpy/numpy
+redis/node-redis
+microsoft/TypeScript
+jestjs/jest
+webpack/webpack
+babel/babel
+microsoft/playwright
+django/django
+JamesNK/Newtonsoft.Json
+nestjs/nest
+vitejs/vite
+hashicorp/terraform
