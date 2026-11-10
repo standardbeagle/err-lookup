@@ -495,7 +495,11 @@ describe("error search", () => {
   it("builds a /search/ page that reads the q parameter", () => {
     const html = readFileSync(resolve(dist, "search", "index.html"), "utf8");
     expect(html).toContain('URLSearchParams(location.search).get("q")');
-    expect(html).toContain("/api/search?limit=25&q=");
+    // Ten: past the first few rows the list is word-overlap matches.
+    expect(html).toContain("/api/search?limit=10&q=");
+    // The API's matchType values are shown as words a visitor can act on.
+    for (const type of ["exact-code", "pattern", "fuzzy"]) expect(html).toContain(type);
+    expect(html).toContain("similar wording");
     // Degrades to something actionable rather than a blank page.
     expect(html).toContain("<noscript>");
   });
@@ -760,6 +764,13 @@ describe("what the 2026-11 site review found", () => {
     expect(txt).toContain("@standardbeagle/errlookup-mcp");
     expect(txt).not.toMatch(/— 0 errors/);
     expect(txt).not.toMatch(/— 1 errors/);
+  });
+
+  it("documents the search response and every match type on the API page", () => {
+    const html = readFileSync(resolve(dist, "api-docs", "index.html"), "utf8");
+    for (const word of ["matchType", "exact-code", "pattern", "fuzzy", "datasetVersion", "/data/search/"]) {
+      expect(html, word).toContain(word);
+    }
   });
 
 });

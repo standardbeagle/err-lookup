@@ -7,6 +7,9 @@ const examples = [
   { path: "/data/index-{n}.json.gz", desc: "Compact search index (gzip), split into parts of at most 20 MiB — one record per error, all repos. manifest.json lists every part." },
   { path: "/data/repos.json", desc: "RepoEntry[] — the list of analyzed repos." },
   { path: "/data/repos/{owner}/{name}.json", desc: "Full ErrorEntry[] for one repo." },
+  { path: "/data/search/…", desc: "The sharded search index the API and the MCP server query: summary.json, codes.json, norms.json, repos.json, tokens/{00-ff}.json, ids/{00-ff}.json, meta/{n}.json. A query reads a handful of these, never the whole index." },
+  { path: "/data/tags.json", desc: "Background error families with record and repo counts — what /api/tags serves." },
+  { path: "/data/info/index.json", desc: "The background articles, one row each; /data/info/{slug}.json is the article." },
 ];
 ---
 <Base title="API & Dataset — ErrLookup" description="The static JSON dataset is the contract between the site and the MCP server.">
@@ -24,7 +27,31 @@ const examples = [
       <tr><td><code>GET /api/tags</code></td><td>Background error families with record and repo counts, and the article covering each. <code>?uncovered=1</code> returns only the families with no article yet, largest first; <code>?minErrors=n</code> and <code>?limit=n</code> narrow the list.</td></tr>
     </tbody>
   </table>
-  <pre>curl "https://errors.standardbeagle.com/api/search?q=Request+failed+with+status+code+404"</pre>
+  <pre>curl "https://errors.standardbeagle.com/api/search?q=Error:+No+default+engine+was+specified+and+no+extension+was+provided."</pre>
+  <p>Pass the message as it was printed — the exception class in front, your own paths and values, a stack trace underneath are all expected. <code>message</code> is accepted as an alias of <code>q</code>. A search answers:</p>
+  <pre>{`{
+  "matches": [
+    {
+      "id": "d9fd5aafaca0abe4",
+      "repo": "expressjs/express",
+      "code": null,
+      "message": "No default engine was specified and no extension was provided.",
+      "score": 0.95,
+      "matchType": "pattern",
+      "url": "https://errors.standardbeagle.com/expressjs/express/no-default-engine-was-specified-and-no-extension-w/"
+    }
+  ],
+  "datasetVersion": "${m.datasetVersion}"
+}`}</pre>
+  <table>
+    <thead><tr><th><code>matchType</code></th><th><code>score</code></th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>exact-code</code></td><td>1</td><td>An error code in the input (<code>ERR_BAD_RESPONSE</code>, <code>ECONNREFUSED</code>) equals the record's. Records sharing a code are ordered by how well their message fits the rest of the input.</td></tr>
+      <tr><td><code>pattern</code></td><td>0.9 – 0.99</td><td>The record's message template, with its placeholders as wildcards, matches the input text.</td></tr>
+      <tr><td><code>fuzzy</code></td><td>0.4 – 0.89</td><td>Word overlap only. A lead to check, not an answer to cite.</td></tr>
+    </tbody>
+  </table>
+  <p>No match is <code>"matches": []</code> with status 200. Errors are <code>{`{"error": "…"}`}</code>: 400 without <code>q</code>, 404 for an unknown id or endpoint, 405 for anything but GET, 503 if the dataset cannot be read. <code>/api/errors/&#123;id&#125;</code> answers <code>{`{"record": ErrorEntry, "datasetVersion"}`}</code>; <code>/api/repos</code> answers <code>{`{"repos": RepoEntry[], "datasetVersion"}`}</code>.</p>
   <p class="muted">Prefer bulk or offline consumption? Skip the API — download the dataset files below and query locally; that is exactly what the MCP server does.</p>
 
   <h2>Files</h2>

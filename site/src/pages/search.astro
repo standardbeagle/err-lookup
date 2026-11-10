@@ -37,8 +37,10 @@ const manifest = getManifest();
   </noscript>
 
   <p class="muted">
-    Same tiered matching the <a href="/api-docs/">API</a> and the MCP server use: exact error
-    code first, then message pattern, then fuzzy text.
+    Same matching the <a href="/api-docs/">API</a> and the MCP server use. <b>Error code</b>: a code
+    in what you pasted is the record's own. <b>Message</b>: the record's message template fits your
+    text, with your values where its placeholders are. <b>Similar wording</b>: words in common and
+    nothing more — a lead, not an answer.
   </p>
 
   <script is:inline>
@@ -63,7 +65,14 @@ const manifest = getManifest();
         return n;
       }
 
-      fetch("/api/search?limit=25&q=" + encodeURIComponent(q))
+      // Ten, not the API's maximum of 25: past the first few the list is
+      // word-overlap matches, and fifteen more rows of those buried the answer.
+      var MATCH_LABEL = {
+        "exact-code": "error code",
+        pattern: "message",
+        fuzzy: "similar wording"
+      };
+      fetch("/api/search?limit=10&q=" + encodeURIComponent(q))
         .then(function (r) {
           return r.json().then(function (body) {
             return { ok: r.ok, body: body };
@@ -108,7 +117,7 @@ const manifest = getManifest();
             repoLink.href = "/" + m.repo + "/";
             td2.appendChild(repoLink);
             tr.appendChild(td2);
-            tr.appendChild(el("td", "muted", m.matchType));
+            tr.appendChild(el("td", "muted", MATCH_LABEL[m.matchType] || m.matchType));
             tbody.appendChild(tr);
           });
           table.appendChild(tbody);
