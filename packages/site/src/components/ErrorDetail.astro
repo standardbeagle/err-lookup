@@ -65,6 +65,7 @@ const repoName = repoFullName.split("/")[1] ?? repoFullName;
  * prints it verbatim, which is what a pasted stack trace matches against.
  */
 const titleText = titleMessage(e.errorMessage);
+const HEADING_MAX = 140;
 const title = e.errorCode
   ? `${e.errorCode}: ${titleText} — ${repoName}`
   : `${titleText} — ${repoName}`;
@@ -151,11 +152,14 @@ const ld = {
   </Fragment>
 
   <p class="muted"><a href={`/${repoFullName}/`}>{repoFullName}</a> · <span class="pill">{e.severity}</span> {e.errorClass && <>· <code>{e.errorClass}</code></>}</p>
-  <h1>{entryLabel(e.errorCode, e.errorMessage)}</h1>
-  {e.errorCode && <p class="muted"><code>{e.errorCode}</code></p>}
+  {/* The heading carries the message whole where it reasonably fits. The
+      60-character cut is for list rows and breadcrumbs; applied here it ended
+      a 62-character message in an ellipsis directly above the block that
+      prints it in full. */}
+  <h1>{entryLabel(e.errorCode, e.errorMessage, HEADING_MAX)}</h1>
 
   <h2>Error message</h2>
-  <pre>{e.errorMessage}</pre>
+  <pre class="message">{e.errorMessage}</pre>
 
   <h2>What it means</h2>
   <p>{e.documentation}</p>

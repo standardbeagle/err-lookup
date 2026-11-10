@@ -700,3 +700,45 @@ describe("an error URL with no record", () => {
     expect(missingErrorPage(false, "nobody", "nothing", origin)).toEqual({ kind: "not-found" });
   });
 });
+
+describe("what the 2026-11 site review found", () => {
+  const sample: ErrorEntry = {
+    ...[...fullErrorsByRepo().values()][0]![0]!,
+    errorCode: null,
+    slug: "no-default-engine-was-specified-and-no-extension-w",
+    errorMessage: "No default engine was specified and no extension was provided.",
+  };
+
+  it("prints a message of ordinary length whole in the heading", async () => {
+    // It was cut at 60 characters — "…and no extension was…" — directly
+    // above the block that printed all 62.
+    const html = await renderErrorPage(sample, [sample]);
+    expect(html).toMatch(/<h1[^>]*>No default engine was specified and no extension was provided\.<\/h1>/);
+  });
+
+  it("wraps the error message instead of scrolling it off a phone", async () => {
+    const html = await renderErrorPage(sample, [sample]);
+    expect(html).toMatch(/<pre class="message"[^>]*>No default engine/);
+    const cssDir = resolve(dist, "_astro");
+    const css = readdirSync(cssDir)
+      .filter((f) => f.endsWith(".css"))
+      .map((f) => readFileSync(join(cssDir, f), "utf8"))
+      .join("\n");
+    expect(css).toMatch(/pre\.message[^{]*\{[^}]*white-space:\s*pre-wrap/);
+  });
+
+  it("does not print an error code twice, and lets a long one break", async () => {
+    // A slug of its own: renderErrorPage memoizes by repo and slug.
+    const coded = { ...sample, slug: "err-pnpm-no-matching-version", errorCode: "ERR_PNPM_NO_MATCHING_VERSION_INSIDE_WORKSPACE" };
+    const html = await renderErrorPage(coded, [coded]);
+    // The heading is the code; a second line under it repeated the same code.
+    expect(html.split("ERR_PNPM_NO_MATCHING_VERSION_INSIDE_WORKSPACE</").length - 1).toBe(1);
+    const cssDir = resolve(dist, "_astro");
+    const css = readdirSync(cssDir)
+      .filter((f) => f.endsWith(".css"))
+      .map((f) => readFileSync(join(cssDir, f), "utf8"))
+      .join("\n");
+    expect(css).toMatch(/h1,\s*h2,\s*td\s*\{[^}]*overflow-wrap:\s*anywhere/);
+  });
+
+});
