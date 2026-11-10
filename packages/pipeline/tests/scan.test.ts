@@ -17,6 +17,7 @@ import {
   queueByStatus,
   enqueueBackfill,
   countQueuedNeverAnalyzed,
+  restrictQueueTo,
   FAILED_REQUEUE_COOLOFF_MS,
 } from "../src/db/queue.js";
 import { runScan, isInfraFailure, pickClaimKind } from "../src/scan.js";
@@ -214,6 +215,53 @@ describe("re-entrant queue", () => {
     expect(reclaimRunningQueue(db)).toBe(2);
     expect(queueByStatus(db, "queued")).toHaveLength(2);
     close();
+  });
+});
+
+describe("a session restricted to a list", () => {
+  it("parks every queued row outside the list and orders the rest as listed", () => {
+    seedQueue(db, ["a/old1", "a/old2", "b/second", "b/first"]);
+
+    expect(restrictQueueTo(db, ["b/first", "b/second"])).toEqual({ parked: 2, kept: 2 });
+
+    expect(queueByStatus(db, "skipped").map((r) => r.repo).sort()).toEqual(["a/old1", "a/old2"]);
+    // Seeded last, listed first: the list's order wins over queue age.
+    expect(claimNextQueued(db)?.repo).toBe("b/first");
+    expect(claimNextQueued(db)?.repo).toBe("b/second");
+    expect(claimNextQueued(db)).toBeNull();
+  });
+
+  it("parks, not deletes: an ordinary seed brings the parked rows back", () => {
+    seedQueue(db, ["a/old1", "b/first"]);
+    restrictQueueTo(db, ["b/first"]);
+
+    expect(seedQueue(db, ["a/old1", "b/first"])).toEqual({ added: 0, requeued: 1 });
+    expect(queueByStatus(db, "queued").map((r) => r.repo).sort()).toEqual(["a/old1", "b/first"]);
+  });
+
+  it("drains only the list, and does not top the queue up with the recrawl", { timeout: 30_000 }, async () => {
+    const repo = await makeLocalRepo();
+    // An old published repo the recrawl would enqueue, and a stray queued row.
+    upsertRepo(db, { repo: "old/published", analyzedSha: "a".repeat(40), analyzedAt: "2026-01-01T00:00:00.000Z", status: "published" });
+    seedQueue(db, ["stray/queued"]);
+    const logs: string[] = [];
+
+    const summary = await runScan({
+      db,
+      providers: makeProviders(),
+      cfg: makeCfg(),
+      corpus: ["listed/repo"],
+      only: true,
+      cloneUrlFor: (r) => (r === "listed/repo" ? repo.path : undefined),
+      onLog: (_, m) => logs.push(m),
+    });
+
+    expect(summary.ok).toBe(1);
+    expect(summary.failed).toBe(0);
+    expect(summary.backfilled).toBe(0);
+    expect(queueByStatus(db, "skipped").map((r) => r.repo)).toEqual(["stray/queued"]);
+    expect(logs.some((l) => l.includes("1 other queued rows parked"))).toBe(true);
+    rmSync(repo.path, { recursive: true, force: true });
   });
 });
 
