@@ -221,17 +221,23 @@ describe("tools", () => {
     expect(r.matches[0]!.score).toBe(1);
   });
 
-  it("search tier 2 — token scoring finds the message", async () => {
+  it("search tier 2 — a template filled in with real values is a pattern match", async () => {
     const ctx = makeCtx();
-    const r = await toolSearchError(ctx, { message: "Request failed with status code 503 please help" });
-    expect(r.matches.length).toBeGreaterThan(0);
-    expect(r.matches.some((m) => /request failed with status code/i.test(m.message))).toBe(true);
+    // The record is "Request failed with status code {status}"; the agent
+    // passes what the program printed, class name and status included.
+    const r = await toolSearchError(ctx, { message: "AxiosError: Request failed with status code 503" });
+    expect(r.matches[0]!.message).toMatch(/request failed with status code/i);
+    expect(r.matches[0]!.matchType).toBe("pattern");
+    expect(r.matches[0]!.score).toBeGreaterThanOrEqual(0.9);
+    expect(r.matches[0]!.score).toBeLessThan(1);
   });
 
-  it("search tier 3 — fuzzy lands on the timeout record", async () => {
+  it("search tier 3 — a reworded message is a fuzzy match, scored below a pattern", async () => {
     const ctx = makeCtx();
-    const r = await toolSearchError(ctx, { message: "timeout of 5000ms exceeded while calling api" });
-    expect(r.matches.some((m) => m.code === "ECONNABORTED" || /timeout/i.test(m.message))).toBe(true);
+    const r = await toolSearchError(ctx, { message: "the request failed, status code was 503" });
+    const hit = r.matches.find((m) => /request failed with status code/i.test(m.message));
+    expect(hit?.matchType).toBe("fuzzy");
+    expect(hit!.score).toBeLessThan(0.9);
   });
 
   it("repo filter restricts matches", async () => {

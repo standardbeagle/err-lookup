@@ -364,7 +364,12 @@ export function buildDataset(
   // Sharded search index (§5.4): lets the site's API answer queries without
   // ever loading index.json — required once the corpus outgrows what a Pages
   // Function isolate can parse per request.
-  const searchFiles = buildSearchIndex(indexErrors);
+  // Stars ride along so that, of a message copied into a dozen repos, search
+  // can put the widely used upstream first.
+  const searchFiles = buildSearchIndex(
+    indexErrors,
+    Object.fromEntries(validRepos.map((r) => [r.repo, r.stars ?? 0]))
+  );
   const files: FileOut[] = [
     ...indexParts.map((p) => ({ relPath: p.relPath, content: p.gz })),
     { relPath: "repos.json", content: reposStr },

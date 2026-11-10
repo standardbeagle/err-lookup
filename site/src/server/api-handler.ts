@@ -21,12 +21,12 @@ interface Env {
   ASSETS: { fetch: (req: Request | string) => Promise<Response> };
 }
 
-// Isolate-lifetime cache for the small hot files (summary, codes, norms —
-// together ~1% of the dataset), keyed on datasetVersion. Token shards and meta
+// Isolate-lifetime cache for the small hot files (summary, codes, norms, the
+// repo range table — together ~1% of the dataset), keyed on datasetVersion. Token shards and meta
 // chunks are per-request: cheap, and caching them all would rebuild the
 // monolith this design exists to avoid.
 let hotCache: { version: string; files: Map<string, unknown> } | null = null;
-const HOT_PATHS = new Set(["search/summary.json", "search/codes.json", "search/norms.json"]);
+const HOT_PATHS = new Set(["search/summary.json", "search/codes.json", "search/norms.json", "search/repos.json"]);
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",

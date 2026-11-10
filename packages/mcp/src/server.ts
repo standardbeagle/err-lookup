@@ -18,8 +18,10 @@ const TOOLS = [
     name: "search_error",
     description:
       "Look up what a runtime error from an open-source library means and how to fix it. " +
-      "Call this when you encounter an error message from a library. Pass the raw message verbatim; " +
-      "error codes (SCREAMING_SNAKE / E[A-Z]+) are matched exactly first.",
+      "Call this when you encounter an error message from a library. Pass the raw message verbatim — " +
+      "prefix, your own values and a stack trace included. Each match says how it was found: " +
+      "exact-code (an error code in the message equals the record's), pattern (the record's message " +
+      "template matches the text) or fuzzy (word overlap; treat a fuzzy match as a lead, not an answer).",
     inputSchema: {
       type: "object",
       properties: {
