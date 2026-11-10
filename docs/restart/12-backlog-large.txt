@@ -1,0 +1,51 @@
+# Restart batch — see docs/RESTART-PLAN.md. One owner/repo per line, worked in
+# file order by `scripts/restart-session.sh <config> <this file>`.
+#
+# Corpus repos never published, 3,001-12,000 source files, smallest first: 44 repos.
+# These take the large-repo slot, so they run one at a time. Expected yield
+# about 18,058 records (bucket medians) to 38,386 (bucket means) — the
+# most expensive backlog batch by far, and the one to decide on before running.
+owncloud/core
+metersphere/metersphere
+jynew/jynew
+agentscope-ai/QwenPaw
+xberg-io/xberg
+PaperMC/Paper
+rerun-io/rerun
+truffleruby/truffleruby
+plantuml/plantuml
+Sylius/Sylius
+4ian/GDevelop
+agno-agi/agno
+labring/FastGPT
+garrytan/gbrain
+invoiceninja/invoiceninja
+frappe/erpnext
+akaunting/akaunting
+nrwl/nx
+storybookjs/storybook
+Qloapps/QloApps
+ray-project/ray
+esengine/DeepSeek-Reasonix
+awsdocs/aws-doc-sdk-examples
+AutoMQ/automq
+ccxt/ccxt
+mautic/mautic
+mattermost/mattermost
+Kilo-Org/kilocode
+onyx-dot-app/onyx
+apache/airflow
+QwenLM/qwen-code
+backstage/backstage
+FortAwesome/Font-Awesome
+Facepunch/sbox-public
+aws/aws-sdk-ruby
+woocommerce/woocommerce
+trinodb/trino
+PrestaShop/PrestaShop
+StarRocks/starrocks
+grokability/snipe-it
+novuhq/novu
+rapid7/metasploit-framework
+Infisical/infisical
+opensearch-project/OpenSearch

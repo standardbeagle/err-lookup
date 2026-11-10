@@ -1,0 +1,21 @@
+# Restart batch — see docs/RESTART-PLAN.md. One owner/repo per line, worked in
+# file order by `scripts/restart-session.sh <config> <this file>`.
+#
+# NOT a batch to run as-is: corpus repos never published that the plan holds
+# back for a decision. 7 have more than 12,000 source files (two Azure SDK
+# monorepos are past 125,000) and could each use more than a month of allowance;
+# 4 have fewer than 5 source files and are unlikely to yield anything.
+#
+# --- more than 12,000 source files ---
+getsentry/sentry
+eugenp/tutorials
+simstudioai/sim
+activepieces/activepieces
+PostHog/posthog
+Azure/azure-sdk-for-net
+Azure/azure-powershell
+# --- fewer than 5 source files ---
+JakeChampion/fetch
+barryvdh/laravel-dompdf
+prasathmani/tinyfilemanager
+Hackplayers/evil-winrm
