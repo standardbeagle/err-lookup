@@ -54,6 +54,40 @@ export function seedQueue(db: Db, repos: string[]): { added: number; requeued: n
   });
 }
 
+/**
+ * Narrow the queue to `repos`, in that order: every other queued row is
+ * parked as `skipped`, and the listed rows take a priority that follows the
+ * list, first line first.
+ *
+ * The queue outlives a drain and normally holds the whole corpus, which is
+ * right when the provider can work through it. On a metered subscription a
+ * session affords a few dozen repos, and which few dozen is the decision —
+ * without this the drain spends the session on whatever the last seed left at
+ * the head of a 2,600-row queue.
+ *
+ * Parking is not deletion: `skipped` is the state an unchanged repo settles
+ * in, and the next ordinary seed requeues it. Only call while holding the
+ * drain lock, after orphaned `running` rows have been reclaimed.
+ */
+export function restrictQueueTo(db: Db, repos: string[]): { parked: number; kept: number } {
+  return tx(db, () => {
+    const order = new Map(repos.map((repo, i) => [repo, repos.length - i]));
+    let parked = 0;
+    let kept = 0;
+    for (const row of db.select().from(queue).where(eq(queue.status, "queued")).all()) {
+      const priority = order.get(row.repo);
+      if (priority === undefined) {
+        db.update(queue).set({ status: "skipped", updatedAt: Date.now() }).where(eq(queue.repo, row.repo)).run();
+        parked++;
+      } else {
+        db.update(queue).set({ priority }).where(eq(queue.repo, row.repo)).run();
+        kept++;
+      }
+    }
+    return { parked, kept };
+  });
+}
+
 /** Repos queued for their FIRST analysis — the import the backfill waits behind. */
 export function countQueuedNeverAnalyzed(db: Db): number {
   return db

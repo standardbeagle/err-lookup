@@ -565,13 +565,24 @@ async function main(): Promise<void> {
         phases: { type: "string", default: "1,2,3,5" },
         force: { type: "boolean", default: false },
         "seed-only": { type: "boolean", default: false },
+        only: { type: "boolean", default: false },
       },
       allowPositionals: true,
       args: rest,
     });
     const file = positional[0];
     if (!file) {
-      console.error("usage: errlookup scan <file.txt> [--seed-only]  # one owner/repo per line");
+      console.error(
+        "usage: errlookup scan <file.txt> [--seed-only] [--only] [--force]  # one owner/repo per line\n" +
+          "  --only   work this file and nothing else, in file order (parks other queued rows)\n" +
+          "  --force  re-analyze in full even where HEAD has not moved"
+      );
+      process.exit(2);
+    }
+    if (values.only && values["seed-only"]) {
+      // --seed-only exists for when another drain holds the lock; parking rows
+      // from outside it would take queued work away from that drain.
+      console.error("scan: --only narrows the queue of the drain it starts; it cannot be combined with --seed-only");
       process.exit(2);
     }
     const corpus = readFileSync(resolve(file), "utf8")
@@ -599,6 +610,7 @@ async function main(): Promise<void> {
         phases: Object.fromEntries(wantedPhases.map((p) => [p, true])),
         force: values.force,
         seedOnly: values["seed-only"],
+        only: values.only,
         // Concurrent repos interleave their output, so every line carries its
         // repo. The scheduled runs grep these logs.
         onLog: (repo, msg) => console.log(`[${repo}] ${msg}`),

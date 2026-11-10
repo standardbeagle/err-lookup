@@ -15,6 +15,7 @@ import {
   requeueInfraFailure,
   type ClaimPreference,
   queueByStatus,
+  restrictQueueTo,
 } from "./db/queue.js";
 import { remoteHeadSha } from "./vcs/git.js";
 import { msUntilOffPeakOf } from "./util/peak.js";
@@ -30,6 +31,12 @@ export interface ScanOptions {
   force?: boolean;
   /** Seed the queue and return without draining (used when another scan holds the drain lock). */
   seedOnly?: boolean;
+  /**
+   * Work the corpus file and nothing else, in file order: queued rows outside
+   * it are parked and the recrawl top-up is skipped. For sessions on a metered
+   * account, where the list IS the budget (see restrictQueueTo).
+   */
+  only?: boolean;
   onLog?: (repo: string, msg: string) => void;
   /** Override clone/ls-remote URLs (tests: local fixture paths). */
   cloneUrlFor?: (repo: string) => string | undefined;
@@ -182,7 +189,12 @@ export async function runScan(opts: ScanOptions): Promise<ScanSummary> {
   // oldest published repos, so they get re-analyzed by the current pipeline
   // instead of sitting on whatever it produced months ago. Bounded per drain,
   // so this is a steady cycle rather than one enormous re-run.
-  summary.backfilled = scheduleBackfill(db, cfg, log, now);
+  if (opts.only) {
+    const { parked, kept } = restrictQueueTo(db, opts.corpus);
+    log("*", `only: ${kept} listed repos queued in file order, ${parked} other queued rows parked, recrawl top-up skipped`);
+  } else {
+    summary.backfilled = scheduleBackfill(db, cfg, log, now);
+  }
   let budgetSpent = false;
   // Analysis starts by kind, shared by all workers. Counted at claim time
   // (synchronously, so concurrent workers cannot all pick the same kind off a
