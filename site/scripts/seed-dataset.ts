@@ -3,7 +3,7 @@
  * site build test. In production the pipeline's `errlookup export` produces
  * these files; this script stands in so the site can build without the DB.
  */
-import { writeFileSync, mkdirSync, rmSync } from "node:fs";
+import { writeFileSync, mkdirSync, rmSync, existsSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { buildSearchIndex } from "../../packages/schema/src/search-core.js";
 import { indexableLastmod } from "../../packages/schema/src/indexing.js";
@@ -13,6 +13,15 @@ import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const dataDir = resolve(root, "public", "data");
+
+// `pnpm build` runs this with --if-missing so a fresh clone builds: the site
+// prerenders from public/data, which is gitignored, and without it the first
+// page dies on a missing manifest.json. A dataset already in place — the real
+// export on the publish host — is never touched; and scripts/deploy-site.sh
+// refuses to deploy a build this small, so the fixture cannot reach production.
+if (process.argv.includes("--if-missing") && existsSync(resolve(dataDir, "manifest.json"))) {
+  process.exit(0);
+}
 
 const shaAxios = "2e88108521a8e1c0b9b0ed8f5a04b29c21c2e9fc";
 const shaIs = "7821031c66cdeb7256a0feb2d506535f9e84fcaf";

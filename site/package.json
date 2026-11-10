@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "tsx scripts/gen-og-images.ts && astro build && tsx scripts/audit-dist.ts",
+    "build": "tsx scripts/seed-dataset.ts --if-missing && tsx scripts/gen-og-images.ts && astro build && tsx scripts/audit-dist.ts",
     "preview": "astro preview",
     "check": "astro check",
     "test": "vitest run",
