@@ -63,9 +63,64 @@ export function clearProviderUsageHold(): void {
   usageHoldUntil = null;
 }
 
+/**
+ * The same condition as the two subscription plans a 2026-11 restart runs on
+ * word it. Neither has been seen live by this pipeline: the strings are taken
+ * from each vendor's own client source and test fixtures, so treat a spent
+ * window that slips past these as the first thing to check.
+ *
+ *  - OpenCode Go refuses with HTTP 429 `GoUsageLimitError` — "Go usage limit
+ *    exceeded", metadata `limitName: "5 hour"` — which opencode reports as
+ *    "OpenCode Go 5 hour usage limit reached. Switch to a free model, or turn
+ *    on Extra Usage ...". The console may add a `resetsAt` timestamp.
+ *  - ClinePass answers "You have reached your 5-hour Clinepass limit. The
+ *    limit resets in 5h, please try again later." (weekly: "resets in 7d"),
+ *    and has been reported to return `INFERENCE_CAP_ERROR` with no text.
+ *
+ * Both plans have a weekly and a monthly window behind the 5-hour one. A
+ * reset that far away still holds the drain: until it passes, every call the
+ * drain makes is refused, and each refusal costs a clone.
+ */
+const GO_LIMIT_RE = /GoUsageLimitError|Go usage limit exceeded|OpenCode Go\b[^.]{0,40}usage limit reached/i;
+const GO_LIMIT_NAME_RE = /(?:OpenCode Go\s+|"limitName"\s*:\s*")(\d+\s*hour|5h|rolling|weekly|week|monthly|month)/i;
+const RESETS_AT_RE = /"?resetsAt"?\s*[:=]\s*"?([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+(?:Z|[+-][0-9:]+))/i;
+const CLINEPASS_LIMIT_RE = /reached your ([\w-]+) Cline\s?pass limit(?:[^.]*\.\s*The limit resets in (\d+)\s*([mhd]))?/i;
+const INFERENCE_CAP_RE = /INFERENCE_CAP_ERROR/;
+
+const HOUR_MS = 60 * 60 * 1000;
+/** Hold when a plan says a cap is hit and nothing says for how long. */
+export const UNSTATED_LIMIT_HOLD_MS = HOUR_MS;
+
+function windowMsFor(name: string | undefined): number {
+  const n = (name ?? "").toLowerCase();
+  if (/month/.test(n)) return 30 * 24 * HOUR_MS;
+  if (/week/.test(n)) return 7 * 24 * HOUR_MS;
+  const hours = /(\d+)\s*h/.exec(n);
+  return hours ? Number.parseInt(hours[1]!, 10) * HOUR_MS : 5 * HOUR_MS;
+}
+
+function subscriptionLimitResetAt(error: string, now: number): Date | null {
+  const cline = CLINEPASS_LIMIT_RE.exec(error);
+  if (cline) {
+    if (cline[2]) {
+      const unit = cline[3] === "d" ? 24 * HOUR_MS : cline[3] === "h" ? HOUR_MS : 60_000;
+      return new Date(now + Number.parseInt(cline[2], 10) * unit);
+    }
+    return new Date(now + windowMsFor(cline[1]));
+  }
+  if (GO_LIMIT_RE.test(error)) {
+    const stated = RESETS_AT_RE.exec(error);
+    const at = stated ? new Date(stated[1]!) : null;
+    if (at && !Number.isNaN(at.getTime()) && at.getTime() > now) return at;
+    return new Date(now + windowMsFor(GO_LIMIT_NAME_RE.exec(error)?.[1]));
+  }
+  if (INFERENCE_CAP_RE.test(error)) return new Date(now + UNSTATED_LIMIT_HOLD_MS);
+  return null;
+}
+
 export function usageLimitResetAt(error: string, now = Date.now()): Date | null {
   const m = USAGE_LIMIT_RE.exec(error);
-  if (!m) return null;
+  if (!m) return subscriptionLimitResetAt(error, now);
   const windowMs = Number.parseInt(m[1]!, 10) * 60 * 60 * 1000;
   const stated = new Date(`${m[2]!.replace(" ", "T")}Z`);
   if (Number.isNaN(stated.getTime())) return null;
@@ -108,7 +163,14 @@ export function isBillingCycleExhausted(error: string): boolean {
  * a wall. Seen live 2026-08-25: 5 dead verify batches split into 130 stubs.
  */
 export function isQuotaShapedError(error: string): boolean {
-  return RATE_LIMIT_RE.test(error) || USAGE_LIMIT_RE.test(error) || BILLING_CYCLE_RE.test(error);
+  return (
+    RATE_LIMIT_RE.test(error) ||
+    USAGE_LIMIT_RE.test(error) ||
+    BILLING_CYCLE_RE.test(error) ||
+    GO_LIMIT_RE.test(error) ||
+    CLINEPASS_LIMIT_RE.test(error) ||
+    INFERENCE_CAP_RE.test(error)
+  );
 }
 
 /**

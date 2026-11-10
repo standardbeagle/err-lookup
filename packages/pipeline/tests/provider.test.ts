@@ -290,6 +290,45 @@ describe("usageLimitResetAt", () => {
     expect(usageLimitResetAt(msg, now)?.toISOString()).toBe("2026-08-23T22:00:28.000Z");
   });
 
+  // Strings from each vendor's client source and fixtures (see run.ts): the
+  // restart plan runs on these two plans and neither has been seen live.
+  describe("subscription plans", () => {
+    const at = Date.parse("2026-11-10T12:00:00Z");
+
+    it("holds for the window OpenCode Go names", () => {
+      const text =
+        "OpenCode Go 5 hour usage limit reached. Switch to a free model, or turn on Extra Usage on the Go page in OpenCode Console to keep going.";
+      expect(usageLimitResetAt(text, at)?.toISOString()).toBe("2026-11-10T17:00:00.000Z");
+      expect(isQuotaShapedError(text)).toBe(true);
+    });
+
+    it("reads the raw Go refusal, and its weekly window", () => {
+      const body =
+        '{"type":"error","error":{"type":"GoUsageLimitError","message":"Go usage limit exceeded"},"metadata":{"workspace":"wrk_1","limitName":"weekly"}}';
+      expect(usageLimitResetAt(body, at)?.toISOString()).toBe("2026-11-17T12:00:00.000Z");
+    });
+
+    it("prefers the reset time Go states over the window length", () => {
+      const body =
+        '{"error":{"type":"GoUsageLimitError","message":"Go usage limit exceeded"},"metadata":{"limitName":"5 hour","resetsAt":"2026-11-10T13:30:00Z"}}';
+      expect(usageLimitResetAt(body, at)?.toISOString()).toBe("2026-11-10T13:30:00.000Z");
+    });
+
+    it("holds for the time ClinePass says is left", () => {
+      const five = "You have reached your 5-hour Clinepass limit. The limit resets in 5h, please try again later.";
+      const week = "You have reached your weekly Clinepass limit. The limit resets in 7d, please try again later.";
+      expect(usageLimitResetAt(five, at)?.toISOString()).toBe("2026-11-10T17:00:00.000Z");
+      expect(usageLimitResetAt(week, at)?.toISOString()).toBe("2026-11-17T12:00:00.000Z");
+      expect(isQuotaShapedError(week)).toBe(true);
+    });
+
+    it("holds an hour on a cap that states nothing", () => {
+      const text = '429 {"code":"INFERENCE_CAP_ERROR"}';
+      expect(usageLimitResetAt(text, at)?.toISOString()).toBe("2026-11-10T13:00:00.000Z");
+      expect(isQuotaShapedError(text)).toBe(true);
+    });
+  });
+
   it("is null for anything that is not a spent window", () => {
     expect(usageLimitResetAt("Rate limit reached for requests")).toBeNull();
     expect(usageLimitResetAt("glm exceeded 600000ms")).toBeNull();
