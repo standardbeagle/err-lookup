@@ -1,4 +1,4 @@
-import { canonicalSlugs, isThinRecord, THIN_DOC_CHARS, type ErrorEntry } from "@errlookup/schema";
+import { canonicalSlugs, isThinRecord, isContentlessMessage, isUnrankable, THIN_DOC_CHARS, type ErrorEntry } from "@errlookup/schema";
 
 /**
  * The questionable-page stream: every published record that is weak in a way
@@ -21,6 +21,8 @@ export type QualityFlag =
   | "short-doc"
   /** No solutions — the section readers come for. */
   | "no-solutions"
+  /** The message is all placeholder (`{e}`, `%s`): no text of its own. */
+  | "no-message"
   /** Slug carries no keyword: the message had no ASCII to slug from. */
   | "generic-slug"
   /** Slug ends in a hex fragment because its derivation collided. */
@@ -60,6 +62,7 @@ export function flagsFor(e: ErrorEntry, canonical: ReadonlySet<string>): Quality
   if (isThinRecord(e)) flags.push("thin");
   else if (e.documentation.trim().length < THIN_DOC_CHARS) flags.push("short-doc");
   if (e.solutions.length === 0) flags.push("no-solutions");
+  if (isContentlessMessage(e)) flags.push("no-message");
   if (GENERIC_SLUG.test(e.slug)) flags.push("generic-slug");
   else if (HEX_SUFFIX.test(e.slug)) flags.push("opaque-slug");
   if (!canonical.has(e.slug)) flags.push("duplicate");
@@ -87,7 +90,7 @@ export function qualityRows(
         slug: e.slug,
         url: `${site}/${repo}/${e.slug}/`,
         flags,
-        indexable: canonical.has(e.slug) && !isThinRecord(e),
+        indexable: canonical.has(e.slug) && !isUnrankable(e),
         docChars: e.documentation.trim().length,
         solutions: e.solutions.length,
         contentChangedAt: e.contentChangedAt,
@@ -113,6 +116,7 @@ export function qualityCounts(rows: readonly QualityRow[]): {
     thin: 0,
     "short-doc": 0,
     "no-solutions": 0,
+    "no-message": 0,
     "generic-slug": 0,
     "opaque-slug": 0,
     duplicate: 0,

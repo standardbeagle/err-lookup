@@ -1,7 +1,7 @@
 ---
 import ErrorDetail from "../../../../components/ErrorDetail.astro";
 import { missingErrorPage, relatedFrom } from "../../../../data/load.js";
-import { canonicalBySlug, isThinRecord } from "@errlookup/schema";
+import { canonicalBySlug, isUnrankable } from "@errlookup/schema";
 import { fetchRepoErrors, fetchInfoIndex, findBackgroundArticle, fetchPublishedRepos } from "../../../../data/runtime.js";
 
 // On demand (§6 revised): one prerendered page per error stopped scaling —
@@ -40,7 +40,7 @@ const published = await fetchPublishedRepos(Astro.locals, Astro.url.origin);
 const repoAdmitted = published === null || published.has(repoFullName);
 const canonicalSlug = canonicalBySlug(all).get(e.slug) ?? e.slug;
 const isCanonical = canonicalSlug === e.slug;
-const indexable = repoAdmitted && !(isCanonical && isThinRecord(e));
+const indexable = repoAdmitted && !(isCanonical && isUnrankable(e));
 
 // Rendered HTML is immutable until the next dataset publish; let the CDN keep
 // it for an hour and serve stale while revalidating.

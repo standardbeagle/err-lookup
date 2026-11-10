@@ -53,6 +53,11 @@ describe("quality flags", () => {
     expect(flags(rec({}))).toEqual([]);
   });
 
+  it("flags a message that is all placeholder, and counts it out of the index", () => {
+    expect(flags(rec({ errorMessage: "{e}", errorCode: null }))).toContain("no-message");
+    expect(flags(rec({ errorMessage: "Invalid URL {url}", errorCode: null }))).not.toContain("no-message");
+  });
+
   it("separates thin from merely short: solutions carry a short doc", () => {
     expect(flags(rec({ documentation: "stub", solutions: [] }))).toContain("thin");
     expect(flags(rec({ documentation: "stub", solutions: ["fix"] }))).toContain("short-doc");
