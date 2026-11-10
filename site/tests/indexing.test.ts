@@ -3,6 +3,7 @@ import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import type { ErrorEntry } from "@errlookup/schema";
 import {
   isThinRecord,
+  isContentlessMessage,
   canonicalSlugs,
   canonicalBySlug,
   indexableSlugs,
@@ -98,6 +99,29 @@ describe("crawl-surface predicates (schema/indexing.ts)", () => {
       rec({ slug: "stub", messagePattern: "p2", documentation: "short", solutions: [] }),
     ];
     expect(indexableSlugs(all)).toEqual(new Set(["good"]));
+  });
+});
+
+describe("messages with no text of their own", () => {
+  it("counts a message that is all placeholder as contentless", () => {
+    for (const errorMessage of ["{e}", "${err}", "%s", "%w: %q", "{}, {}", "#{e.message}", "${cause.message}"]) {
+      expect(isContentlessMessage({ errorMessage, errorCode: null }), errorMessage).toBe(true);
+    }
+  });
+
+  it("keeps anything with words, in any script, and anything with a code", () => {
+    expect(isContentlessMessage({ errorMessage: "Invalid URL", errorCode: null })).toBe(false);
+    expect(isContentlessMessage({ errorMessage: "文件不存在: {file_path}", errorCode: null })).toBe(false);
+    expect(isContentlessMessage({ errorMessage: "EOF {x}", errorCode: null })).toBe(true);
+    expect(isContentlessMessage({ errorMessage: "{e}", errorCode: "ERR_WRAPPED" })).toBe(false);
+  });
+
+  it("keeps a contentless record out of the sitemap, as a thin one is", () => {
+    const all = [
+      rec({ slug: "real", errorMessage: "Invalid URL", messagePattern: "Invalid URL" }),
+      rec({ slug: "rethrow", errorMessage: "{e}", messagePattern: "\\{e\\}" }),
+    ];
+    expect([...indexableSlugs(all)]).toEqual(["real"]);
   });
 });
 

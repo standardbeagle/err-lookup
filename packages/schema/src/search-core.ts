@@ -162,6 +162,20 @@ const FILE_PATH_RE =
   /(?:[a-z][a-z0-9+.-]*:\/\/\S+)|(?:(?:~|\.{1,2}|[A-Za-z]:)?[\\/][\w.@~+-]+(?:[\\/][\w.@~+-]*)+(?::\d+)*)|(?:[\w.@~+-]+(?:[\\/][\w.@~+-]+){2,}(?::\d+)*)|(?:[\w.@~+-]+[\\/][\w.@~+-]+\.[A-Za-z]{1,5}(?::\d+)*\b)/g;
 
 /**
+ * Letters of a message that are its own — what is left once the placeholders
+ * are taken out. `{e}`, `${err}` and `%w: %q` have none: the record documents
+ * whatever some other error said, and has no text of its own to be found by.
+ */
+export function literalLetters(msg: string): number {
+  let n = 0;
+  for (const ch of markTemplateSlots(msg).split(SLOT).join(" ")) {
+    if (ch.toLowerCase() !== ch.toUpperCase()) n++;
+    else if (ch > "\u2e7f") n++; // CJK and other caseless scripts are text too
+  }
+  return n;
+}
+
+/**
  * Words of a message, for both sides of the index: lowercase runs of letters.
  * Nothing else is stripped. `normalizeForFuzzy` also dropped quoted strings
  * and anything that looked like a path, which threw away real message text —

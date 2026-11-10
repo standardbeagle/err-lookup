@@ -1,4 +1,5 @@
 import type { ErrorEntry } from "./error.js";
+import { literalLetters } from "./search-core.js";
 
 /**
  * Which error pages the site advertises to crawlers. Everything renders and
@@ -28,6 +29,26 @@ export const THIN_DOC_CHARS = 200;
  */
 export function isThinRecord(e: Pick<ErrorEntry, "documentation" | "solutions">): boolean {
   return e.documentation.trim().length < THIN_DOC_CHARS && e.solutions.length === 0;
+}
+
+/** Fewer own letters than this and the message names nothing. */
+export const MIN_MESSAGE_LETTERS = 4;
+
+/**
+ * A message that is all placeholder — `{e}`, `${err}`, `%s`, `%w: %q`. 5,365
+ * of the 504,328 records published 2026-09-23 are these: a rethrow whose text
+ * comes from somewhere else. The page has no message to be searched for and
+ * a title that reads as broken output, so it stays reachable and out of the
+ * index, like a thin record — and for a reason a rescan will not heal.
+ */
+export function isContentlessMessage(e: Pick<ErrorEntry, "errorMessage" | "errorCode">): boolean {
+  // A record with an error code is findable by it whatever its message says.
+  return !e.errorCode && literalLetters(e.errorMessage) < MIN_MESSAGE_LETTERS;
+}
+
+/** Nothing to rank: a stub of documentation, or no message of its own. */
+export function isUnrankable(e: Pick<ErrorEntry, "documentation" | "solutions" | "errorMessage" | "errorCode">): boolean {
+  return isThinRecord(e) || isContentlessMessage(e);
 }
 
 /**
@@ -81,7 +102,7 @@ function richness(e: ErrorEntry): number {
 /** Slugs in this repo's record set that earn a sitemap line + indexable page. */
 export function indexableSlugs(all: readonly ErrorEntry[]): Set<string> {
   const canonical = canonicalSlugs(all);
-  return new Set(all.filter((e) => canonical.has(e.slug) && !isThinRecord(e)).map((e) => e.slug));
+  return new Set(all.filter((e) => canonical.has(e.slug) && !isUnrankable(e)).map((e) => e.slug));
 }
 
 /**
