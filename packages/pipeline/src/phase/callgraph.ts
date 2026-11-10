@@ -21,11 +21,31 @@ import { sleep } from "../util/watchdog.js";
 async function indexReady(repoPath: string, onLog?: (msg: string) => void): Promise<boolean> {
   const deadline = Date.now() + INDEX_READY_TIMEOUT_MS;
   let lastError = "";
+  let woken = false;
   for (;;) {
     try {
-      const status = lciJson(repoPath, ["status", "--json"]) as { ready?: boolean };
+      const status = lciJson(repoPath, ["status", "--json"]) as { ready?: boolean; status?: string };
       if (status?.ready === true) return true;
       lastError = "index still building";
+      // "not running" is not "still building": `status` only reports, it does
+      // not start a server (lci 0.10.5), so waiting on it alone waits out the
+      // whole timeout — five minutes per repo — for an index nobody asked
+      // for. The candidates phase usually has (its `lci grep` starts one), but
+      // not when extraction fell back to the built-in walker, nor after the
+      // server died. Any query starts it; ask once, then go back to polling.
+      if (!woken && status?.status === "not running") {
+        woken = true;
+        lastError = "index server not running";
+        try {
+          execFileSync("lci", ["-r", repoPath, "grep", "errlookup-index-wake"], {
+            stdio: "ignore",
+            timeout: CALL_TIMEOUT_MS,
+          });
+        } catch {
+          // No match exits non-zero on some versions; the start is what matters.
+        }
+        continue;
+      }
     } catch (e) {
       lastError = (e as Error).message.split("\n")[0] ?? "unknown";
     }
