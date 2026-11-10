@@ -88,6 +88,13 @@ const ogImageUrl = new URL(ogImage ?? "/og/default.png", SITE).href;
 
       pre, code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
       pre { background: var(--card); border: 1px solid var(--line); padding: var(--s2); overflow: auto; border-radius: 8px; margin: var(--s2) 0; }
+      /* The error message is prose someone will read and copy, not code whose
+         columns matter: wrap it rather than hide its end off the side of a phone. */
+      pre.message { white-space: pre-wrap; overflow-wrap: anywhere; }
+      /* Headings and table cells hold error codes and messages with no spaces
+         to break at: ERR_PNPM_NO_MATCHING_VERSION_INSIDE_WORKSPACE ran off the
+         side of a phone as a heading and pushed a table's last column off it. */
+      h1, h2, td { overflow-wrap: anywhere; }
 
       table { width: 100%; border-collapse: collapse; margin: var(--s2) 0; }
       th { text-transform: uppercase; letter-spacing: .04em; color: var(--mute); }
