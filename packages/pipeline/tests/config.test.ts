@@ -188,3 +188,57 @@ describe("curate routing", () => {
     expect(cfg.providers.glm53).toBeDefined();
   });
 });
+
+// The restart configs (docs/RESTART-PLAN.md) have never run, so this is the
+// only thing that reads them before a session spends quota on a mistake.
+describe("restart configs", () => {
+  const FILES = ["restart-go-glm", "restart-go-deepseek", "restart-go-qwen", "restart-clinepass"];
+  const load = (name: string) => loadConfig(new URL(`../../../configs/${name}.kdl`, import.meta.url).pathname);
+  const providerId = (model: string | null) => (model ?? "").split("/")[0];
+
+  it.each(FILES)("%s routes every role to a provider it declares", (name) => {
+    const cfg = load(name);
+    const routed = [
+      cfg.defaults.primary,
+      ...Object.values(cfg.phaseProviders ?? {}),
+      ...Object.values(cfg.phaseFallbacks ?? {}),
+    ];
+    for (const r of routed) expect(cfg.providers[r], `${name}: "${r}"`).toBeDefined();
+    for (const p of Object.values(cfg.providers)) {
+      expect(p.type).toBe("acp");
+      expect(["opencode-go", "cline-pass"]).toContain(providerId(p.model));
+    }
+  });
+
+  it.each(FILES)("%s keeps the verify fallback off the bulk account", (name) => {
+    // A fallback on the primary's account shares its spent window.
+    const cfg = load(name);
+    const bulk = providerId(cfg.providers[cfg.defaults.primary]!.model);
+    const fallback = providerId(cfg.providers[cfg.phaseFallbacks!.verify!]!.model);
+    expect(fallback).not.toBe(bulk);
+  });
+
+  it.each(FILES)("%s never reviews with Qwen, and never points a proxy at z.ai", (name) => {
+    const cfg = load(name);
+    // Qwen3.8 Flash rewrote a record it had diagnosed as unfixable: review
+    // patches land on live pages (model-comparison-2026-09-10-opencode-go.md).
+    expect(cfg.providers[cfg.phaseProviders!.review!]!.model).toBe("cline-pass/cline-pass/glm-5.3-flash");
+    // The proxy default upstream is z.ai's; a restart config that inherited it
+    // would send another vendor's credentialed requests there once enabled.
+    expect(cfg.proxy.enabled).toBe(false);
+    expect(cfg.proxy.upstream).not.toContain("z.ai");
+    const bulk = providerId(cfg.providers[cfg.defaults.primary]!.model);
+    expect(cfg.proxy.providerIds).toEqual([bulk]);
+  });
+
+  it("waits out both DeepSeek peak windows, and none for the models priced flat", () => {
+    expect(load("restart-go-deepseek").defaults.skipPeak).toBe(true);
+    expect(load("restart-go-deepseek").defaults.peakWindows.map((w) => `${w.startUtcHour}-${w.endUtcHour}`)).toEqual([
+      "1-4",
+      "6-10",
+    ]);
+    for (const name of ["restart-go-glm", "restart-go-qwen", "restart-clinepass"]) {
+      expect(load(name).defaults.skipPeak).toBe(false);
+    }
+  });
+});
