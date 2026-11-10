@@ -95,11 +95,21 @@ describe("config mapping", () => {
       maxRuntimeMinutes: 240,
       callFacts: false,
       skipPeak: false,
+      peakWindows: [{ startUtcHour: 6, endUtcHour: 10, weekdaysOnly: true }],
       delayBetweenPhasesMs: 5_000,
       rescanShare: 0.25,
       backfillAfterDays: 30,
       backfillBatch: 50,
     });
+  });
+
+  it("reads the peak windows a provider declares, and rejects a malformed one", () => {
+    const cfg = mapConfig(parseKdl('defaults {\n  skip-peak true\n  peak-hours-utc "1-4" "6-10"\n}'));
+    expect(cfg.defaults.peakWindows).toEqual([
+      { startUtcHour: 1, endUtcHour: 4, weekdaysOnly: true },
+      { startUtcHour: 6, endUtcHour: 10, weekdaysOnly: true },
+    ]);
+    expect(() => mapConfig(parseKdl('defaults {\n  peak-hours-utc "10-6"\n}'))).toThrow(/peak-hours-utc/);
   });
 
   it("maps the concurrency knobs and rejects non-positive values", () => {

@@ -17,7 +17,7 @@ import {
   queueByStatus,
 } from "./db/queue.js";
 import { remoteHeadSha } from "./vcs/git.js";
-import { msUntilOffPeak } from "./util/peak.js";
+import { msUntilOffPeakOf } from "./util/peak.js";
 import { sleep } from "./util/watchdog.js";
 
 export interface ScanOptions {
@@ -248,7 +248,7 @@ export async function runScan(opts: ScanOptions): Promise<ScanSummary> {
 
       // Peak-price gate: checked between repos, never mid-repo (§ batch note).
       if (cfg.defaults.skipPeak) {
-        const waitMs = msUntilOffPeak(new Date());
+        const waitMs = msUntilOffPeakOf(new Date(), cfg.defaults.peakWindows);
         if (waitMs > 0) {
           log(repo, `peak pricing until ${new Date(Date.now() + waitMs).toISOString()} — holding`);
           await sleep(waitMs);
