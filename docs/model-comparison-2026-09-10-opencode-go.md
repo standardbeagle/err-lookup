@@ -1,5 +1,12 @@
 # Model comparison — DeepSeek V4.1 Flash and Qwen3.8 Flash (opencode Go, 2026-09-10)
 
+> **Limits below are out of date (checked 2026-11-09).** OpenCode Go now meters
+> DeepSeek V4.1 Flash against $100 a month, not $15; adds a weekly window at 50%
+> of the monthly limit beside the 5-hour one at 20%; and documents it at
+> `opencode.ai/docs/console/go/`. Qwen3.8 Flash is still $30. The model results
+> stand. Current limits and what they mean for a restart:
+> `docs/RESTART-PLAN.md`.
+
 Question: can either opencode Go model take over generation (scope, discovery,
 analysis, verify) or review from the incumbent `zai-coding-plan/glm-5.3-flash`?
 
