@@ -753,4 +753,13 @@ describe("what the 2026-11 site review found", () => {
     expect(parts.length).toBeGreaterThan(0);
   });
 
+  it("tells an agent reading llms.txt how to look an error up", () => {
+    const txt = readFileSync(resolve(dist, "llms.txt"), "utf8");
+    expect(txt).toContain("## Look up an error");
+    expect(txt).toContain("/api/search?q=");
+    expect(txt).toContain("@standardbeagle/errlookup-mcp");
+    expect(txt).not.toMatch(/— 0 errors/);
+    expect(txt).not.toMatch(/— 1 errors/);
+  });
+
 });
