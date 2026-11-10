@@ -22,6 +22,12 @@ export default async function setup(): Promise<void> {
   if (!existsSync(resolve(siteRoot, "public", "data", "manifest.json"))) {
     execFileSync("pnpm", ["exec", "tsx", "scripts/seed-dataset.ts"], { cwd: siteRoot });
   }
+  // The repo cards are derived from the dataset, so they can only be drawn
+  // once it exists. `pnpm build` draws them before it builds, but turbo runs
+  // that build before this setup has seeded anything: on a fresh clone it drew
+  // cards for zero repos, and the suite then failed on the first repo page's
+  // og:image. Drawing them here makes the suite own everything it asserts on.
+  execFileSync("pnpm", ["exec", "tsx", "scripts/gen-og-images.ts"], { cwd: siteRoot, stdio: "pipe" });
   execFileSync("pnpm", ["exec", "astro", "build"], {
     cwd: siteRoot,
     stdio: "pipe",
