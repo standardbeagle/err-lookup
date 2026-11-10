@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { withTimeout, TimeoutError, sleep } from "../src/util/watchdog.js";
 import { mapPool, chunk, Semaphore } from "../src/util/pool.js";
-import { isPeak, msUntilOffPeak } from "../src/util/peak.js";
+import { isPeak, msUntilOffPeak, msUntilOffPeakOf, parsePeakWindow } from "../src/util/peak.js";
 import { computeErrorId, deriveSlug, deriveSlugAlternative, normalizeErrorType } from "../src/util/ids.js";
 import { extractSourceRegion, githubPermalink } from "../src/util/source.js";
 import { writeFileSync, mkdirSync } from "node:fs";
@@ -252,5 +252,26 @@ describe("peak-price window", () => {
     expect(msUntilOffPeak(at("2026-08-03T06:00:00Z"))).toBe(4 * 60 * 60_000);
     expect(msUntilOffPeak(at("2026-08-03T10:00:00Z"))).toBe(0);
     expect(msUntilOffPeak(at("2026-08-02T08:00:00Z"))).toBe(0); // Sunday
+  });
+
+  it("waits out whichever of several windows the moment falls in", () => {
+    // DeepSeek V4.1 Flash on OpenCode Go: 01-04 and 06-10 UTC, weekdays.
+    const windows = [parsePeakWindow("1-4")!, parsePeakWindow("6-10")!];
+    expect(msUntilOffPeakOf(at("2026-11-10T02:30:00Z"), windows)).toBe(90 * 60_000);
+    expect(msUntilOffPeakOf(at("2026-11-10T04:30:00Z"), windows)).toBe(0); // the gap between them
+    expect(msUntilOffPeakOf(at("2026-11-10T07:00:00Z"), windows)).toBe(3 * 60 * 60_000);
+    expect(msUntilOffPeakOf(at("2026-11-14T02:30:00Z"), windows)).toBe(0); // Saturday
+  });
+
+  it("runs one window into the next when they touch", () => {
+    const windows = [parsePeakWindow("1-4")!, parsePeakWindow("4-6")!];
+    expect(msUntilOffPeakOf(at("2026-11-10T03:00:00Z"), windows)).toBe(3 * 60 * 60_000);
+  });
+
+  it("rejects a range that is not one", () => {
+    expect(parsePeakWindow("6-10")).toEqual({ startUtcHour: 6, endUtcHour: 10, weekdaysOnly: true });
+    expect(parsePeakWindow("10-6")).toBeNull();
+    expect(parsePeakWindow("6-25")).toBeNull();
+    expect(parsePeakWindow("mornings")).toBeNull();
   });
 });

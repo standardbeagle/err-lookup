@@ -1,4 +1,5 @@
 import { readFileSync, existsSync } from "node:fs";
+import { GLM_PEAK, parsePeakWindow, type PeakWindow } from "../util/peak.js";
 import { resolve } from "node:path";
 import { parseKdl, type KdlDocument, type KdlNode } from "./kdl.js";
 
@@ -125,6 +126,12 @@ export interface ErrlookupConfig {
     callFacts: boolean;
     /** Pause between repos during the provider's peak-price window. */
     skipPeak: boolean;
+    /**
+     * The peak-price windows `skip-peak` waits out, UTC, Monday to Friday.
+     * z.ai's GLM plan has one (06-10); DeepSeek V4.1 Flash on OpenCode Go and
+     * ClinePass is metered at twice the rate in two (01-04 and 06-10).
+     */
+    peakWindows: PeakWindow[];
     delayBetweenPhasesMs: number;
     /**
      * Share of analysis starts the drain gives to rescans of already-published
@@ -201,6 +208,7 @@ export const DEFAULT_CONFIG: ErrlookupConfig = {
     maxRuntimeMinutes: 240,
     callFacts: false,
     skipPeak: false,
+    peakWindows: [GLM_PEAK],
     delayBetweenPhasesMs: 5_000,
     rescanShare: 0.25,
     backfillAfterDays: 30,
@@ -238,6 +246,15 @@ function asString(v: unknown, fallback: string): string {
 }
 function asNumber(v: unknown, fallback: number): number {
   return typeof v === "number" && Number.isFinite(v) ? v : fallback;
+}
+
+function parsePeakWindows(values: unknown[] | undefined): PeakWindow[] {
+  if (!values || values.length === 0) return [GLM_PEAK];
+  return values.map((v) => {
+    const w = parsePeakWindow(asString(v, ""));
+    if (!w) throw new Error(`peak-hours-utc: "${String(v)}" is not a "START-END" UTC hour range such as "6-10"`);
+    return w;
+  });
 }
 
 /** Map a parsed KDL document into the typed ErrlookupConfig. */
@@ -313,6 +330,7 @@ export function mapConfig(doc: KdlDocument): ErrlookupConfig {
         maxRuntimeMinutes: asNumber(childByName(node, "max-runtime-minutes")?.values[0], 240),
         callFacts: childByName(node, "call-facts")?.values[0] === true,
         skipPeak: childByName(node, "skip-peak")?.values[0] === true,
+        peakWindows: parsePeakWindows(childByName(node, "peak-hours-utc")?.values),
         delayBetweenPhasesMs: asNumber(childByName(node, "delay-between-phases-ms")?.values[0], 5_000),
         rescanShare: Math.min(1, Math.max(0, asNumber(childByName(node, "rescan-share")?.values[0], 0.25))),
         backfillAfterDays: Math.max(0, asNumber(childByName(node, "backfill-after-days")?.values[0], 30)),

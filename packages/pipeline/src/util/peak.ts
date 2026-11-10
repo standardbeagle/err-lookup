@@ -17,6 +17,31 @@ export interface PeakWindow {
 
 export const GLM_PEAK: PeakWindow = { startUtcHour: 6, endUtcHour: 10, weekdaysOnly: true };
 
+/**
+ * Parse a `peak-hours-utc` config value: "6-10" is 06:00 up to 10:00 UTC,
+ * Monday to Friday. Returns null for anything else, so a typo is rejected at
+ * load time instead of silently never (or always) being peak.
+ */
+export function parsePeakWindow(spec: string): PeakWindow | null {
+  const m = /^\s*(\d{1,2})\s*-\s*(\d{1,2})\s*$/.exec(spec);
+  if (!m) return null;
+  const startUtcHour = Number.parseInt(m[1]!, 10);
+  const endUtcHour = Number.parseInt(m[2]!, 10);
+  if (startUtcHour >= endUtcHour || endUtcHour > 24) return null;
+  return { startUtcHour, endUtcHour, weekdaysOnly: true };
+}
+
+/** Wait out every window `now` falls in, including one that starts as another ends. */
+export function msUntilOffPeakOf(now: Date, windows: PeakWindow[]): number {
+  let at = now;
+  for (let i = 0; i <= windows.length; i++) {
+    const wait = Math.max(0, ...windows.map((w) => msUntilOffPeak(at, w)));
+    if (wait === 0) break;
+    at = new Date(at.getTime() + wait);
+  }
+  return at.getTime() - now.getTime();
+}
+
 export function isPeak(now: Date, w: PeakWindow = GLM_PEAK): boolean {
   if (w.weekdaysOnly) {
     const day = now.getUTCDay(); // 0 Sun … 6 Sat
