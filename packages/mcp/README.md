@@ -19,7 +19,7 @@ No backend and no API key. The server fetches only the slice of the published in
 
 ## Tools
 
-- `search_error` — pass a raw runtime error message; exact error-code matches rank first, then cosine scoring over the same normalized tokens the site uses. Returns scored matches with citations.
+- `search_error` — pass a raw runtime error message, as it was printed: prefix, your own values and a stack trace are all fine. Each match reports how it was found in `matchType`: `exact-code` (an error code in the message equals the record's), `pattern` (the record's message template, placeholders as wildcards, matches the text) or `fuzzy` (word overlap, scored below 0.9). Returns scored matches with citations.
 - `get_error` — full record for one error: explanation, ordered solutions, example fix, defensive patterns, source permalink.
 - `list_repos` — analyzed repositories and their error counts.
 - `refresh_dataset` — force a freshness check against the published manifest. Pass `full: true` to download the entire dataset for offline use.

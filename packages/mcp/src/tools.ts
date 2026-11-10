@@ -23,7 +23,7 @@ export interface SearchHit {
   code: string | null;
   message: string;
   score: number;
-  matchType: "exact-code" | "fuzzy";
+  matchType: "exact-code" | "pattern" | "fuzzy";
   url: string;
 }
 
@@ -185,6 +185,7 @@ async function prefetchAll(ctx: ToolContext, version: string): Promise<number> {
   const paths = [
     "search/codes.json",
     "search/norms.json",
+    ...(summary.repoRanges ? ["search/repos.json"] : []),
     "repos.json",
     ...shardNames.map((n) => `search/tokens/${n}.json`),
     ...shardNames.map((n) => `search/ids/${n}.json`),
