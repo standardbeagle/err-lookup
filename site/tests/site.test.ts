@@ -741,4 +741,16 @@ describe("what the 2026-11 site review found", () => {
     expect(css).toMatch(/h1,\s*h2,\s*td\s*\{[^}]*overflow-wrap:\s*anywhere/);
   });
 
+  it("gives the index parts the long cache the single index file had", () => {
+    const headers = readFileSync(resolve(dist, "_headers"), "utf8");
+    // The export has shipped index-1.json.gz, index-2.json.gz since 2026-09-17.
+    expect(headers).toMatch(/^\/data\/index-\*\n\s+Cache-Control: public, max-age=86400/m);
+    expect(headers).not.toContain("/data/index.json.gz");
+    const manifest = JSON.parse(readFileSync(resolve(dist, "data", "manifest.json"), "utf8")) as {
+      files: Record<string, { path: string }>;
+    };
+    const parts = Object.values(manifest.files).filter((f) => /\/index-\d+\.json\.gz$/.test(f.path));
+    expect(parts.length).toBeGreaterThan(0);
+  });
+
 });

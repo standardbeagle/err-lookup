@@ -20,7 +20,13 @@ https://errlookup.pages.dev/*
 # therefore declared on the payload paths, none of which match the manifest.
 /data/manifest.json
   Cache-Control: public, max-age=300
-/data/index.json.gz
+# The index ships in numbered parts (index-1.json.gz, ...) since one file
+# outgrew the Pages size cap. The rule here still named the single file, so the
+# parts — 30 MB between them, the largest downloads the site serves — went out
+# with the default max-age=0 and were revalidated on every read.
+/data/index-*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/data/sitemap-shards.json
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 /data/repos.json
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
