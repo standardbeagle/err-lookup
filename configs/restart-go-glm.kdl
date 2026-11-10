@@ -1,0 +1,128 @@
+// RESTART config — see docs/RESTART-PLAN.md. NOT the production default: the
+// ops scripts still pin configs/blitz-glm-k3.kdl (z.ai). Select this one per
+// session: ERRLOOKUP_CONFIG=configs/restart-go-glm.kdl
+//
+// Nothing here has run. Model ids were read from `opencode models` on
+// 2026-11-09; every limit and price in the comments is from the plan document.
+//
+// Bulk (scope, discovery, analysis, verify) on OpenCode Go's glm-5.3-flash:
+// the model production ran on every phase since 2026-08-28, under the recipe
+// it was measured with — effort high, batch 10, the completeness directive —
+// which put it at 22 / 107 / 88 records on fastapi / nest / tokio against
+// glm-5.2's 18 / 82 / 47 (docs/model-comparison-2026-08-27-glm53-flash.md).
+// Same model, different vendor: the first restart session should be this one,
+// because it changes one thing.
+//
+// Go meters it at $0.15 in / $0.50 out per 1M against $60 a month, $30 a week,
+// $12 per 5 hours ($180 / $90 / $36 on Go Plus).
+// `reasoningEffort` is the knob z.ai's flash exposed (low / high / max) and
+// the one the local opencode config already sets for an OpenCode Go model.
+// Whether Go honours it for GLM is unverified: check `model.variant` in
+// opencode's log on the first call. Low is where the empty stubs and
+// truncations lived.
+provider "bulk" {
+    command "opencode"
+    args "acp" "--pure"
+    type "acp"
+    model "opencode-go/glm-5.3-flash"
+    timeout-ms 600000
+    idle-timeout-ms 180000
+    model-options "{\"reasoningEffort\":\"high\"}"
+    prompt-directive "Be thorough and complete. Produce an entry for EVERY item asked for — an incomplete answer is a failed answer. Keep each field brief and factual; never pad. Deliver the output exactly as the delivery instruction says, using the write tool, and verify the file holds the complete JSON before finishing."
+}
+// Scope on a shorter clock, as in production: the phase watchdog is
+// timeout-ms x 4, and a hung scope degrades to the static directory floor.
+provider "bulk-scope" {
+    command "opencode"
+    args "acp" "--pure"
+    type "acp"
+    model "opencode-go/glm-5.3-flash"
+    timeout-ms 300000
+    idle-timeout-ms 120000
+    model-options "{\"reasoningEffort\":\"high\"}"
+    prompt-directive "Be thorough and complete. Produce an entry for EVERY item asked for — an incomplete answer is a failed answer. Keep each field brief and factual; never pad. Deliver the output exactly as the delivery instruction says, using the write tool, and verify the file holds the complete JSON before finishing."
+}
+// Review, on the second account. Same model and effort as production's
+// review seat (glm-5.3-flash, low): 7 good / 1 improved / 1 defective on the
+// 9-record traffic subset, the safe "defective, do not patch" stance on the
+// grpc-go record, 27s a record (docs/model-comparison-2026-08-27-glm53-flash.md).
+// Review is one record a call and a few hundred calls a pass — the shape that
+// fits a plan whose quota is unpublished. The model id repeats its provider
+// segment because that is how opencode lists it (`opencode models cline-pass`).
+provider "cp-review" {
+    command "opencode"
+    args "acp" "--pure"
+    type "acp"
+    model "cline-pass/cline-pass/glm-5.3-flash"
+    timeout-ms 600000
+    idle-timeout-ms 180000
+    model-options "{\"reasoningEffort\":\"low\"}"
+}
+// Verify fallback: records still ship verified when the bulk account is
+// refusing calls. A different vendor on purpose — a fallback on the same
+// account as the primary shares its spent window.
+provider "cp-flash" {
+    command "opencode"
+    args "acp" "--pure"
+    type "acp"
+    model "cline-pass/cline-pass/glm-5.3-flash"
+    timeout-ms 600000
+    idle-timeout-ms 180000
+    model-options "{\"reasoningEffort\":\"high\"}"
+    prompt-directive "Be thorough and complete. Produce an entry for EVERY item asked for — an incomplete answer is a failed answer. Keep each field brief and factual; never pad. Deliver the output exactly as the delivery instruction says, using the write tool, and verify the file holds the complete JSON before finishing."
+}
+// Second opinion for records the bulk model left undocumented after the
+// verify rounds, and the taxonomy curate call — the two seats production gave
+// full glm-5.3. Metered at $1.40/$4.40 per 1M, nine times flash: keep it to
+// these two rare roles.
+provider "cp-glm53" {
+    command "opencode"
+    args "acp" "--pure"
+    type "acp"
+    model "cline-pass/cline-pass/glm-5.3"
+    timeout-ms 600000
+    idle-timeout-ms 180000
+    model-options "{\"thinking\":{\"type\":\"disabled\"}}"
+}
+// Recording proxy, OFF until a ping through it has been seen to work (plan,
+// phase 0). The upstream is stated because the default is z.ai's: enabling a
+// proxy for this provider id without it would send this account's
+// credentialed requests to another vendor. Only the bulk account is routed —
+// one proxy records one upstream — so the ClinePass roles talk to Cline direct.
+proxy {
+    enabled false
+    host "127.0.0.1"
+    port 8919
+    upstream "https://opencode.ai/inference/go/openai/v1"
+    provider-ids "opencode-go"
+}
+defaults {
+    primary "bulk"
+    // Start at 2, not production's 4. Neither plan publishes a per-minute or
+    // concurrency limit; 4 is where z.ai's 429 share fell to 0.4% (it was 59%
+    // at 10), which says nothing about this account. Raise one step at a time
+    // against the proxy's 429 share, as docs/provider-proxy-2026-09-07.md does.
+    provider-max-concurrent 2
+    max-concurrent 2
+    batch-concurrency 2
+    // Production's bulk recipe (configs/blitz-glm-k3.kdl): half-size analysis
+    // calls, half the source window with the enclosing function's callers.
+    analysis-batch-size 10
+    source-window 6
+    call-facts true
+    // Go does not price GLM by time of day.
+    skip-peak false
+    rescan-share 0.25
+    backfill-after-days 30
+    backfill-batch 50
+    delay-between-phases-ms 2000
+}
+phase-providers {
+    scope "bulk-scope"
+    review "cp-review"
+    curate "cp-glm53"
+    verify-escalate "cp-glm53"
+}
+phase-fallbacks {
+    verify "cp-flash"
+}
