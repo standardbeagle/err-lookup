@@ -31,8 +31,8 @@ const jsonLd = JSON.stringify({
   </div>
 
   <div class="stats">
-    <div><b>{manifest.counts.errors.toLocaleString()}</b><span>errors documented</span></div>
-    <div><b>{manifest.counts.repos}</b><span>repositories</span></div>
+    <div><b>{manifest.counts.errors.toLocaleString("en-US")}</b><span>errors documented</span></div>
+    <div><b>{manifest.counts.repos.toLocaleString("en-US")}</b><span>repositories</span></div>
     <div><b>{manifest.datasetVersion.slice(0, 10)}</b><span>dataset version</span></div>
   </div>
 
@@ -43,7 +43,7 @@ const jsonLd = JSON.stringify({
 
   <h2>Analyzed repos</h2>
   <p class="muted">
-    {manifest.counts.repos.toLocaleString()} repositories, most-documented first
+    {manifest.counts.repos.toLocaleString("en-US")} repositories, most-documented first
     {page.totalPages > 1 && <> — page {page.page} of {page.totalPages}</>}.
   </p>
   <RepoTable page={page} />

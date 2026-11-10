@@ -773,4 +773,10 @@ describe("what the 2026-11 site review found", () => {
     }
   });
 
+  it("groups thousands in the homepage repository count", () => {
+    const src = readFileSync(resolve(dist, "..", "src", "pages", "index.astro"), "utf8");
+    // The fixture has three repos, so the rendered page cannot show this; the
+    // live page read "504,328 errors" beside "2311 repositories".
+    expect(src).toContain('manifest.counts.repos.toLocaleString("en-US")');
+  });
 });
