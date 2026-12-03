@@ -13,7 +13,7 @@
     "./schema.json": "./schema.json"
   },
   "scripts": {
-    "build": "tsc && pnpm gen-json-schema",
+    "build": "tsrs && pnpm gen-json-schema",
     "gen-json-schema": "tsx scripts/gen-json-schema.ts",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -24,6 +24,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
+    "tsrs": "7.1.0-beta.tsrs9",
     "tsx": "^4.19.2",
     "typescript": "^7.0.2",
     "vitest": "^2.1.8",

@@ -9,7 +9,7 @@
     "errlookup": "dist/cli/main.js"
   },
   "scripts": {
-    "build": "tsc",
+    "build": "tsrs",
     "db:generate": "drizzle-kit generate",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -25,6 +25,7 @@
     "@types/better-sqlite3": "^7.6.12",
     "@types/node": "^22.10.0",
     "drizzle-kit": "^0.30.0",
+    "tsrs": "7.1.0-beta.tsrs9",
     "tsx": "^4.19.2",
     "typescript": "^7.0.2",
     "vitest": "^2.1.8"
