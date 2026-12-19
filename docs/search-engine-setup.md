@@ -175,11 +175,11 @@ months), which is why this is a header and a meta, not a 410.
 
 `scripts/gsc.py` (Search Console: sitemaps, search analytics, URL inspection)
 measures Google. `scripts/bing.py` measures Bing: daily traffic, crawl status
-mix, top queries and pages, submission quota. Its API key is the devkey entry
-`bing-webmaster`, and Bing takes it as a URL parameter, so the script never
+mix, top queries and pages, submission quota. Its API key is the BeagleTerm secret
+`BING_WEBMASTER_API_KEY`, and Bing takes it as a URL parameter, so the script never
 prints request URLs:
 
-    devkey run bing-webmaster -- scripts/bing.py crawl
+    beaglectl secret run BING_WEBMASTER_API_KEY -- scripts/bing.py crawl
 
 Bing builds stats for a new property slowly. errors.standardbeagle.com, imported
 on 2026-09-16, still returned no rows on 2026-09-19, while standardbeagle.com

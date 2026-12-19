@@ -12,7 +12,7 @@ whose DNS lives at Nexcess.
 ## Prerequisites, once
 
 - npm publish rights on the `@standardbeagle` scope. There is no npm token in
-  `devkey`, so `npm publish` runs interactively as you.
+  BeagleTerm's secrets, so `npm publish` runs interactively as you.
 - Owner (not member) of the `standardbeagle` GitHub org, for the org namespace.
 
 ## Step 1 — publish 0.1.3 to npm

@@ -6,8 +6,8 @@ only `cryptography` — google-auth and googleapiclient are not installed on
 these machines and this is not worth a dependency.
 
 The key file is referenced by PATH and never read into output. Its location is
-deliberate and documented in dev-setup/config/devkey/registry.kdl: file creds
-do not fit devkey's keyring model, so the path is the contract.
+deliberate: a credential file does not fit an environment-variable secret
+store, so the path is the contract.
 
 Usage:
   gsc.py sites                      list properties the service account can see
