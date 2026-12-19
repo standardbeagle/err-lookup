@@ -90,7 +90,7 @@ export class TypeSafeClient {
     // produced the sprawl this whole path exists to end, so it fails instead.
     if (!apiKey) {
       throw new TypeSafeError(
-        "TYPESAFE_API_KEY is not set — run the command under `devkey run typesafe -- …`"
+        "TYPESAFE_API_KEY is not set — run the command under `beaglectl secret run TYPESAFE_API_KEY -- …`"
       );
     }
     this.apiKey = apiKey;
