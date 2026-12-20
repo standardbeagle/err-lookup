@@ -12,12 +12,18 @@
  *   FAKE_ACP_DRIP="<ms>,<count>"  before finishing, stream one message chunk
  *     every <ms> for <count> chunks (proves events hold the idle timer off)
  *   FAKE_ACP_ECHO_ENV=1  payload reports the env the agent was spawned with
- *     (isolation testing: XDG_CONFIG_HOME + OPENCODE_CONFIG_CONTENT)
+ *     (isolation testing: XDG_CONFIG_HOME + OPENCODE_CONFIG_CONTENT) and the
+ *     model a session/set_model call chose, if any
+ *
+ * Every prompt ends with a usage_update carrying a running cost and a prompt
+ * result carrying token usage, as opencode reports them.
  */
 import { writeFileSync } from "node:fs";
 import { createInterface } from "node:readline";
 
-const payload =
+let setModel = null;
+let payload = null;
+const payloadNow = () =>
   process.env.FAKE_ACP_ECHO_ENV === "1"
     ? JSON.stringify({
         fake: true,
@@ -26,6 +32,7 @@ const payload =
         xdgDataHome: process.env.XDG_DATA_HOME ?? null,
         opencodeDb: process.env.OPENCODE_DB ?? null,
         opencodeConfig: JSON.parse(process.env.OPENCODE_CONFIG_CONTENT ?? "null"),
+        setModel,
       })
     : process.env.FAKE_ACP_PAYLOAD ?? '{"fake":true}';
 const send = (msg) => process.stdout.write(JSON.stringify(msg) + "\n");
@@ -46,8 +53,12 @@ rl.on("line", (line) => {
     send({ jsonrpc: "2.0", id: msg.id, result: { protocolVersion: 1, agentCapabilities: {}, agentInfo: { name: "fake", version: "0" } } });
   } else if (msg.method === "session/new") {
     send({ jsonrpc: "2.0", id: msg.id, result: { sessionId: "ses_fake" } });
+  } else if (msg.method === "session/set_model") {
+    setModel = msg.params?.modelId ?? null;
+    send({ jsonrpc: "2.0", id: msg.id, result: {} });
   } else if (msg.method === "session/prompt") {
     promptId = msg.id;
+    payload = payloadNow();
     if (process.env.FAKE_ACP_STALL === "1") return; // hang forever, no events
     // Ask permission first, like opencode does before tool use.
     awaitingPermission = true;
@@ -87,7 +98,16 @@ rl.on("line", (line) => {
       });
     const finish = () => {
       chunk(`wrote output. ${payload}`);
-      send({ jsonrpc: "2.0", id: promptId, result: { stopReason: "end_turn" } });
+      send({
+        jsonrpc: "2.0",
+        method: "session/update",
+        params: { sessionId: "ses_fake", update: { sessionUpdate: "usage_update", used: 120, size: 1000, cost: { amount: 0.0042, currency: "USD" } } },
+      });
+      send({
+        jsonrpc: "2.0",
+        id: promptId,
+        result: { stopReason: "end_turn", usage: { inputTokens: 100, outputTokens: 20, cachedReadTokens: 80, totalTokens: 120 } },
+      });
     };
     const drip = (process.env.FAKE_ACP_DRIP ?? "").match(/^(\d+),(\d+)$/);
     if (drip) {
