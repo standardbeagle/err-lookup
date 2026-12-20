@@ -4,12 +4,12 @@
 Bing is the crawler actually reading this corpus since Google withdrew in
 August, so its crawl and traffic numbers are the ones worth watching.
 
-The API key comes from devkey (`bing-webmaster`, env BING_WEBMASTER_API_KEY).
+The API key comes from BeagleTerm's secrets (BING_WEBMASTER_API_KEY).
 Bing takes it as a URL query parameter, so request URLs are never printed —
 error output carries the status and Bing's message only.
 
-Usage (always under devkey):
-  devkey run bing-webmaster -- scripts/bing.py <command>
+Usage (always under beaglectl secret run):
+  beaglectl secret run BING_WEBMASTER_API_KEY -- scripts/bing.py <command>
 
   bing.py sites                 sites the key's account holds
   bing.py traffic [days]        clicks/impressions by day (default 28)
@@ -65,7 +65,7 @@ API = "https://ssl.bing.com/webmaster/api.svc/json"
 def call(method: str, **params):
     key = os.environ.get("BING_WEBMASTER_API_KEY")
     if not key:
-        sys.stderr.write("BING_WEBMASTER_API_KEY not set — run under: devkey run bing-webmaster -- ...\n")
+        sys.stderr.write("BING_WEBMASTER_API_KEY not set — run under: beaglectl secret run BING_WEBMASTER_API_KEY -- ...\n")
         raise SystemExit(2)
     query = urllib.parse.urlencode({**params, "apikey": key})
     try:
@@ -80,7 +80,7 @@ def post(method: str, body: dict) -> None:
     """Write calls take a JSON body and the key in the query, and answer {"d": null}."""
     key = os.environ.get("BING_WEBMASTER_API_KEY")
     if not key:
-        sys.stderr.write("BING_WEBMASTER_API_KEY not set — run under: devkey run bing-webmaster -- ...\n")
+        sys.stderr.write("BING_WEBMASTER_API_KEY not set — run under: beaglectl secret run BING_WEBMASTER_API_KEY -- ...\n")
         raise SystemExit(2)
     req = urllib.request.Request(
         f"{API}/{method}?apikey={key}",

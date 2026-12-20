@@ -3,7 +3,7 @@
  * which pages cannot be classified at all?
  *
  * usage:
- *   devkey run typesafe -- tsx scripts/tag-ablation.ts --db <path> --out <dir>
+ *   beaglectl secret run TYPESAFE_API_KEY -- tsx scripts/tag-ablation.ts --db <path> --out <dir>
  *     [--taxonomy <tag-taxonomy.json>] [--pages 400] [--seed 7] [--arms a,b]
  *
  * Draws a reproducible random sample of pages, has the curate provider label
