@@ -1,9 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { mkdtempSync, rmSync, readdirSync } from "node:fs";
+import { mkdtempSync, rmSync, readdirSync, readFileSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { AcpProvider } from "../src/provider/acp.js";
+import { AcpProvider, isAntigravity } from "../src/provider/acp.js";
 import { runProvider, OUTPUT_PREFIX } from "../src/provider/run.js";
 import { mapConfig } from "../src/config/index.js";
 import { parseKdl } from "../src/config/kdl.js";
@@ -161,6 +161,67 @@ describe("AcpProvider", () => {
       // must stay the ONLY edit-class key.
       expect(tools.edit).toBeUndefined();
       expect(tools.patch).toBeUndefined();
+    } finally {
+      delete process.env.FAKE_ACP_ECHO_ENV;
+      rmSync(cwd, { recursive: true, force: true });
+    }
+  }, 20000);
+
+  it("ERRLOOKUP_USAGE_LOG gets one line per call: provider, model, tokens, dollars", async () => {
+    const cwd = mkdtempSync(join(tmpdir(), "acp-usage-"));
+    const log = join(cwd, "usage.jsonl");
+    process.env.ERRLOOKUP_USAGE_LOG = log;
+    try {
+      const p = new AcpProvider("bulk", acpCfg());
+      expect((await p.invoke("one", { cwd })).ok).toBe(true);
+      expect((await p.invoke("two", { cwd })).ok).toBe(true);
+      const lines = readFileSync(log, "utf8").trim().split("\n").map((l) => JSON.parse(l));
+      expect(lines).toHaveLength(2);
+      expect(lines[0]).toMatchObject({
+        provider: "bulk",
+        model: "fake/fake-model",
+        usage: { inputTokens: 100, outputTokens: 20, cachedReadTokens: 80, totalTokens: 120 },
+        costUsd: 0.0042,
+      });
+      expect(typeof lines[0].ms).toBe("number");
+    } finally {
+      delete process.env.ERRLOOKUP_USAGE_LOG;
+      rmSync(cwd, { recursive: true, force: true });
+    }
+  }, 20000);
+
+  it("drives agy with its own sign-in and picks the model through session/set_model", async () => {
+    const cwd = mkdtempSync(join(tmpdir(), "acp-agy-"));
+    // The agent is recognised by its command's name; a link named agy runs the fake.
+    const agy = join(cwd, "agy");
+    symlinkSync(process.execPath, agy);
+    process.env.FAKE_ACP_ECHO_ENV = "1";
+    try {
+      const cfg = { ...acpCfg(), command: agy, model: "gemini-helium-low" };
+      expect(isAntigravity(cfg)).toBe(true);
+      expect(isAntigravity(acpCfg())).toBe(false);
+      const r = await new AcpProvider("helium", cfg).invoke("echo env", { cwd });
+      expect(r.ok).toBe(true);
+      if (!r.ok) return;
+      const seen = r.parsed as { home: string | null; opencodeConfig: unknown; opencodeDb: string | null; setModel: string | null };
+      expect(seen.setModel).toBe("gemini-helium-low");
+      // None of the opencode isolation: a redirected HOME would sign agy out.
+      expect(seen.home).toBe(process.env.HOME ?? null);
+      expect(seen.opencodeConfig).toBeNull();
+      expect(seen.opencodeDb).toBe(process.env.OPENCODE_DB ?? null);
+    } finally {
+      delete process.env.FAKE_ACP_ECHO_ENV;
+      rmSync(cwd, { recursive: true, force: true });
+    }
+  }, 20000);
+
+  it("opencode sessions are never sent session/set_model", async () => {
+    const cwd = mkdtempSync(join(tmpdir(), "acp-nosetmodel-"));
+    process.env.FAKE_ACP_ECHO_ENV = "1";
+    try {
+      const r = await new AcpProvider("opencode", acpCfg()).invoke("echo env", { cwd });
+      expect(r.ok).toBe(true);
+      if (r.ok) expect((r.parsed as { setModel: string | null }).setModel).toBeNull();
     } finally {
       delete process.env.FAKE_ACP_ECHO_ENV;
       rmSync(cwd, { recursive: true, force: true });

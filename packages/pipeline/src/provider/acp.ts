@@ -1,7 +1,7 @@
 import { spawn, type ChildProcess } from "node:child_process";
-import { existsSync, readFileSync, mkdirSync } from "node:fs";
+import { existsSync, readFileSync, mkdirSync, appendFileSync } from "node:fs";
 import { tmpdir, homedir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import type { LlmProvider, InvokeOptions, ProviderResult } from "./types.js";
 import { extractJson } from "./json.js";
 import type { ProviderConfig } from "../config/index.js";
@@ -162,12 +162,42 @@ export function opencodeConfig(cfg: ProviderConfig): Record<string, unknown> {
   };
 }
 
+/**
+ * True when the agent is Google's Antigravity CLI (`agy acp`) rather than
+ * opencode. agy keeps its Google sign-in in the OS keyring and ~/.gemini, so
+ * none of the opencode isolation below applies (a redirected HOME signs it
+ * out), and it takes the model per session through ACP `session/set_model`
+ * instead of OPENCODE_CONFIG_CONTENT. Keep its user customizations out with
+ * `--include-default-customizations=false` in the provider's args.
+ */
+export function isAntigravity(cfg: ProviderConfig): boolean {
+  return basename(cfg.command) === "agy";
+}
+
+/**
+ * One line per call to $ERRLOOKUP_USAGE_LOG (JSONL), when set: the tokens the
+ * agent reported for the turn and, from opencode, the metered dollars. The
+ * pipeline otherwise keeps no token log, which is why cost per record has
+ * only ever been estimated.
+ */
+function logUsage(entry: Record<string, unknown>): void {
+  const path = process.env.ERRLOOKUP_USAGE_LOG;
+  if (!path) return;
+  try {
+    appendFileSync(path, JSON.stringify({ ts: new Date().toISOString(), ...entry }) + "\n");
+  } catch {
+    /* accounting must never fail a call */
+  }
+}
+
 export class AcpProvider implements LlmProvider {
   constructor(readonly name: string, private readonly cfg: ProviderConfig) {}
 
   async invoke(prompt: string, opts: InvokeOptions): Promise<ProviderResult> {
     const timeoutMs = opts.timeoutMs ?? this.cfg.timeoutMs;
     const env: NodeJS.ProcessEnv = { ...process.env };
+    const agy = isAntigravity(this.cfg);
+    if (!agy) {
     // Empty config home: the user's opencode.json (and its MCP registry),
     // global skills, and instructions never reach the extraction agent.
     // Auth is untouched — it lives under XDG_DATA_HOME.
@@ -195,6 +225,7 @@ export class AcpProvider implements LlmProvider {
     // path when a debugging run wants inspectable transcripts.
     env.OPENCODE_DB = process.env.ERRLOOKUP_ACP_DB ?? ":memory:";
     env.OPENCODE_CONFIG_CONTENT = JSON.stringify(opencodeConfig(this.cfg));
+    }
 
     let child: ChildProcess;
     try {
@@ -258,6 +289,7 @@ export class AcpProvider implements LlmProvider {
     };
 
     let agentText = "";
+    let costUsd: number | null = null;
     let buffer = "";
     child.stdout?.on("data", (d) => {
       buffer += d.toString();
@@ -288,6 +320,10 @@ export class AcpProvider implements LlmProvider {
           };
           if (u.sessionUpdate === "agent_message_chunk" && u.content?.type === "text") {
             agentText += u.content.text ?? "";
+          } else if (u.sessionUpdate === "usage_update") {
+            // opencode reports the session's running cost; keep the latest.
+            const amount = (u as { cost?: { amount?: number } }).cost?.amount;
+            if (typeof amount === "number") costUsd = amount;
           }
         } else if (msg.method === "session/request_permission" && msg.id != null) {
           // Unattended run: allow tool use (read repo, write output file).
@@ -313,9 +349,20 @@ export class AcpProvider implements LlmProvider {
       await request("initialize", { protocolVersion: 1, clientCapabilities: {} });
       const sess = (await request("session/new", { cwd: opts.cwd, mcpServers: [] })) as { sessionId?: string };
       if (!sess?.sessionId) throw new Error("session/new returned no sessionId");
-      await request("session/prompt", {
+      if (agy && this.cfg.model) {
+        await request("session/set_model", { sessionId: sess.sessionId, modelId: this.cfg.model });
+      }
+      const started = Date.now();
+      const res = (await request("session/prompt", {
         sessionId: sess.sessionId,
         prompt: [{ type: "text", text: prompt }],
+      })) as { usage?: Record<string, unknown> } | undefined;
+      logUsage({
+        provider: this.name,
+        model: this.cfg.model,
+        ms: Date.now() - started,
+        usage: res?.usage ?? null,
+        costUsd,
       });
     } catch (e) {
       clearTimeout(timer);
