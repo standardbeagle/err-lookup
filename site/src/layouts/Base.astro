@@ -79,6 +79,14 @@ const ogImageUrl = new URL(ogImage ?? "/og/default.png", SITE).href;
       h1 { font-size: 2.25rem; line-height: 1.15; font-weight: 800; letter-spacing: -0.015em; margin: var(--s5) 0 var(--s2); }
       h2 { font-size: 1.375rem; line-height: 1.3; font-weight: 700; margin: var(--s5) 0 var(--s1); }
       p { margin: var(--s1) 0 var(--s2); }
+      /* Error pages: breadcrumb, a tighter heading and the answer block, so
+         cause and fix land in the first screen on a phone. */
+      nav.crumbs { font-size: .9rem; color: var(--mute); margin: var(--s3) 0 0; }
+      h1.error-h1 { font-size: clamp(1.5rem, 4.5vw, 2rem); margin: var(--s1) 0 var(--s1); }
+      pre.message { margin: var(--s1) 0; }
+      .answer { border-left: 4px solid var(--accent, currentColor); padding: var(--s1) var(--s2); margin: var(--s2) 0; max-width: var(--measure); }
+      .answer p { margin: .25rem 0; }
+      p.provenance { font-size: .9rem; }
       .lead { font-size: 1.125rem; color: var(--mute); max-width: 56ch; }
       .muted { color: var(--mute); }
 

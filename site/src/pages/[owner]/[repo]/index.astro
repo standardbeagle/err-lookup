@@ -45,7 +45,7 @@ const ld = JSON.stringify({
   ],
 });
 ---
-<Base ogImage={repoOg(repo.repo)} title={title} description={`Error index for ${repo.repo}: ${repo.errorCount} documented errors.`} noindex={!published}>
+<Base ogImage={repoOg(repo.repo)} title={title} description={`Error index for ${repo.repo}: ${allErrors.length} documented errors, each with its cause and fix.`} noindex={!published}>
   <script slot="head" type="application/ld+json" set:html={ld} />
   <p class="muted"><a href="/">ErrLookup</a> › {repo.repo}</p>
 

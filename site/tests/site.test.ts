@@ -192,6 +192,15 @@ describe("site build (§8.3)", () => {
       expect(article.author?.name).toBe("Standard Beagle");
       expect(article.publisher?.logo?.url).toContain("/og/default.png");
       expect(article.headline.length).toBeLessThanOrEqual(110);
+      // Markup states what the page shows: the FAQ question is a visible
+      // heading, and every self-URL is the canonical one.
+      const faq = ld["@graph"].find((g: { "@type": string }) => g["@type"] === "FAQPage");
+      if (((e as { solutions?: string[] }).solutions ?? []).length > 0) {
+        const q = faq.mainEntity[0].name.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+        expect(html.includes(q) || html.includes(faq.mainEntity[0].name), `FAQ question not visible on ${e.slug}`).toBe(true);
+      }
+      const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+      if (canonical) expect(article.url).toBe(canonical);
     }
   });
 
@@ -715,9 +724,10 @@ describe("what the 2026-11 site review found", () => {
 
   it("prints a message of ordinary length whole in the heading", async () => {
     // It was cut at 60 characters — "…and no extension was…" — directly
-    // above the block that printed all 62.
+    // above the block that printed all 62. It now leads with the exception
+    // class, which is how a pasted traceback starts.
     const html = await renderErrorPage(sample, [sample]);
-    expect(html).toMatch(/<h1[^>]*>No default engine was specified and no extension was provided\.<\/h1>/);
+    expect(html).toMatch(/<h1[^>]*>AxiosError: No default engine was specified and no extension was provided\.<\/h1>/);
   });
 
   it("wraps the error message instead of scrolling it off a phone", async () => {
@@ -736,7 +746,10 @@ describe("what the 2026-11 site review found", () => {
     const coded = { ...sample, slug: "err-pnpm-no-matching-version", errorCode: "ERR_PNPM_NO_MATCHING_VERSION_INSIDE_WORKSPACE" };
     const html = await renderErrorPage(coded, [coded]);
     // The heading is the code; a second line under it repeated the same code.
-    expect(html.split("ERR_PNPM_NO_MATCHING_VERSION_INSIDE_WORKSPACE</").length - 1).toBe(1);
+    // The breadcrumb above the heading names the page too, as its JSON-LD
+    // twin does; count outside it.
+    const body = html.replace(/<nav class="crumbs"[\s\S]*?<\/nav>/, "");
+    expect(body.split("ERR_PNPM_NO_MATCHING_VERSION_INSIDE_WORKSPACE</").length - 1).toBe(1);
     const cssDir = resolve(dist, "_astro");
     const css = readdirSync(cssDir)
       .filter((f) => f.endsWith(".css"))

@@ -28,6 +28,8 @@
  */
 import { readFileSync, writeFileSync, renameSync, mkdirSync } from "node:fs";
 import { resolve, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import {
   INDEXNOW_KEY,
@@ -106,6 +108,23 @@ async function discoverSitemaps(base) {
  * or through a child, would otherwise fetch forever. Depth 3 covers
  * index -> project index -> shard, which is the deepest real nesting here.
  */
+/**
+ * The entries of a <urlset>: one <url> block at a time, then loc and lastmod
+ * from inside it. A single regex with an optional lastmod group read across
+ * </url> when an entry had no lastmod, taking the next entry's and swallowing
+ * that URL (107 of pages.xml's 295 entries carry no lastmod).
+ */
+export function parseUrlset(xml) {
+  const out = [];
+  for (const block of xml.matchAll(/<url>([\s\S]*?)<\/url>/g)) {
+    const loc = /<loc>\s*([^<]+?)\s*<\/loc>/.exec(block[1])?.[1];
+    if (!loc) continue;
+    const lastmod = /<lastmod>\s*([^<]+?)\s*<\/lastmod>/.exec(block[1])?.[1] ?? null;
+    out.push({ loc, lastmod });
+  }
+  return out;
+}
+
 async function sitemapEntries(roots, maxDepth = 3) {
   const entries = [];
   const seen = new Set();
@@ -128,9 +147,7 @@ async function sitemapEntries(roots, maxDepth = 3) {
       for (const child of children) await walk(child, depth + 1);
       return;
     }
-    for (const m of xml.matchAll(/<url>[\s\S]*?<loc>\s*([^<]+?)\s*<\/loc>(?:[\s\S]*?<lastmod>\s*([^<]+?)\s*<\/lastmod>)?[\s\S]*?<\/url>/g)) {
-      entries.push({ loc: m[1], lastmod: m[2] ?? null });
-    }
+    entries.push(...parseUrlset(xml));
   }
 
   for (const r of roots) await walk(r, 0);
@@ -261,7 +278,15 @@ async function main() {
   return 0;
 }
 
-main().then(
+// Run only as a script, so tests can import parseUrlset without submitting.
+const invokedAsScript = (() => {
+  try {
+    return realpathSync(process.argv[1] ?? "") === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+})();
+if (invokedAsScript) main().then(
   (code) => process.exit(code),
   (err) => {
     console.error(`indexnow-submit failed: ${err.message}`);

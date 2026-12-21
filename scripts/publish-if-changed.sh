@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
-# 6h publisher (§11.3 daily-publish cadence): export + deploy only when new
-# analysis landed since the last publish. Safe alongside a running batch —
-# export is an atomic WAL reader, deploys are atomic per Pages deployment.
-# Own lock; skips silently when nothing changed. ~120 deploys/month worst case.
+# Publisher, run hourly from cron: export + deploy only when new analysis
+# landed since the last publish, and past ERRLOOKUP_PUBLISH_SLOW_AT_REPOS at
+# most once every ERRLOOKUP_PUBLISH_SLOW_HOURS (4h): ~180 deploys/month worst
+# case. Safe alongside a running batch — export is an atomic WAL reader,
+# deploys are atomic per Pages deployment. Own lock; skips silently when
+# nothing changed. A code-only push does not deploy until analysis changes.
 # Fast-forwards the checkout to origin/$ERRLOOKUP_PUBLISH_BRANCH (default main)
 # first, and refuses to publish a tree it cannot attribute to a commit.
 set -u -o pipefail

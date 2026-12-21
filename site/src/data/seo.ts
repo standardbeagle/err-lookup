@@ -22,7 +22,7 @@ function closeDangling(head: string): string {
   return head;
 }
 
-const TRAILING_JUNK = /[\s([{"'`:,–—-]+$/;
+const TRAILING_JUNK = /[\s([{"'`:,–—…-]+$/;
 
 /**
  * The message as a title: placeholders removed, nothing left dangling.
@@ -44,8 +44,13 @@ export function titleMessage(message: string): string {
   // Keep the head when enough survives to name the error; otherwise drop just
   // the placeholders and keep the rest of the sentence.
   if (head.length >= 20) return head;
-  const stripped = closeDangling(message.replace(new RegExp(PLACEHOLDER.source, "gi"), " "))
+  // A placeholder inside the sentence becomes "…" rather than vanishing:
+  // "Exceeded {self.max_redirects} redirects." read "Exceeded redirects.",
+  // which is not what anyone pasted ("Exceeded 30 redirects.") and reads as a
+  // different, wrong message. A trailing one is trimmed with the junk.
+  const stripped = closeDangling(message.replace(new RegExp(PLACEHOLDER.source, "gi"), " … "))
     .replace(/\s{2,}/g, " ")
+    .replace(/…(\s*…)+/g, "…")
     .replace(TRAILING_JUNK, "")
     .trim();
   return stripped || message;
@@ -61,15 +66,45 @@ export function truncateAtWord(s: string, max: number): string {
 /**
  * The line under the title: what it means, then what to do.
  *
- * The previous shape spent its opening words on "<code> in owner/repo:"
- * boilerplate and closed on a generic "See causes, fixes, and prevention.", so
- * the one line a searcher reads before deciding to click never said what to do
- * about the error.
+ * The fix is the part a searcher clicks for, so it is never the part cut: when
+ * cause and fix do not both fit, the cause sentence goes and the fix stays
+ * whole (the title already names the error). Only a fix longer than the whole
+ * budget is cut, on a word boundary.
  */
 export function metaDescription(documentation: string, solutions: readonly string[], max = 160): string {
-  const firstSentence = documentation.match(/^.*?[.!?](?=\s|$)/s)?.[0] ?? documentation;
+  const firstSentence = (documentation.match(/^.*?[.!?](?=\s|$)/s)?.[0] ?? documentation).trim();
   const firstSolution = solutions[0]?.trim();
-  return truncateAtWord(firstSolution ? `${firstSentence} Fix: ${firstSolution}` : firstSentence, max);
+  if (!firstSolution) return truncateAtWord(firstSentence, max);
+  const fix = `Fix: ${firstSolution}`;
+  const both = `${firstSentence} ${fix}`;
+  if (both.length <= max) return both;
+  return truncateAtWord(fix, max);
+}
+
+/**
+ * Exception classes too generic to lead a title: "Error: …" tells a searcher
+ * nothing the message does not.
+ */
+const GENERIC_CLASS = /^(error|exception|err|panic|throwable|baseexception|object)$/i;
+
+/**
+ * What a title leads with: the error code, else a specific exception class
+ * ("TooManyRedirects"), else nothing. The class is what a pasted traceback
+ * starts with ("requests.exceptions.TooManyRedirects: Exceeded 30 redirects."),
+ * so it is the strongest match for the query and was missing from titles of
+ * every record without a code.
+ */
+export function titleLead(
+  errorCode: string | null | undefined,
+  errorClass: string | null | undefined,
+  message: string
+): string | null {
+  if (errorCode) return errorCode;
+  const cls = errorClass?.split(/[.:]/).filter(Boolean).pop()?.trim();
+  if (!cls || GENERIC_CLASS.test(cls) || !/^[A-Za-z_][\w]*$/.test(cls)) return null;
+  // A message that already opens with the class would stutter.
+  if (message.trimStart().startsWith(cls)) return null;
+  return cls;
 }
 
 /**
