@@ -4,15 +4,17 @@
 // Select it per session: ERRLOOKUP_CONFIG=configs/restart-go-all.kdl
 //
 // The 2026-12-20 sweep (branch test/model-sweep) measured this bulk recipe at
-// about $0.0015 a record, review and curate included.
+// about $0.0015 a record, review and curate included, one repo at a time with the
+// bulk timeouts below; at two repos (four calls in flight on one key) every
+// enrichment call went silent for its whole idle timeout on 2026-12-21.
 
 provider "bulk" {
     command "opencode"
     args "acp" "--pure"
     type "acp"
     model "opencode-go/glm-5.3-flash"
-    timeout-ms 600000
-    idle-timeout-ms 180000
+    timeout-ms 900000
+    idle-timeout-ms 240000
     model-options "{\"reasoningEffort\":\"high\"}"
     prompt-directive "Be thorough and complete. Produce an entry for EVERY item asked for — an incomplete answer is a failed answer. Keep each field brief and factual; never pad. Deliver the output exactly as the delivery instruction says, using the write tool, and verify the file holds the complete JSON before finishing."
 }
@@ -85,7 +87,7 @@ defaults {
     // at 10), which says nothing about this account. Raise one step at a time
     // against the proxy's 429 share, as docs/provider-proxy-2026-09-07.md does.
     provider-max-concurrent 2
-    max-concurrent 2
+    max-concurrent 1
     batch-concurrency 2
     // Production's bulk recipe (configs/blitz-glm-k3.kdl): half-size analysis
     // calls, half the source window with the enclosing function's callers.
