@@ -1,14 +1,12 @@
-// RESTART config: bulk on Gemini Helium (medium) through agy, every other phase on
-// OpenCode Go. Same as configs/restart-go-all.kdl except the bulk and bulk-scope
-// providers. Helium runs on the Google AI plan, so bulk spends nothing from the Go
-// allowance; review, curate and verify-escalate still do.
-// Select it per session: ERRLOOKUP_CONFIG=configs/restart-helium-go.kdl
+// RESTART config, every phase on Gemini Helium (medium) through agy, for when
+// the OpenCode Go allowance is spent. Same roles as configs/restart-go-all.kdl,
+// each on helium-medium; the run loop switches here while Go's
+// provider-hold-until is in the future and back to restart-go-all.kdl after.
 //
-// docs/model-comparison-2026-12-21-sweep.md: on fastapi, nest and tokio,
-// helium-medium wrote 411 records in 21 min with $0.00 of Go spend, against
-// glm-5.3-flash's 428 in 74 min for $0.63; 19.2% flagged against 16.6%. It
-// over-patches in the review seat, so review stays on glm-5.3-flash. One repo at a time, as in the all-Go
-// config, until a run shows two are safe on one agy login.
+// docs/model-comparison-2026-12-21-sweep.md: helium-medium is a sound bulk
+// model but over-patches in the review seat (0 good / 10 improved / 0 defective
+// on 10 records, 31 fields changed against glm-5.3-flash's 9). Records reviewed
+// here are worth a second review pass on Go once the allowance is back.
 
 provider "bulk" {
     command "agy"
@@ -30,44 +28,38 @@ provider "bulk-scope" {
     idle-timeout-ms 120000
     prompt-directive "Be thorough and complete. Produce an entry for EVERY item asked for — an incomplete answer is a failed answer. Keep each field brief and factual; never pad. Deliver the output exactly as the delivery instruction says, using the write tool, and verify the file holds the complete JSON before finishing."
 }
-// Review. Same model and effort as production's
-// review seat (glm-5.3-flash, low): 7 good / 1 improved / 1 defective on the
-// 9-record traffic subset, the safe "defective, do not patch" stance on the
-// grpc-go record, 27s a record (docs/model-comparison-2026-08-27-glm53-flash.md).
-provider "go-review" {
-    command "opencode"
-    args "acp" "--pure"
+// Review. Helium over-patches here (see the header); kept rather than skipping
+// review so records still get a second look while Go is out.
+provider "helium-review" {
+    command "agy"
+    args "acp" "--include-default-customizations=false"
     type "acp"
-    model "opencode-go/glm-5.3-flash"
+    model "gemini-helium-medium"
     timeout-ms 600000
     idle-timeout-ms 180000
-    model-options "{\"reasoningEffort\":\"low\"}"
 }
-// Verify fallback: records still ship verified when the bulk account is
-// refusing calls. A different vendor on purpose — a fallback on the same
-// account as the primary shares its spent window.
-provider "go-flash" {
-    command "opencode"
-    args "acp" "--pure"
+// Verify fallback. On the same agy login as the primary, so it covers a
+// failed call but not a spent Google AI window; when that happens the session
+// stops on its own hold like any other.
+provider "helium-flash" {
+    command "agy"
+    args "acp" "--include-default-customizations=false"
     type "acp"
-    model "opencode-go/glm-5.3-flash"
+    model "gemini-helium-medium"
     timeout-ms 600000
     idle-timeout-ms 180000
-    model-options "{\"reasoningEffort\":\"high\"}"
     prompt-directive "Be thorough and complete. Produce an entry for EVERY item asked for — an incomplete answer is a failed answer. Keep each field brief and factual; never pad. Deliver the output exactly as the delivery instruction says, using the write tool, and verify the file holds the complete JSON before finishing."
 }
 // Second opinion for records the bulk model left undocumented after the
-// verify rounds, and the taxonomy curate call — the two seats production gave
-// full glm-5.3. Metered at $1.40/$4.40 per 1M, nine times flash: keep it to
-// these two rare roles.
-provider "go-glm53" {
-    command "opencode"
-    args "acp" "--pure"
+// verify rounds, and the taxonomy curate call: the seats the Go config gives
+// full glm-5.3. Kept on helium-medium, the level the 2026-12-21 sweep measured.
+provider "helium-strong" {
+    command "agy"
+    args "acp" "--include-default-customizations=false"
     type "acp"
-    model "opencode-go/glm-5.3"
+    model "gemini-helium-medium"
     timeout-ms 600000
     idle-timeout-ms 180000
-    model-options "{\"thinking\":{\"type\":\"disabled\"}}"
 }
 // Recording proxy, OFF until a ping through it has been seen to work (plan,
 // phase 0). The upstream is stated because the default is z.ai's: enabling a
@@ -82,6 +74,9 @@ proxy {
 }
 defaults {
     primary "bulk"
+    // Short sessions: scripts/restart-go-then-helium.sh starts each session on
+    // Go when Go's hold has passed, so this is how late the switch back can be.
+    max-runtime-minutes 60
     // Start at 2, not production's 4. Neither plan publishes a per-minute or
     // concurrency limit; 4 is where z.ai's 429 share fell to 0.4% (it was 59%
     // at 10), which says nothing about this account. Raise one step at a time
@@ -94,7 +89,7 @@ defaults {
     analysis-batch-size 10
     source-window 6
     call-facts true
-    // Go does not price GLM by time of day.
+    // The Google AI plan does not price by time of day.
     skip-peak false
     rescan-share 0.25
     backfill-after-days 30
@@ -103,10 +98,10 @@ defaults {
 }
 phase-providers {
     scope "bulk-scope"
-    review "go-review"
-    curate "go-glm53"
-    verify-escalate "go-glm53"
+    review "helium-review"
+    curate "helium-strong"
+    verify-escalate "helium-strong"
 }
 phase-fallbacks {
-    verify "go-flash"
+    verify "helium-flash"
 }
