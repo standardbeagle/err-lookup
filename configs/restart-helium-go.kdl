@@ -1,0 +1,112 @@
+// RESTART config: bulk on Gemini Helium (medium) through agy, every other phase on
+// OpenCode Go. Same as configs/restart-go-all.kdl except the bulk and bulk-scope
+// providers. Helium runs on the Google AI plan, so bulk spends nothing from the Go
+// allowance; review, curate and verify-escalate still do.
+// Select it per session: ERRLOOKUP_CONFIG=configs/restart-helium-go.kdl
+//
+// docs/model-comparison-2026-12-21-sweep.md: on fastapi, nest and tokio,
+// helium-medium wrote 411 records in 21 min with $0.00 of Go spend, against
+// glm-5.3-flash's 428 in 74 min for $0.63; 19.2% flagged against 16.6%. It
+// over-patches in the review seat, so review stays on glm-5.3-flash. One repo at a time, as in the all-Go
+// config, until a run shows two are safe on one agy login.
+
+provider "bulk" {
+    command "agy"
+    args "acp" "--include-default-customizations=false"
+    type "acp"
+    model "gemini-helium-medium"
+    timeout-ms 900000
+    idle-timeout-ms 240000
+    prompt-directive "Be thorough and complete. Produce an entry for EVERY item asked for — an incomplete answer is a failed answer. Keep each field brief and factual; never pad. Deliver the output exactly as the delivery instruction says, using the write tool, and verify the file holds the complete JSON before finishing."
+}
+// Scope on a shorter clock, as in production: the phase watchdog is
+// timeout-ms x 4, and a hung scope degrades to the static directory floor.
+provider "bulk-scope" {
+    command "agy"
+    args "acp" "--include-default-customizations=false"
+    type "acp"
+    model "gemini-helium-medium"
+    timeout-ms 300000
+    idle-timeout-ms 120000
+    prompt-directive "Be thorough and complete. Produce an entry for EVERY item asked for — an incomplete answer is a failed answer. Keep each field brief and factual; never pad. Deliver the output exactly as the delivery instruction says, using the write tool, and verify the file holds the complete JSON before finishing."
+}
+// Review. Same model and effort as production's
+// review seat (glm-5.3-flash, low): 7 good / 1 improved / 1 defective on the
+// 9-record traffic subset, the safe "defective, do not patch" stance on the
+// grpc-go record, 27s a record (docs/model-comparison-2026-08-27-glm53-flash.md).
+provider "go-review" {
+    command "opencode"
+    args "acp" "--pure"
+    type "acp"
+    model "opencode-go/glm-5.3-flash"
+    timeout-ms 600000
+    idle-timeout-ms 180000
+    model-options "{\"reasoningEffort\":\"low\"}"
+}
+// Verify fallback: records still ship verified when the bulk account is
+// refusing calls. A different vendor on purpose — a fallback on the same
+// account as the primary shares its spent window.
+provider "go-flash" {
+    command "opencode"
+    args "acp" "--pure"
+    type "acp"
+    model "opencode-go/glm-5.3-flash"
+    timeout-ms 600000
+    idle-timeout-ms 180000
+    model-options "{\"reasoningEffort\":\"high\"}"
+    prompt-directive "Be thorough and complete. Produce an entry for EVERY item asked for — an incomplete answer is a failed answer. Keep each field brief and factual; never pad. Deliver the output exactly as the delivery instruction says, using the write tool, and verify the file holds the complete JSON before finishing."
+}
+// Second opinion for records the bulk model left undocumented after the
+// verify rounds, and the taxonomy curate call — the two seats production gave
+// full glm-5.3. Metered at $1.40/$4.40 per 1M, nine times flash: keep it to
+// these two rare roles.
+provider "go-glm53" {
+    command "opencode"
+    args "acp" "--pure"
+    type "acp"
+    model "opencode-go/glm-5.3"
+    timeout-ms 600000
+    idle-timeout-ms 180000
+    model-options "{\"thinking\":{\"type\":\"disabled\"}}"
+}
+// Recording proxy, OFF until a ping through it has been seen to work (plan,
+// phase 0). The upstream is stated because the default is z.ai's: enabling a
+// proxy for this provider id without it would send this account's
+// credentialed requests to another vendor.
+proxy {
+    enabled false
+    host "127.0.0.1"
+    port 8919
+    upstream "https://opencode.ai/inference/go/openai/v1"
+    provider-ids "opencode-go"
+}
+defaults {
+    primary "bulk"
+    // Start at 2, not production's 4. Neither plan publishes a per-minute or
+    // concurrency limit; 4 is where z.ai's 429 share fell to 0.4% (it was 59%
+    // at 10), which says nothing about this account. Raise one step at a time
+    // against the proxy's 429 share, as docs/provider-proxy-2026-09-07.md does.
+    provider-max-concurrent 2
+    max-concurrent 1
+    batch-concurrency 2
+    // Production's bulk recipe (configs/blitz-glm-k3.kdl): half-size analysis
+    // calls, half the source window with the enclosing function's callers.
+    analysis-batch-size 10
+    source-window 6
+    call-facts true
+    // Go does not price GLM by time of day.
+    skip-peak false
+    rescan-share 0.25
+    backfill-after-days 30
+    backfill-batch 50
+    delay-between-phases-ms 2000
+}
+phase-providers {
+    scope "bulk-scope"
+    review "go-review"
+    curate "go-glm53"
+    verify-escalate "go-glm53"
+}
+phase-fallbacks {
+    verify "go-flash"
+}
