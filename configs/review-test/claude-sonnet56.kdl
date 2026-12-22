@@ -1,0 +1,58 @@
+// Review test (2026-12-21 Claude 5.6): the review phase on claude-sonnet-5-6 through the claude CLI, over a 10-record snapshot, --dry-run.
+// Throwaway database only; review, curate and escalate stay on OpenCode Go GLM
+// so every config differs in the bulk model alone.
+provider "bulk" {
+    command "claude"
+    args "-p" "--output-format" "json" "--model" "claude-sonnet-5-6" "--tools" "Read,Grep,Glob,Write" "--permission-mode" "bypassPermissions" "--no-session-persistence"
+    prompt-mode "stdin"
+    timeout-ms 900000
+    idle-timeout-ms 600000
+}
+provider "bulk-scope" {
+    command "opencode"
+    args "acp" "--pure"
+    type "acp"
+    model "opencode-go/glm-5.3-flash"
+    timeout-ms 300000
+    idle-timeout-ms 120000
+    model-options "{\"reasoningEffort\":\"high\"}"
+    prompt-directive "Be thorough and complete. Produce an entry for EVERY item asked for — an incomplete answer is a failed answer. Keep each field brief and factual; never pad. Deliver the output exactly as the delivery instruction says, using the write tool, and verify the file holds the complete JSON before finishing."
+}
+provider "go-flash" {
+    command "opencode"
+    args "acp" "--pure"
+    type "acp"
+    model "opencode-go/glm-5.3-flash"
+    timeout-ms 600000
+    idle-timeout-ms 180000
+    model-options "{\"reasoningEffort\":\"high\"}"
+    prompt-directive "Be thorough and complete. Produce an entry for EVERY item asked for — an incomplete answer is a failed answer. Keep each field brief and factual; never pad. Deliver the output exactly as the delivery instruction says, using the write tool, and verify the file holds the complete JSON before finishing."
+}
+provider "go-glm53" {
+    command "opencode"
+    args "acp" "--pure"
+    type "acp"
+    model "opencode-go/glm-5.3"
+    timeout-ms 600000
+    idle-timeout-ms 180000
+    model-options "{\"thinking\":{\"type\":\"disabled\"}}"
+}
+defaults {
+    primary "bulk"
+    provider-max-concurrent 2
+    max-concurrent 1
+    batch-concurrency 2
+    analysis-batch-size 10
+    source-window 6
+    call-facts true
+    delay-between-phases-ms 2000
+}
+phase-providers {
+    scope "bulk-scope"
+    review "bulk"
+    curate "go-glm53"
+    verify-escalate "go-glm53"
+}
+phase-fallbacks {
+    verify "go-flash"
+}

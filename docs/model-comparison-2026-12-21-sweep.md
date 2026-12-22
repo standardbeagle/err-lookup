@@ -55,11 +55,30 @@ Helium-medium shows the August Codex calibration problem: every record "improved
 other four called accurate. Its patches read as plausible enrichment (route tables, preceding checks), but a
 Helium review pass would rewrite most of the most-read pages.
 
+### Claude 5.6, same ten records
+
+Run on 2026-12-22 (UTC) on build3 through `claude -p` (`configs/review-test/claude-*.kdl`), the three models side by
+side, with Claude Code's default effort. Opus 5.5 is the baseline for the two new models.
+
+| model | good | improved | defective | fields patched | avg s/record | median s/record |
+|---|---|---|---|---|---|---|
+| claude-opus-5-6 | 0 | 10 | 0 | 40 | 20 | 21 |
+| claude-sonnet-5-6 | 0 | 10 | 0 | 40 | 28 | 10 |
+| claude-opus-5-5 | 0 | 10 | 0 | 30 | 18 | 17 |
+
+- Sonnet's average is one slow record (pnpm, 194 s); its other nine took 7 to 13 s.
+- All three replace the unrelated grpc-go `exampleFix` and name the unpatchable fields that need regenerating.
+- All three rewrite the SillyTavern `exampleFix`, which only faked the client-side flag, and say what the source
+  excerpt cannot confirm.
+- None called any record good, so they share Helium's calibration problem: a pass over the most-read pages would
+  rewrite nearly all of them. The 5.6 models patch a third more fields than Opus 5.5.
+- Verdict notes were compared, not patch contents. Token use was not logged for the `claude` provider.
+
 ## Verdict
 
 - **Bulk:** gemini-helium-medium, through agy on the Google AI plan. It matches glm-5.3-flash's record count at about
   3.5× the speed and costs nothing against the Go allowance; its records are somewhat thinner (2.8 solutions against
   3.8). glm-5.3-flash stays the fallback.
 - **Review:** glm-5.3-flash. It is the best calibrated (6 good, 9 targeted fields, the grpc-go fix exactly), and the
-  fastest. Not Helium.
+  fastest. Not Helium, and not Claude: same over-editing, on a plan the agents need.
 - Caveat as before: verdict notes were compared, not patch contents. Diff a few real patches before promoting.
