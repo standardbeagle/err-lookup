@@ -1,0 +1,48 @@
+{
+  "id": "84ade07cc8a1e7ae",
+  "repo": "pydantic/pydantic",
+  "slug": "the-type-annotation-for-pydantic-extra-must-be-dict-str",
+  "errorCode": null,
+  "errorMessage": "The type annotation for `__pydantic_extra__` must be `dict[str, ...]`",
+  "messagePattern": "The type annotation for `__pydantic_extra__` must be `dict\\[str, \\.\\.\\.\\]`",
+  "errorType": "exception",
+  "errorClass": "PydanticSchemaGenerationError",
+  "httpStatus": null,
+  "severity": "error",
+  "filePath": "pydantic/_internal/_generate_schema.py",
+  "lineNumber": 908,
+  "sourceCode": "                decorators = cls.__pydantic_decorators__\n                computed_fields = decorators.computed_fields\n                if decorators.field_validators or decorators.field_serializers:\n                    check_decorator_fields_exist(\n                        chain(\n                            decorators.field_validators.values(),\n                            decorators.field_serializers.values(),\n                        ),\n                        {*fields.keys(), *computed_fields.keys()},\n                    )\n\n                model_validators = decorators.model_validators.values()\n\n                extras_schema = None\n                extras_keys_schema = None\n                if core_config.get('extra_fields_behavior') == 'allow' and extra_info is not None:\n                    tp = get_origin(extra_info.annotation)\n                    if tp is not dict:\n                        raise PydanticSchemaGenerationError(\n                            'The type annotation for `__pydantic_extra__` must be `dict[str, ...]`'\n                        )\n                    # See the comments in `_get_args_resolving_forward_refs()` for why we need\n                    # to re-evaluate the annotation:\n                    extra_keys_type, extra_items_type = self._get_args_resolving_forward_refs(\n                        extra_info.annotation,\n                        required=True,\n                    )\n                    if extra_keys_type is not str:\n                        extras_keys_schema = self.generate_schema(extra_keys_type)\n                    if not typing_objects.is_any(extra_items_type):\n                        extras_schema = self.generate_schema(extra_items_type)\n\n                generic_origin: type[BaseModel] | None = getattr(cls, '__pydantic_generic_metadata__', {}).get('origin')\n\n                if cls.__pydantic_root_model__:\n                    inner_schema, metadata = self._common_field_schema('root', fields['root'], decorators)\n                    if cls.__doc__ and metadata.get('pydantic_js_updates', {}).get('description'):",
+  "sourceCodeStart": 890,
+  "sourceCodeEnd": 926,
+  "githubUrl": "https://github.com/pydantic/pydantic/blob/779f9c03144d2732b0d7ec792b6a6507525ae098/pydantic/_internal/_generate_schema.py#L890-L926",
+  "documentation": "When a model allows extra fields (`extra='allow'`) and explicitly annotates `__pydantic_extra__`, `_model_schema` checks that the annotation's origin is `dict`. Any other annotation (e.g. `list[...]`, `Dict`-less mapping types, or a non-dict origin) cannot describe the extras mapping pydantic maintains, so `PydanticSchemaGenerationError` is raised instructing the developer that the annotation must be `dict[str, ...]`.",
+  "triggerScenarios": "Combining `model_config = ConfigDict(extra='allow')` with a declared `__pydantic_extra__` annotation whose origin is not `dict` - e.g. `__pydantic_extra__: list[str]`, `__pydantic_extra__: Mapping[str, int]`, or a non-generic/aliased mapping; also occurs with a misspelled or forward-referenced annotation whose origin resolution yields something other than `dict`.",
+  "commonSituations": "Trying to constrain extras with custom mapping types; copying annotation patterns from other attribute annotations (`__pydantic_extra__`, `__pydantic_private__`); upgrading from v1 where extras were an unconstrained dict; docs examples where extras typing is mistyped.",
+  "solutions": [
+    "Change the annotation to exactly `__pydantic_extra__: dict[str, ...]` (value type may be concrete, e.g. `dict[str, int]`).",
+    "If extras should be unconstrained, remove the `__pydantic_extra__` annotation entirely and keep `extra='allow'`.",
+    "If you truly need a non-dict container for extras, that is unsupported - model the field as a normal field instead."
+  ],
+  "exampleFix": "// before\nclass M(BaseModel):\n    model_config = ConfigDict(extra='allow')\n    __pydantic_extra__: list[str]  # PydanticSchemaGenerationError\n\n// after\nclass M(BaseModel):\n    model_config = ConfigDict(extra='allow')\n    __pydantic_extra__: dict[str, Any]",
+  "handlingStrategy": "validation",
+  "validationCode": "import typing\ndef validate_extra_annotation(model_cls):\n    ann = typing.get_type_hints(model_cls).get('__pydantic_extra__')\n    if ann is not None and typing.get_origin(ann) is not dict:\n        raise TypeError('__pydantic_extra__ must be dict[str, ...] when extra=allow')",
+  "typeGuard": "def is_valid_extras_annotation(tp) -> bool:\n    return tp is None or (typing.get_origin(tp) is dict and len(typing.get_args(tp)) == 2)",
+  "tryCatchPattern": "try:\n    M = pydantic.TypeAdapter(AnnotationsModel)\nexcept pydantic.PydanticSchemaGenerationError as e:\n    if 'must be `dict[str, ...]`' in str(e):\n        M = fix_and_rebuild()  # correct the __pydantic_extra__ annotation and rebuild\n    else:\n        raise",
+  "preventionTips": [
+    "Only annotate `__pydantic_extra__` as `dict[str, X]` - never list/Mapping/other containers.",
+    "Omit the annotation entirely if extras should stay untyped.",
+    "Add a lint/test that builds every model schema at import time so annotation mistakes surface immediately."
+  ],
+  "tags": [
+    "python",
+    "pydantic",
+    "schema",
+    "extra-fields",
+    "annotation"
+  ],
+  "backgroundTag": null,
+  "analyzedSha": "779f9c03144d2732b0d7ec792b6a6507525ae098",
+  "analyzedAt": "2026-12-21T21:04:12.228Z",
+  "contentChangedAt": "2026-12-21T21:04:12.228Z",
+  "schemaVersion": 2
+}

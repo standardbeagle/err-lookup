@@ -1,0 +1,50 @@
+{
+  "id": "e079cce1487169b8",
+  "repo": "expressjs/express",
+  "slug": "app-use-requires-a-middleware-function",
+  "errorCode": null,
+  "errorMessage": "app.use() requires a middleware function",
+  "messagePattern": "app\\.use\\(\\) requires a middleware function",
+  "errorType": "exception",
+  "errorClass": "TypeError",
+  "httpStatus": null,
+  "severity": "error",
+  "filePath": "lib/application.js",
+  "lineNumber": 213,
+  "sourceCode": "  // disambiguate app.use([fn])\n  if (typeof fn !== 'function') {\n    var arg = fn;\n\n    while (Array.isArray(arg) && arg.length !== 0) {\n      arg = arg[0];\n    }\n\n    // first arg is the path\n    if (typeof arg !== 'function') {\n      offset = 1;\n      path = fn;\n    }\n  }\n\n  var fns = flatten.call(slice.call(arguments, offset), Infinity);\n\n  if (fns.length === 0) {\n    throw new TypeError('app.use() requires a middleware function')\n  }\n\n  // get router\n  var router = this.router;\n\n  fns.forEach(function (fn) {\n    // non-express app\n    if (!fn || !fn.handle || !fn.set) {\n      return router.use(path, fn);\n    }\n\n    debug('.use app under %s', path);\n    fn.mountpath = path;\n    fn.parent = this;\n\n    // restore .app property on req and res\n    router.use(path, function mounted_app(req, res, next) {\n      var orig = req.app;",
+  "sourceCodeStart": 195,
+  "sourceCodeEnd": 231,
+  "githubUrl": "https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/lib/application.js#L195-L231",
+  "documentation": "Express's app.use() accepts only middleware functions (or mounted sub-apps/routers). At lib/application.js:213 it flattens all arguments, normalizes paths away, and throws a TypeError when the resulting list of handlers is empty. This means you called app.use() with no function arguments (e.g. undefined, a string, an object, or a forgotten import).",
+  "triggerScenarios": "app.use() called with no arguments; app.use('/path') with no handler; the middleware variable is undefined because an import/module failed or was mistyped (app.use(require('./mw')) when the module has no default export); passing a non-function like an object or class instead of a function; passing middleware factory output that forgot to be called (app.use(express.urlencoded) instead of express.urlencoded()).",
+  "commonSituations": "Missing or wrong import after a refactor or version upgrade (e.g. body-parser moved into express builtins); a middleware module exporting an object instead of a function; circular imports yielding undefined; tree-shaken or lazily loaded middleware not initialized before app.use runs; typos in middleware names in Express 4/5 apps.",
+  "solutions": [
+    "Check every app.use() call site and ensure at least one function argument is passed (path + one or more middleware functions).",
+    "Log or console.log(typeof mw) each middleware before app.use to find the undefined one.",
+    "Fix the import: the module may export { middleware } rather than a default function, or you forgot to call a factory (e.g. express.json() instead of express.json).",
+    "If mounting a router, ensure the router is created (express.Router()) before use.",
+    "In Express 5, note removed middleware moved out of core (e.g. express.methodOverride); import from separate packages or replace."
+  ],
+  "exampleFix": "// before\nconst logger = require('./logger'); // exports {logger: fn}, not a function\napp.use(logger);\n\n// after\napp.use(require('./logger').logger);",
+  "handlingStrategy": "type-guard",
+  "validationCode": "// before each registration\nfunction useMw(app, ...mws) {\n  mws.forEach((m, i) => {\n    if (typeof m !== 'function') {\n      throw new Error(`app.use arg #${i} is not a function (got ${typeof m})`);\n    }\n    app.use(m);\n  });\n}",
+  "typeGuard": "const isMiddleware = (fn) => typeof fn === 'function' && (fn.length === 3 || fn.length === 4 || fn.name !== '');",
+  "tryCatchPattern": null,
+  "preventionTips": [
+    "console.log(typeof mw) each middleware at boot so undefined ones surface immediately.",
+    "Prefer named imports and let a bundler/linter flag missing exports.",
+    "Call middleware factories: express.json(), express.urlencoded({extended:true}).",
+    "Run a smoke test that requires the app module — this error fires at require time."
+  ],
+  "tags": [
+    "express",
+    "middleware",
+    "type-error",
+    "startup"
+  ],
+  "backgroundTag": null,
+  "analyzedSha": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+  "analyzedAt": "2026-12-21T12:29:17.160Z",
+  "contentChangedAt": "2026-12-21T12:29:17.160Z",
+  "schemaVersion": 2
+}

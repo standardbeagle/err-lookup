@@ -1,0 +1,46 @@
+{
+  "id": "e07befc3af10ccb0",
+  "repo": "babel/babel",
+  "slug": "starting-from-babel-8-0-0-the-loadpartialconfig-function",
+  "errorCode": null,
+  "errorMessage": "Starting from Babel 8.0.0, the 'loadPartialConfig' function expects a callback. If you need to call it synchronously, please use 'loadPartialConfigSync'.",
+  "messagePattern": "Starting from Babel 8\\.0\\.0, the 'loadPartialConfig' function expects a callback\\. If you need to call it synchronously, please use 'loadPartialConfigSync'\\.",
+  "errorType": "exception",
+  "errorClass": null,
+  "httpStatus": null,
+  "severity": "error",
+  "filePath": "packages/babel-core/src/config/index.ts",
+  "lineNumber": 69,
+  "sourceCode": "  ...args: Parameters<typeof loadPartialConfigRunner.async>\n) {\n  return loadPartialConfigRunner.async(...args);\n}\nexport function loadPartialConfigSync(\n  ...args: Parameters<typeof loadPartialConfigRunner.sync>\n) {\n  return loadPartialConfigRunner.sync(...args);\n}\nexport function loadPartialConfig(\n  opts: Parameters<typeof loadPartialConfigImpl>[0],\n  callback?: (err: Error, val: PartialConfig | null) => void,\n) {\n  if (callback !== undefined) {\n    loadPartialConfigRunner.errback(opts, callback);\n  } else if (typeof opts === \"function\") {\n    loadPartialConfigRunner.errback(undefined, opts);\n  } else {\n    throw new Error(\n      \"Starting from Babel 8.0.0, the 'loadPartialConfig' function expects a callback. If you need to call it synchronously, please use 'loadPartialConfigSync'.\",\n    );\n  }\n}\n\nfunction* loadOptionsImpl(\n  opts: InputOptions | null | undefined,\n): Handler<ResolvedOptions | null> {\n  const config = yield* loadFullConfigImpl(opts);\n  // NOTE: We want to return \"null\" explicitly, while ?. alone returns undefined\n  return config?.options ?? null;\n}\nconst loadOptionsRunner = beginHiddenCallStackForGensync(\n  gensync(withStackTraceRewriting(loadOptionsImpl)),\n);\nexport function loadOptionsAsync(\n  ...args: Parameters<typeof loadOptionsRunner.async>\n) {",
+  "sourceCodeStart": 51,
+  "sourceCodeEnd": 87,
+  "githubUrl": "https://github.com/babel/babel/blob/82e6e99b5d33e4e058474c8eb1e61a7c356661c3/packages/babel-core/src/config/index.ts#L51-L87",
+  "documentation": "In Babel 8, babel.loadPartialConfig no longer supports synchronous no-callback usage; it must be called with a callback and runs as an errback. If you call it without a callback (and the first argument is not itself a function acting as callback), Babel throws this error and points you to loadPartialConfigSync for synchronous use.",
+  "triggerScenarios": "babel.loadPartialConfig(opts) with no second argument and opts not a function, after upgrading to Babel 8. Also babel.loadPartialConfig() with zero arguments.",
+  "commonSituations": "Build scripts or tools that used the old callback-less (promise-less) form on Babel 7 and were migrated to Babel 8 without switching APIs.",
+  "solutions": [
+    "Pass a callback: babel.loadPartialConfig(opts, (err, res) => ...)",
+    "Use babel.loadPartialConfigSync(opts) for synchronous code",
+    "Use babel.loadPartialConfigAsync(opts) if you prefer promises"
+  ],
+  "exampleFix": "// before\nconst res = babel.loadPartialConfig(opts);\n// after\nconst res = babel.loadPartialConfigSync(opts);",
+  "handlingStrategy": "try-catch",
+  "validationCode": null,
+  "typeGuard": null,
+  "tryCatchPattern": "let res;\nif (typeof babel.loadPartialConfigSync === 'function') {\n  res = babel.loadPartialConfigSync(opts);\n} else {\n  res = babel.loadPartialConfig(opts, (err, r) => { if (err) throw err; res = r; });\n}",
+  "preventionTips": [
+    "After upgrading to Babel 8, audit all babel.* calls for missing callbacks",
+    "Prefer the *Sync or *Async variants over errbacks in new code"
+  ],
+  "tags": [
+    "babel",
+    "breaking-change",
+    "async-api",
+    "migration"
+  ],
+  "backgroundTag": null,
+  "analyzedSha": "82e6e99b5d33e4e058474c8eb1e61a7c356661c3",
+  "analyzedAt": "2026-12-23T09:59:57.933Z",
+  "contentChangedAt": "2026-12-23T09:59:57.933Z",
+  "schemaVersion": 2
+}

@@ -1,0 +1,47 @@
+{
+  "id": "9da1099a2ad52940",
+  "repo": "firecrawl/firecrawl",
+  "slug": "agent-beta-is-not-enabled",
+  "errorCode": null,
+  "errorMessage": "Agent beta is not enabled.",
+  "messagePattern": "Agent beta is not enabled\\.",
+  "errorType": "exception",
+  "errorClass": "Error",
+  "httpStatus": null,
+  "severity": "error",
+  "filePath": "apps/api/src/controllers/v2/agent.ts",
+  "lineNumber": 129,
+  "sourceCode": "            blockedUrl.url,\n            blockedUrl.decision,\n          ),\n          threatDecisions: [blockedUrl.decision],\n          origin: req.body.origin ?? \"api\",\n          integration: req.body.integration,\n          zeroDataRetention: false,\n        })),\n      );\n      return res.status(403).json({\n        success: false,\n        code: error.code,\n        error: error.message,\n      });\n    }\n  }\n\n  if (!config.EXTRACT_V3_BETA_URL) {\n    throw new Error(\"Agent beta is not enabled.\");\n  }\n\n  // If maxCredits > 2500, skip free request consumption — this is always a paid request\n  const highCreditRequest =\n    req.body.maxCredits !== undefined && req.body.maxCredits > 2500;\n\n  let freeRequest: any;\n\n  if (config.USE_DB_AUTHENTICATION && !highCreditRequest) {\n    freeRequest = await agentConsumeFreeRequestIfLeft(req.auth.team_id);\n  }\n\n  const isFreeRequest = highCreditRequest\n    ? false\n    : config.USE_DB_AUTHENTICATION\n      ? !!freeRequest?.[0]?.consumed\n      : true;\n",
+  "sourceCodeStart": 111,
+  "sourceCodeEnd": 147,
+  "githubUrl": "https://github.com/firecrawl/firecrawl/blob/656bffcc2883f1af5befe38766b1ff5f0469993a/apps/api/src/controllers/v2/agent.ts#L111-L147",
+  "documentation": "Thrown by the /v2/agent controller when config.EXTRACT_V3_BETA_URL is unset. The agent endpoint delegates execution to an external Extract v3 beta service and needs its base URL; without it the request cannot be routed. The check runs after auth and unsafe-domain screening, so it only fires for otherwise-valid requests.",
+  "triggerScenarios": "POST /v2/agent (or /v2/agent/:id) with a valid API key on a deployment where the EXTRACT_V3_BETA_URL environment variable is not configured. Common on self-hosted or staging servers that were not given beta credentials.",
+  "commonSituations": "Self-hosting the API without opting into the Extract v3 beta. Missing the env var in docker-compose/.env after pulling agent support. Calling a feature-gated endpoint on a shared/staging tier that does not have the beta enabled.",
+  "solutions": [
+    "Set EXTRACT_V3_BETA_URL in the API process environment to the beta service base URL provided for your account.",
+    "If you do not have beta access, stop calling /v2/agent and use /v2/scrape or /v2/extract instead.",
+    "Restart the API worker after setting the variable so config is re-read."
+  ],
+  "exampleFix": "# .env (before — variable absent)\n# .env (after)\nEXTRACT_V3_BETA_URL=https://extract-v3-beta.example.internal",
+  "handlingStrategy": "validation",
+  "validationCode": "function assertAgentAvailable() {\n  const url = process.env.EXTRACT_V3_BETA_URL;\n  if (!url) {\n    throw new Error('/v2/agent is disabled: set EXTRACT_V3_BETA_URL or use /v2/scrape.');\n  }\n}\nassertAgentAvailable();",
+  "typeGuard": "function agentEndpointEnabled(): boolean {\n  return Boolean(process.env.EXTRACT_V3_BETA_URL);\n}",
+  "tryCatchPattern": null,
+  "preventionTips": [
+    "Gate client-side agent calls behind a config check so you never call the endpoint when the beta URL is unset.",
+    "Document EXTRACT_V3_BETA_URL in your deployment runbook when enabling /v2/agent.",
+    "Restart the API worker after setting new env vars."
+  ],
+  "tags": [
+    "config",
+    "agent",
+    "feature-flag",
+    "env"
+  ],
+  "backgroundTag": null,
+  "analyzedSha": "656bffcc2883f1af5befe38766b1ff5f0469993a",
+  "analyzedAt": "2026-08-12T01:18:00.488Z",
+  "contentChangedAt": null,
+  "schemaVersion": 2
+}

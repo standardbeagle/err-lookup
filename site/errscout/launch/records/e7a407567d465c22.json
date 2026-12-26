@@ -1,0 +1,49 @@
+{
+  "id": "e7a407567d465c22",
+  "repo": "babel/babel",
+  "slug": "the-decorators-plugin-requires-a-version-option-whose-value",
+  "errorCode": null,
+  "errorMessage": "The decorators plugin requires a 'version' option, whose value must be one of: '2023-11' or 'legacy'.",
+  "messagePattern": "The decorators plugin requires a 'version' option, whose value must be one of: '2023-11' or 'legacy'\\.",
+  "errorType": "validation",
+  "errorClass": "Error",
+  "httpStatus": null,
+  "severity": "error",
+  "filePath": "packages/babel-plugin-syntax-decorators/src/index.ts",
+  "lineNumber": 13,
+  "sourceCode": "import { declare } from \"@babel/helper-plugin-utils\";\n\nexport interface Options {\n  version?: \"legacy\" | \"2023-11\";\n}\n\nexport default declare((api, options: Options) => {\n  api.assertVersion(REQUIRED_VERSION(\"^7.0.0-0 || ^8.0.0\"));\n\n  const { version } = options;\n\n  if (version === undefined) {\n    throw new Error(\n      \"The decorators plugin requires a 'version' option, whose value must be one of: \" +\n        \"'2023-11' or 'legacy'.\",\n    );\n  }\n  if (version !== \"2023-11\" && version !== \"legacy\") {\n    throw new Error(\n      \"Unsupported decorators version: \" + JSON.stringify(version),\n    );\n  }\n  if (\"legacy\" in options) {\n    throw new Error(\n      `The .legacy option has been removed in Babel 8. Use .version: \"legacy\" instead.`,\n    );\n  }\n  if (\"decoratorsBeforeExport\" in options) {\n    throw new Error(\n      `The .decoratorsBeforeExport option has been removed in Babel 8. The decorators can come either before or after exports.`,\n    );",
+  "sourceCodeStart": 1,
+  "sourceCodeEnd": 31,
+  "githubUrl": "https://github.com/babel/babel/blob/82e6e99b5d33e4e058474c8eb1e61a7c356661c3/packages/babel-plugin-syntax-decorators/src/index.ts#L1-L31",
+  "documentation": "In Babel 8, @babel/plugin-syntax-decorators requires an explicit 'version' option telling it which decorators proposal to parse: the current spec ('2023-11') or the legacy transform format ('legacy'). The plugin throws this error when the option is absent or undefined, because Babel 8 removed the old default/legacy option surface and cannot guess the intended syntax.",
+  "triggerScenarios": "Using @babel/plugin-syntax-decorators (or a preset/plugin that depends on it) in Babel 8 without passing options: version; passing options: { version: undefined }; or upgrading from Babel 7 where the version option was not required.",
+  "commonSituations": "Upgrading a Babel 7 config (e.g. plugins: ['@babel/plugin-syntax-decorators']) to Babel 8 unchanged; a preset internally registering the plugin without forwarding a version; TypeScript/JSX setups relying on Babel 7 defaults.",
+  "solutions": [
+    "Add options: { version: \"2023-11\" } to the plugin entry to parse current standard decorators.",
+    "Use options: { version: \"legacy\" } if you are using legacy decorators (e.g. TypeScript experimentalDecorators output).",
+    "If the plugin is registered by a preset/plugin, set or forward the version option there instead.",
+    "Check other copies of the plugin in the config tree and update all of them."
+  ],
+  "exampleFix": "// before\nplugins: ['@babel/plugin-syntax-decorators']\n// after\nplugins: [['@babel/plugin-syntax-decorators', { version: '2023-11' }]]",
+  "handlingStrategy": "validation",
+  "validationCode": "if (!opts || opts.version !== '2023-11' && opts.version !== 'legacy') throw new Error('decorators plugin: set options.version to \"2023-11\" or \"legacy\"');",
+  "typeGuard": "function hasDecoratorsVersion(o) { return !!o && (o.version === '2023-11' || o.version === 'legacy'); }",
+  "tryCatchPattern": "null",
+  "preventionTips": [
+    "Always pass explicit plugin options objects for syntax plugins in Babel 8",
+    "Pin the plugin version together with the version option in shared config packages",
+    "Grep configs for '@babel/plugin-syntax-decorators' and ensure every entry has a version option",
+    "When upgrading Babel major versions, review each syntax plugin's option surface"
+  ],
+  "tags": [
+    "babel",
+    "configuration",
+    "decorators",
+    "plugin-options"
+  ],
+  "backgroundTag": null,
+  "analyzedSha": "82e6e99b5d33e4e058474c8eb1e61a7c356661c3",
+  "analyzedAt": "2026-12-23T09:59:57.933Z",
+  "contentChangedAt": "2026-12-23T09:59:57.933Z",
+  "schemaVersion": 2
+}

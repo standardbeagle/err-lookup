@@ -1,0 +1,48 @@
+{
+  "id": "f25b7ddf4532f854",
+  "repo": "pallets/flask",
+  "slug": "unable-to-build-urls-outside-an-active-request-wit",
+  "errorCode": null,
+  "errorMessage": "Unable to build URLs outside an active request without 'SERVER_NAME' configured. Also configure 'APPLICATION_ROOT' and 'PREFERRED_URL_SCHEME' as needed.",
+  "messagePattern": "Unable to build URLs outside an active request without 'SERVER_NAME' configured\\. Also configure 'APPLICATION_ROOT' and 'PREFERRED_URL_SCHEME' as needed\\.",
+  "errorType": "exception",
+  "errorClass": "RuntimeError",
+  "httpStatus": null,
+  "severity": "error",
+  "filePath": "src/flask/app.py",
+  "lineNumber": 1228,
+  "sourceCode": "                    endpoint = f\"{blueprint_name}{endpoint}\"\n                else:\n                    endpoint = endpoint[1:]\n\n            # When in a request, generate a URL without scheme and\n            # domain by default, unless a scheme is given.\n            if _external is None:\n                _external = _scheme is not None\n        else:\n            # If called by helpers.url_for, an app context is active,\n            # use its url_adapter. Otherwise, app.url_for was called\n            # directly, build an adapter.\n            if ctx is not None:\n                url_adapter = ctx.url_adapter\n            else:\n                url_adapter = self.create_url_adapter(None)\n\n            if url_adapter is None:\n                raise RuntimeError(\n                    \"Unable to build URLs outside an active request\"\n                    \" without 'SERVER_NAME' configured. Also configure\"\n                    \" 'APPLICATION_ROOT' and 'PREFERRED_URL_SCHEME' as\"\n                    \" needed.\"\n                )\n\n            # When outside a request, generate a URL with scheme and\n            # domain by default.\n            if _external is None:\n                _external = True\n\n        # It is an error to set _scheme when _external=False, in order\n        # to avoid accidental insecure URLs.\n        if _scheme is not None and not _external:\n            raise ValueError(\"When specifying '_scheme', '_external' must be True.\")\n\n        self.inject_url_defaults(endpoint, values)\n",
+  "sourceCodeStart": 1210,
+  "sourceCodeEnd": 1246,
+  "githubUrl": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/app.py#L1210-L1246",
+  "documentation": "`url_for` needs a Werkzeug URL adapter to build external/absolute URLs. Outside a request context, there is no request to derive the server host from, so Flask only creates an adapter if `SERVER_NAME` is configured. When neither an active request nor SERVER_NAME exists, building a URL raises this RuntimeError.",
+  "triggerScenarios": "Calling `app.url_for`/`url_for` outside request context (e.g. in a CLI command, background task, signal handler, or at import time) with no `SERVER_NAME` in app.config and no explicit request/app context pushed.",
+  "commonSituations": "Generating links in emails sent from background jobs or celery tasks; building URLs in `flask` CLI commands; generating URLs during app initialization or in tests without `test_request_context`; generating URLs in `with_app_context` code that assumes SERVER_NAME exists.",
+  "solutions": [
+    "Set `app.config['SERVER_NAME'] = 'example.com'` (plus `APPLICATION_ROOT` and `PREFERRED_URL_SCHEME` as needed) so URLs can be built outside requests.",
+    "Wrap the code in a request context: `with app.test_request_context(): url_for(...)` — or pass the actual environ for accurate host/scheme.",
+    "Generate URLs manually (e.g. f-strings) in background tasks when SERVER_NAME configuration isn't feasible."
+  ],
+  "exampleFix": "// before\napp.config['SERVER_NAME']  # not set\nlink = url_for('confirm', token=t)  # in background task -> RuntimeError\n// after\napp.config['SERVER_NAME'] = 'example.com'\napp.config['PREFERRED_URL_SCHEME'] = 'https'\nlink = url_for('confirm', token=t, _external=True)",
+  "handlingStrategy": "fallback",
+  "validationCode": "def can_build_external_urls(app) -> bool:\n    return app.config.get('SERVER_NAME') is not None",
+  "typeGuard": "def has_server_name(app) -> bool:\n    return isinstance(app.config.get('SERVER_NAME'), str)",
+  "tryCatchPattern": "try:\n    url = url_for('receipt', id=rid, _external=True)\nexcept RuntimeError:\n    url = f'{BASE_URL}/receipt/{rid}'",
+  "preventionTips": [
+    "Set SERVER_NAME in config for non-request contexts (emails, tasks, CLI)",
+    "Use test_request_context() in tests when calling url_for",
+    "Provide BASE_URL fallback config for background jobs"
+  ],
+  "tags": [
+    "flask",
+    "url-for",
+    "routing",
+    "configuration",
+    "request-context"
+  ],
+  "backgroundTag": null,
+  "analyzedSha": "49943b5a94413a530761350f04e896f76e8d620e",
+  "analyzedAt": "2026-12-21T13:17:52.115Z",
+  "contentChangedAt": "2026-12-21T13:17:52.115Z",
+  "schemaVersion": 2
+}

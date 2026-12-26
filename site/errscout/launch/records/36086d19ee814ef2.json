@@ -1,0 +1,51 @@
+{
+  "id": "36086d19ee814ef2",
+  "repo": "eslint/eslint",
+  "slug": "the-jiti-library-is-required-for-loading-typescr",
+  "errorCode": null,
+  "errorMessage": "The 'jiti' library is required for loading TypeScript configuration files. Make sure to install it.",
+  "messagePattern": "The 'jiti' library is required for loading TypeScript configuration files\\. Make sure to install it\\.",
+  "errorType": "exception",
+  "errorClass": "Error",
+  "httpStatus": null,
+  "severity": "error",
+  "filePath": "lib/config/config-loader.js",
+  "lineNumber": 145,
+  "sourceCode": "\treturn (\n\t\t// eslint-disable-next-line n/no-unsupported-features/node-builtins -- it's still an experimental feature.\n\t\t[\"strip\", \"transform\"].includes(process.features.typescript)\n\t);\n}\n\n/**\n * Load the TypeScript configuration file.\n * @param {string} filePath The absolute file path to load.\n * @param {URL} fileURL The file URL to load.\n * @param {number} mtime The last modified timestamp of the file.\n * @returns {Promise<any>} The configuration loaded from the file.\n * @since 9.24.0\n */\nasync function loadTypeScriptConfigFileWithJiti(filePath, fileURL, mtime) {\n\tconst { createJiti, version: jitiVersion } =\n\t\t// eslint-disable-next-line no-use-before-define -- `ConfigLoader.loadJiti` can be overwritten for testing\n\t\tawait ConfigLoader.loadJiti().catch(() => {\n\t\t\tthrow new Error(\n\t\t\t\t\"The 'jiti' library is required for loading TypeScript configuration files. Make sure to install it.\",\n\t\t\t);\n\t\t});\n\n\t// Ensure the version is at least 2.2.0.\n\tconst [jitiMajor, jitiMinor] = jitiVersion\n\t\t.split(\".\")\n\t\t.map(versionPart => Number(versionPart));\n\tif (jitiMajor < 2 || (jitiMajor === 2 && jitiMinor < 2)) {\n\t\tthrow new Error(\n\t\t\t\"You are using an outdated version of the 'jiti' library. Please update to the latest version of 'jiti' to ensure compatibility and access to the latest features.\",\n\t\t);\n\t}\n\n\t/*\n\t * Disabling `moduleCache` allows us to reload a\n\t * config file when the last modified timestamp changes.\n\t */",
+  "sourceCodeStart": 127,
+  "sourceCodeEnd": 163,
+  "githubUrl": "https://github.com/eslint/eslint/blob/cdcef640a0446db6759086e66d7c3c59c55d2525/lib/config/config-loader.js#L127-L163",
+  "documentation": "FlatConfigArray.normalizeSync() is the synchronous twin of normalize(): it validates every config element against the flat-config schema and, on a ConfigError, rethrows via wrapConfigErrorWithDetails as a TypeError with \"... at <location> index <configIndex>.\" appended. It is reached through runRuleForItem when the Linter resolves configs (e.g. Linter.verify with flat config), so the same invalid-config-array-element error surfaces synchronously. The `cause` property retains the original ConfigError naming the invalid key.",
+  "triggerScenarios": "Calling Linter.verify()/verifyAndFix() (or RuleTester, or anything that calls runRuleForItem) with a flat config array containing an element that fails schema validation — unknown property, wrong value type, invalid rule severity, plugin object without expected shape.",
+  "commonSituations": "Migrating .eslintrc JSON to flat config inside tests or tooling and leaving legacy keys like `parserOptions.parser`, `env`, or `extends`; passing `{ rules: \"strict\" }` instead of an object; passing an array entry that is a string config name without using the proper config-packages mechanism.",
+  "solutions": [
+    "Fix the config array element named by \"at <location> index N\" so every property is a valid flat-config key with a valid value.",
+    "If migrating from eslintrc, use the @eslint/eslintrc FlatCompat utility to translate legacy configs instead of passing them raw.",
+    "Verify plugin configs: `plugins` values must be plugin objects, and any `extends`-style reuse must be expressed as plain objects or config-package strings supported in flat config.",
+    "Use ConfigError's `cause` (e.g. `try { ... } catch (e) { console.error(e.cause) }`) to see the exact key/value the schema rejected."
+  ],
+  "exampleFix": "// before\nconst config = [{ env: { browser: true }, rules: {} }];\nlinter.verify(code, config);\n// after\nconst { FlatCompat } = require(\"@eslint/eslintrc\");\nconst compat = new FlatCompat({ baseDirectory: __dirname });\nlinter.verify(code, [...compat.extends(\"eslint:recommended\"), { rules: {} }]);",
+  "handlingStrategy": "validation",
+  "validationCode": "function assertFlatConfig(cfgs) {\n  for (const [i, cfg] of cfgs.entries()) {\n    if (typeof cfg === \"string\") continue;\n    if (\"env\" in cfg || \"extends\" in cfg || \"parserOptions\" in cfg) {\n      throw new Error(`config[${i}] looks like legacy eslintrc; use FlatCompat`);\n    }\n    if (\"rules\" in cfg && (typeof cfg.rules !== \"object\" || cfg.rules === null)) {\n      throw new Error(`config[${i}].rules must be an object`);\n    }\n  }\n}",
+  "typeGuard": "function isFlatConfigObject(v) { return typeof v === \"object\" && v !== null && !Array.isArray(v) && (\"files\" in v || \"ignores\" in v || \"rules\" in v || \"plugins\" in v || \"languageOptions\" in v || \"settings\" in v || \"linterOptions\" in v || \"language\" in v || \"processor\" in v || \"name\" in v); }",
+  "tryCatchPattern": "try { const messages = linter.verify(code, configArray); } catch (e) { if (e.cause?.name === \"ConfigError\") { console.error(\"Config element invalid:\", e.cause.message); } throw e; }",
+  "preventionTips": [
+    "Use RuleTester in tests to surface config schema errors at development time.",
+    "Convert eslintrc-style values (env, extends, parserOptions) via @eslint/eslintrc FlatCompat.",
+    "Validate rule severity and option tuple shapes ([severity, options]) in shared config helpers.",
+    "Catch the wrapper TypeError and inspect e.cause for the exact schema violation.",
+    "Keep a single typed factory that builds config objects so invalid keys fail type-check/lint."
+  ],
+  "tags": [
+    "config",
+    "schema-validation",
+    "flat-config",
+    "linter",
+    "sync"
+  ],
+  "backgroundTag": null,
+  "analyzedSha": "cdcef640a0446db6759086e66d7c3c59c55d2525",
+  "analyzedAt": "2026-12-22T19:10:28.213Z",
+  "contentChangedAt": "2026-12-22T19:10:28.213Z",
+  "schemaVersion": 2
+}

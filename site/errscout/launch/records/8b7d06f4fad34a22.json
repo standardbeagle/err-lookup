@@ -1,0 +1,49 @@
+{
+  "id": "8b7d06f4fad34a22",
+  "repo": "psf/requests",
+  "slug": "no-connection-adapters-were-found-for-url-r",
+  "errorCode": null,
+  "errorMessage": "No connection adapters were found for {url!r}",
+  "messagePattern": "No connection adapters were found for (.+?)",
+  "errorType": "exception",
+  "errorClass": "InvalidSchema",
+  "httpStatus": null,
+  "severity": "error",
+  "filePath": "src/requests/sessions.py",
+  "lineNumber": 881,
+  "sourceCode": "        proxies = merge_setting(proxies, self.proxies)\n        stream = merge_setting(stream, self.stream)\n        verify = merge_setting(verify, self.verify)\n        cert = merge_setting(cert, self.cert)\n\n        return {\"proxies\": proxies, \"stream\": stream, \"verify\": verify, \"cert\": cert}\n\n    def get_adapter(self, url: str) -> BaseAdapter:\n        \"\"\"\n        Returns the appropriate connection adapter for the given URL.\n\n        :rtype: requests.adapters.BaseAdapter\n        \"\"\"\n        for prefix, adapter in self.adapters.items():\n            if url.lower().startswith(prefix.lower()):\n                return adapter\n\n        # Nothing matches :-/\n        raise InvalidSchema(f\"No connection adapters were found for {url!r}\")\n\n    def close(self) -> None:\n        \"\"\"Closes all adapters and as such the session\"\"\"\n        for v in self.adapters.values():\n            v.close()\n\n    def mount(self, prefix: str, adapter: BaseAdapter) -> None:\n        \"\"\"Registers a connection adapter to a prefix.\n\n        Adapters are sorted in descending order by prefix length.\n        \"\"\"\n        self.adapters[prefix] = adapter\n        keys_to_move = [k for k in self.adapters if len(k) < len(prefix)]\n\n        for key in keys_to_move:\n            self.adapters[key] = self.adapters.pop(key)\n\n    def __getstate__(self) -> dict[str, Any]:",
+  "sourceCodeStart": 863,
+  "sourceCodeEnd": 899,
+  "githubUrl": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/sessions.py#L863-L899",
+  "documentation": "Session.get_adapter() looks up a connection adapter by matching the URL's scheme prefix against registered adapters ('http://', 'https://'). If no registered prefix matches the URL's start, requests raises InvalidSchema because it has no transport to dispatch the request through.",
+  "triggerScenarios": "Calling session.request()/get()/send() with a URL whose scheme has no adapter — e.g. 'ftp://...', a URL missing its scheme ('example.com/path' instead of 'https://example.com/path'), or after the user removed all adapters (session.adapters.clear()).",
+  "commonSituations": "Passing scheme-less URLs from config/env; using custom schemes without mounting an adapter; typos like 'http:/example.com'; building a Session and calling get_adapter directly for custom routing.",
+  "solutions": [
+    "Ensure the URL includes a supported scheme: https://example.com/path",
+    "Verify the URL is well-formed (parse it with urllib.parse.urlparse and check scheme)",
+    "Mount a custom adapter for your scheme: session.mount('ftp://', MyAdapter())",
+    "Re-mount default adapters if they were removed: session.mount('https://', HTTPAdapter()); session.mount('http://', HTTPAdapter())"
+  ],
+  "exampleFix": "// before\nsession.get('example.com/api')  # InvalidSchema: no adapter\n// after\nfrom urllib.parse import urlparse\nurl = 'example.com/api'\nif not urlparse(url).scheme:\n    url = 'https://' + url\nsession.get(url)",
+  "handlingStrategy": "validation",
+  "validationCode": "from urllib.parse import urlparse\nassert urlparse(url).scheme in ('http', 'https'), f'unsupported scheme in {url}'",
+  "typeGuard": "def has_supported_scheme(url: str) -> bool:\n    return urlparse(url).scheme in ('http', 'https')",
+  "tryCatchPattern": "try:\n    r = session.get(url)\nexcept requests.exceptions.InvalidSchema as e:\n    fix_url_or_mount_adapter(url, e)",
+  "preventionTips": [
+    "Always store complete URLs including the scheme in config/env",
+    "Run urlparse on user/config URLs before requesting",
+    "Never clear session.adapters without re-mounting defaults",
+    "Mount custom adapters before using custom schemes"
+  ],
+  "tags": [
+    "url",
+    "session",
+    "invalid-url-format",
+    "configuration"
+  ],
+  "backgroundTag": null,
+  "analyzedSha": "76dfda3dbbe33933fa68700320ad889a3b97aa6a",
+  "analyzedAt": "2026-12-21T12:50:36.434Z",
+  "contentChangedAt": "2026-12-21T12:50:36.434Z",
+  "schemaVersion": 2
+}

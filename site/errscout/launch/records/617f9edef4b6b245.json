@@ -1,0 +1,46 @@
+{
+  "id": "617f9edef4b6b245",
+  "repo": "rust-lang/cargo",
+  "slug": "manifest-is-missing-either-a-package-or-a-wo",
+  "errorCode": null,
+  "errorMessage": "manifest is missing either a `[package]` or a `[workspace]`",
+  "messagePattern": "manifest is missing either a `\\[package\\]` or a `\\[workspace\\]`",
+  "errorType": "exception",
+  "errorClass": null,
+  "httpStatus": null,
+  "severity": "critical",
+  "filePath": "src/workspace/parser/mod.rs",
+  "lineNumber": 142,
+  "sourceCode": "            .map(EitherManifest::Real)\n        } else if normalized_toml.workspace.is_some() {\n            assert!(!is_embedded);\n            to_virtual_manifest(\n                Some(contents),\n                document,\n                original_toml,\n                normalized_toml,\n                features,\n                workspace_config,\n                source_id,\n                path,\n                gctx,\n                &mut warnings,\n                &mut errors,\n            )\n            .map(EitherManifest::Virtual)\n        } else {\n            anyhow::bail!(\"manifest is missing either a `[package]` or a `[workspace]`\")\n        }\n    })()\n    .map_err(|err| {\n        ManifestError::new(\n            err.context(format!(\"failed to parse manifest at `{}`\", path.display())),\n            path.into(),\n        )\n    })?;\n\n    for warning in warnings {\n        manifest.warnings_mut().add_warning(warning);\n    }\n    for error in errors {\n        manifest.warnings_mut().add_critical_warning(error);\n    }\n\n    Ok(manifest)\n}",
+  "sourceCodeStart": 124,
+  "sourceCodeEnd": 160,
+  "githubUrl": "https://github.com/rust-lang/cargo/blob/05ed604f24df8f0c1965e94fb53dc3522869612b/src/workspace/parser/mod.rs#L124-L160",
+  "documentation": "`read_manifest` parses a TOML file and decides whether it is a package manifest (`[package]`), a virtual workspace root (`[workspace]`), or an embedded script. A file containing neither table is not a manifest, so Cargo bails with this message instead of guessing.",
+  "triggerScenarios": "`read_manifest` (also reached via `read_package`, `find_workspace_root`, `load`, `inheritable_from_path`) encounters a Cargo.toml missing both `[package]` and `[workspace]` — e.g. an empty file, a file with only `[dependencies]`, or a wrong file passed as a manifest path.",
+  "commonSituations": "Empty Cargo.toml created by accident; deleting the `[package]` table while editing; pointing `cargo build --manifest-path` at a README or a partial file; a directory whose only Cargo.toml was truncated.",
+  "solutions": [
+    "Add a `[package]` section with `name` and `version` to the Cargo.toml",
+    "If it's meant to be a workspace root only, add `[workspace]` (with `members`)",
+    "Verify you're pointing at the right file: `cargo build --manifest-path ./crate/Cargo.toml`"
+  ],
+  "exampleFix": "// before (Cargo.toml)\n[dependencies]\nserde = \"1\"\n\n// after\n[package]\nname = \"my-crate\"\nversion = \"0.1.0\"\nedition = \"2021\"\n\n[dependencies]\nserde = \"1\"",
+  "handlingStrategy": "validation",
+  "validationCode": "const toml = parseToml(fs.readFileSync('Cargo.toml', 'utf8'));\nif (!toml.package && !toml.workspace) throw new Error('Cargo.toml missing [package] and [workspace]');",
+  "typeGuard": "const isManifest = (t) => Boolean(t?.package || t?.workspace);",
+  "tryCatchPattern": null,
+  "preventionTips": [
+    "Never commit an empty or stub Cargo.toml",
+    "Keep name/version/edition present in every package manifest",
+    "Validate manifests with `cargo verify-project` in CI"
+  ],
+  "tags": [
+    "cargo",
+    "manifest",
+    "toml"
+  ],
+  "backgroundTag": null,
+  "analyzedSha": "05ed604f24df8f0c1965e94fb53dc3522869612b",
+  "analyzedAt": "2026-12-22T16:14:53.100Z",
+  "contentChangedAt": "2026-12-22T16:14:53.100Z",
+  "schemaVersion": 2
+}

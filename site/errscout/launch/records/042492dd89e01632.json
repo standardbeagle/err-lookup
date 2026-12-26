@@ -1,0 +1,47 @@
+{
+  "id": "042492dd89e01632",
+  "repo": "redis/redis",
+  "slug": "err-wrong-number-of-arguments-for-specified-cl",
+  "errorCode": null,
+  "errorMessage": "[ERR] Wrong number of arguments for specified --cluster sub command\n",
+  "messagePattern": "\\[ERR\\] Wrong number of arguments for specified --cluster sub command\n",
+  "errorType": "validation",
+  "errorClass": null,
+  "httpStatus": null,
+  "severity": "error",
+  "filePath": "src/redis-cli.c",
+  "lineNumber": 4084,
+  "sourceCode": "            return 1;\n        }\n    }\n\n    return 0;\n}\n\nstatic clusterManagerCommandProc *validateClusterManagerCommand(void) {\n    int i, commands_count = sizeof(clusterManagerCommands) /\n                            sizeof(clusterManagerCommandDef);\n    clusterManagerCommandProc *proc = NULL;\n    char *cmdname = config.cluster_manager_command.name;\n    int argc = config.cluster_manager_command.argc;\n    for (i = 0; i < commands_count; i++) {\n        clusterManagerCommandDef cmddef = clusterManagerCommands[i];\n        if (!strcmp(cmddef.name, cmdname)) {\n            if ((cmddef.arity > 0 && argc != cmddef.arity) ||\n                (cmddef.arity < 0 && argc < (cmddef.arity * -1))) {\n                fprintf(stderr, \"[ERR] Wrong number of arguments for \"\n                                \"specified --cluster sub command\\n\");\n                return NULL;\n            }\n            proc = cmddef.proc;\n        }\n    }\n    if (!proc) fprintf(stderr, \"Unknown --cluster subcommand\\n\");\n    return proc;\n}\n\nstatic int parseClusterNodeAddress(char *addr, char **ip_ptr, int *port_ptr,\n                                   int *bus_port_ptr)\n{\n    /* ip:port[@bus_port] */\n    char *c = strrchr(addr, '@');\n    if (c != NULL) {\n        *c = '\\0';\n        if (bus_port_ptr != NULL)",
+  "sourceCodeStart": 4066,
+  "sourceCodeEnd": 4102,
+  "githubUrl": "https://github.com/redis/redis/blob/4f20cb48934463db5970bd476461b2d57af3f38d/src/redis-cli.c#L4066-L4102",
+  "documentation": "validateClusterManagerCommand looks up the `--cluster <name>` subcommand in the clusterManagerCommands table and enforces each entry's arity (redis-cli.c:4079-4087). If the number of arguments you supplied does not match the required count (e.g. add-node requires exactly 2, call requires at least 2), it prints this message and returns NULL so no subcommand runs.",
+  "triggerScenarios": "`redis-cli --cluster add-node 127.0.0.1:7000` (only 1 arg, needs 2: new_host and existing_host), or `redis-cli --cluster call 127.0.0.1:7000` (needs the command plus at least one arg, arity -2), or `redis-cli --cluster set-timeout 127.0.0.1:7000` (missing the milliseconds).",
+  "commonSituations": "Forgetting the second host:port for add-node; omitting the command word for `call`; passing options like `--cluster-from` as if they were positional cluster-subcommand args; miscounting after a copy-paste.",
+  "solutions": [
+    "Run `redis-cli --cluster help` and give the exact number of positional arguments the subcommand lists.",
+    "Re-check add-node (2: new_host:port existing_host:port), del-node (2: host:port node_id), set-timeout (2: host:port ms), backup (2: host:port dir), import (1: host:port), call (>=2).",
+    "Quote/escape option flags so they are not miscounted as positional args."
+  ],
+  "exampleFix": "// before\nredis-cli --cluster add-node 127.0.0.1:7000\n// after\nredis-cli --cluster add-node 127.0.0.1:7000 127.0.0.1:7001",
+  "handlingStrategy": "validation",
+  "validationCode": "# Enforce cluster subcommand arity before calling redis-cli\ndeclare -A MIN=( [create]=1 [check]=1 [info]=1 [fix]=1 [reshard]=1 [rebalance]=1 [add-node]=2 [del-node]=2 [call]=2 [set-timeout]=2 [import]=1 [backup]=2 )\nsub=\"$2\"; shift 2\npositional=()\nfor a in \"$@\"; do [[ \"$a\" == --* ]] && continue; positional+=(\"$a\"); done\nneed=${MIN[$sub]:-0}\nif [[ ${#positional[@]} -lt $need ]]; then\n  echo \"Error: '$sub' needs at least $need positional arg(s)\" >&2; exit 2\nfi\nexec redis-cli --cluster \"$sub\" \"$@\"",
+  "typeGuard": null,
+  "tryCatchPattern": null,
+  "preventionTips": [
+    "Keep the arity table from `redis-cli --cluster help` next to your runbooks.",
+    "Separate option flags from positional args explicitly so they aren't miscounted."
+  ],
+  "tags": [
+    "redis-cli",
+    "cluster",
+    "arguments",
+    "arity",
+    "validation"
+  ],
+  "backgroundTag": null,
+  "analyzedSha": "4f20cb48934463db5970bd476461b2d57af3f38d",
+  "analyzedAt": "2026-08-10T14:17:07.821Z",
+  "contentChangedAt": null,
+  "schemaVersion": 2
+}

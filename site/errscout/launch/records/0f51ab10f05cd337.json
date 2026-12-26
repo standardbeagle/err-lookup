@@ -1,0 +1,48 @@
+{
+  "id": "0f51ab10f05cd337",
+  "repo": "babel/babel",
+  "slug": "the-usebuiltins-option-has-been-removed-please-use-babel",
+  "errorCode": null,
+  "errorMessage": "The 'useBuiltIns' option has been removed. Please use babel-plugin-polyfill-corejs3 instead.",
+  "messagePattern": "The 'useBuiltIns' option has been removed\\. Please use babel-plugin-polyfill-corejs3 instead\\.",
+  "errorType": "validation",
+  "errorClass": null,
+  "httpStatus": null,
+  "severity": "error",
+  "filePath": "packages/babel-preset-env/src/normalize-options.ts",
+  "lineNumber": 138,
+  "sourceCode": "      ` - a specific module type: 'commonjs', 'amd', 'umd', 'systemjs'` +\n      ` - 'auto' (default) which will automatically select 'commonjs' if the current\\n` +\n      `   process is known to *not* support ES module syntax, or 'false' otherwise\\n`,\n  );\n\n  return modulesOpt;\n};\n\nexport default function normalizeOptions(opts: Partial<Options>) {\n  v.invariant(\n    !Object.hasOwn(opts, \"bugfixes\"),\n    \"The 'bugfixes' option has been removed, and now bugfix plugins are\" +\n      \" always enabled. Please remove it from your config.\",\n  );\n\n  v.validateTopLevelOptions(opts, TopLevelOptions);\n\n  if ((opts as any).useBuiltIns) {\n    throw new Error(\n      \"The 'useBuiltIns' option has been removed. Please use babel-plugin-polyfill-corejs3 instead.\",\n    );\n  }\n\n  const include = expandIncludesAndExcludes(\n    opts.include,\n    TopLevelOptions.include,\n  );\n\n  const exclude = expandIncludesAndExcludes(\n    opts.exclude,\n    TopLevelOptions.exclude,\n  );\n\n  checkDuplicateIncludeExcludes(include, exclude);\n\n  return {\n    configPath: v.validateStringOption(",
+  "sourceCodeStart": 120,
+  "sourceCodeEnd": 156,
+  "githubUrl": "https://github.com/babel/babel/blob/82e6e99b5d33e4e058474c8eb1e61a7c356661c3/packages/babel-preset-env/src/normalize-options.ts#L120-L156",
+  "documentation": "Babel 8 removed `useBuiltIns` and corejs polyfill injection from @babel/preset-env; polyfilling must be handled by babel-plugin-polyfill-corejs3. normalizeOptions validates top-level options and throws immediately if a truthy `useBuiltIns` key is present in the preset options.",
+  "triggerScenarios": "Passing `useBuiltIns: 'usage'|'entry'|false` (any truthy value) to @babel/preset-env options; the check `if ((opts as any).useBuiltIns)` runs before other option normalization.",
+  "commonSituations": "Babel 7 configs migrated to Babel 8 that relied on preset-env's `useBuiltIns` + `corejs` polyfill injection; copied configs from Create React App or older templates.",
+  "solutions": [
+    "Remove `useBuiltIns` (and `corejs`) from the preset-env options",
+    "Add babel-plugin-polyfill-corejs3 to your config to restore core-js polyfill injection",
+    "If polyfills are handled by core-js imports manually, no plugin is needed"
+  ],
+  "exampleFix": "// before\n['@babel/preset-env', { useBuiltIns: 'usage', corejs: 3 }]\n// after\n['@babel/preset-env', { targets: '...' }], ['babel-plugin-polyfill-corejs3', { method: 'usage-global', version: '3.x' }]",
+  "handlingStrategy": "validation",
+  "validationCode": "if ('useBuiltIns' in opts) throw new Error('useBuiltIns removed in Babel 8; use babel-plugin-polyfill-corejs3');",
+  "typeGuard": null,
+  "tryCatchPattern": "try {\n  babel.transform(code, { presets: [['@babel/preset-env', opts]] });\n} catch (e) {\n  if (e.message.includes(\"'useBuiltIns' option has been removed\")) {\n    // strip useBuiltIns/corejs and add babel-plugin-polyfill-corejs3\n  } else throw e;\n}",
+  "preventionTips": [
+    "Split polyfill handling out of preset-env when planning a Babel 8 upgrade",
+    "Use the Babel 8 migration guide/eslint config to flag useBuiltIns and corejs keys",
+    "Decide on a polyfill strategy (manual core-js import or polyfill plugin) once, not per config"
+  ],
+  "tags": [
+    "babel",
+    "preset-env",
+    "config",
+    "removed-option",
+    "polyfill"
+  ],
+  "backgroundTag": null,
+  "analyzedSha": "82e6e99b5d33e4e058474c8eb1e61a7c356661c3",
+  "analyzedAt": "2026-12-23T09:59:57.933Z",
+  "contentChangedAt": "2026-12-23T09:59:57.933Z",
+  "schemaVersion": 2
+}

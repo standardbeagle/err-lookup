@@ -1,0 +1,49 @@
+{
+  "id": "7140065a72b8e34e",
+  "repo": "urllib3/urllib3",
+  "slug": "can-t-connect-to-https-url-because-the-ssl-module",
+  "errorCode": null,
+  "errorMessage": "Can't connect to HTTPS URL because the SSL module is not available.",
+  "messagePattern": "Can't connect to HTTPS URL because the SSL module is not available\\.",
+  "errorType": "exception",
+  "errorClass": "ImportError",
+  "httpStatus": null,
+  "severity": "critical",
+  "filePath": "src/urllib3/connectionpool.py",
+  "lineNumber": 1084,
+  "sourceCode": "            port=self.port,\n            headers=self.proxy_headers,\n        )\n        conn.connect()\n\n    def _new_conn(self) -> BaseHTTPSConnection:\n        \"\"\"\n        Return a fresh :class:`urllib3.connection.HTTPConnection`.\n        \"\"\"\n        self.num_connections += 1\n        log.debug(\n            \"Starting new HTTPS connection (%d): %s:%s\",\n            self.num_connections,\n            self.host,\n            self.port or \"443\",\n        )\n\n        if not self.ConnectionCls or self.ConnectionCls is DummyConnection:  # type: ignore[comparison-overlap]\n            raise ImportError(\n                \"Can't connect to HTTPS URL because the SSL module is not available.\"\n            )\n\n        actual_host: str = self.host\n        actual_port = self.port\n        if self.proxy is not None and self.proxy.host is not None:\n            actual_host = self.proxy.host\n            actual_port = self.proxy.port\n\n        return self.ConnectionCls(\n            host=actual_host,\n            port=actual_port,\n            timeout=self.timeout.connect_timeout,\n            cert_file=self.cert_file,\n            key_file=self.key_file,\n            key_password=self.key_password,\n            cert_reqs=self.cert_reqs,\n            ca_certs=self.ca_certs,",
+  "sourceCodeStart": 1066,
+  "sourceCodeEnd": 1102,
+  "githubUrl": "https://github.com/urllib3/urllib3/blob/52dfb19e055baacc4ebc432a2e6012b6d489e4b6/src/urllib3/connectionpool.py#L1066-L1102",
+  "documentation": "Raised as ImportError by HTTPSConnectionPool._new_conn when the configured ConnectionCls is falsy or is the DummyConnection sentinel. urllib3 sets HTTPSConnection = DummyConnection (see connection.py:1186-1191) when the Python interpreter was compiled without the _ssl/_hashlib modules, so it cannot speak TLS at all. Attempting any HTTPS request in that build surfaces this error at connection time.",
+  "triggerScenarios": "Running on a Python built without OpenSSL support (some minimal/embedded distributions, certain Docker base images, stripped system Pythons). Environments where the ssl module import fails and urllib3 falls back to DummyConnection. A broken ssl/pyopenssl install that causes HTTPSConnectionClass resolution to land on DummyConnection.",
+  "commonSituations": "Alpine/slim Docker images that lack libssl/ca-certificates at build time. Self-compiled CPython without SSL development headers. Locked-down enterprise images with stripped SSL. CI matrices that accidentally include a no-SSL build.",
+  "solutions": [
+    "Install/rebuild Python with SSL support: on Debian/Ubuntu apt-get install libssl-dev then rebuild Python; on Alpine apk add openssl and use a Python image that bundles ssl.",
+    "Use a CPython distribution known to bundle ssl (python:3.x-slim or official images) and verify with 'python -c \"import ssl\"'.",
+    "If SSL is genuinely unavailable, use plain HTTP only or route HTTPS through an HTTPS-capable proxy.",
+    "Verify the fix by running: python -c 'import ssl, urllib3; print(urllib3.__version__, ssl.OPENSSL_VERSION)'"
+  ],
+  "exampleFix": "// before\n# Python built without ssl -> DummyConnection\nimport urllib3\nurllib3.PoolManager().request('GET', 'https://example.com')  # ImportError\n\n// after\n# rebuild/install Python with ssl, then\npython -c 'import ssl; print(ssl.OPENSSL_VERSION)'\n# resolves ImportError; HTTPS now works",
+  "handlingStrategy": "validation",
+  "validationCode": "import ssl\n\ndef assert_ssl_available():\n    if not ssl.OPENSSL_VERSION:\n        raise RuntimeError('Python ssl module unavailable')\n\nassert_ssl_available()\nresp = urllib3.PoolManager().request('GET', 'https://example.com')",
+  "typeGuard": "def ssl_available() -> bool:\n    import ssl\n    try:\n        ssl.OPENSSL_VERSION\n        return True\n    except Exception:\n        return False",
+  "tryCatchPattern": "try:\n    import ssl\nexcept ImportError:\n    raise RuntimeError('Python built without ssl; HTTPS unsupported') from None\n\nimport urllib3\nresp = urllib3.PoolManager().request('GET', 'https://example.com')",
+  "preventionTips": [
+    "Verify 'python -c \"import ssl\"' succeeds in every environment before issuing HTTPS requests.",
+    "Use CPython distributions that bundle ssl (official images, not no-ssl minimal builds).",
+    "For embedded/Alpine, ensure libssl-dev and ca-certificates are present when building Python.",
+    "If SSL is unavailable, use plain HTTP or route HTTPS via an HTTPS-capable proxy."
+  ],
+  "tags": [
+    "ssl",
+    "environment",
+    "build",
+    "python"
+  ],
+  "backgroundTag": null,
+  "analyzedSha": "52dfb19e055baacc4ebc432a2e6012b6d489e4b6",
+  "analyzedAt": "2026-08-11T02:53:52.479Z",
+  "contentChangedAt": null,
+  "schemaVersion": 2
+}

@@ -1,0 +1,48 @@
+{
+  "id": "1b93d9782900a563",
+  "repo": "vitejs/vite",
+  "slug": "port-port-is-already-in-use",
+  "errorCode": null,
+  "errorMessage": "Port ${port} is already in use",
+  "messagePattern": "Port (.+?) is already in use",
+  "errorType": "exception",
+  "errorClass": null,
+  "httpStatus": null,
+  "severity": "error",
+  "filePath": "packages/vite/src/node/http.ts",
+  "lineNumber": 274,
+  "sourceCode": "  },\n): Promise<number> {\n  const { port: startPort, strictPort, host, logger } = serverOptions\n\n  if (startPort === 0) {\n    const port = await getAvailableEphemeralPort(host)\n    if (port == null) {\n      throw new Error('No available ephemeral port found')\n    }\n\n    const result = await tryBindServer(httpServer, port, host)\n    if (result.success) {\n      return port\n    }\n    if (result.error.code !== 'EADDRINUSE') {\n      throw result.error\n    }\n    // this can happen if the port was listened by other process between getAvailableEphemeralPort and tryBindServer\n    throw new Error(`Port ${port} is already in use`)\n  }\n\n  for (let port = startPort; port <= MAX_PORT; port++) {\n    // Pre-check port availability on wildcard addresses (0.0.0.0, ::)\n    // so that we avoid conflicts with other servers listening on all interfaces\n    const portAvailableOnWildcard = await isPortAvailable(port)\n\n    // If port is not available on a wildcard address but strictPort is set,\n    // we still try binding directly before giving up.\n    if (strictPort) {\n      const result = await tryBindServer(httpServer, port, host)\n      if (result.success) {\n        if (!portAvailableOnWildcard) {\n          logger.warn(\n            colors.yellow(\n              `Port ${port} is in use on a wildcard address, but ${host ?? 'localhost'}:${port} is available. ` +\n                `There may be another server running on a wildcard IP on port ${port}.`,\n            ),",
+  "sourceCodeStart": 256,
+  "sourceCodeEnd": 292,
+  "githubUrl": "https://github.com/vitejs/vite/blob/46e06b19a2c4052e51b7a40f60644c0a1e2eccda/packages/vite/src/node/http.ts#L256-L292",
+  "documentation": "When Vite auto-picks an ephemeral port (port 0), there is a race window between the availability check (getAvailableEphemeralPort) and the actual bind (tryBindServer). If another process grabs the port in between, the bind fails with EADDRINUSE and Vite surfaces it as 'Port ${port} is already in use'.",
+  "triggerScenarios": "server.port === 0; getAvailableEphemeralPort returns a free port; tryBindServer then fails with error code EADDRINUSE.",
+  "commonSituations": "Multiple dev servers or tooling starting simultaneously and racing for the same auto-assigned port; a leftover zombie process holding the port; port reuse in busy CI environments.",
+  "solutions": [
+    "Simply restart — this is a transient race; the next start usually picks a different ephemeral port.",
+    "Find and kill the process holding the port: `lsof -ti :PORT | xargs kill` or `ss -tlnp | grep PORT`.",
+    "Configure a fixed non-zero `server.port` with `strictPort: false` so Vite retries on conflict.",
+    "Stagger concurrent server startups (e.g. in scripts/CI) to reduce the race window."
+  ],
+  "exampleFix": "// before\nexport default defineConfig({ server: { port: 0 } })\n// after\nexport default defineConfig({ server: { port: 5173, strictPort: false } })",
+  "handlingStrategy": "retry",
+  "validationCode": "import net from 'node:net'\nexport function isPortFree(port, host = '127.0.0.1') {\n  return new Promise((resolve) => {\n    const srv = net.createServer()\n    srv.once('error', (e) => resolve(e.code !== 'EADDRINUSE'))\n    srv.listen(port, host, () => srv.close(() => resolve(true)))\n  })\n}",
+  "typeGuard": null,
+  "tryCatchPattern": "try {\n  await server.listen()\n} catch (e) {\n  if (/is already in use/.test(e.message)) {\n    await new Promise((r) => setTimeout(r, 250))\n    await server.listen() // retry picks a different ephemeral port\n  } else throw e\n}",
+  "preventionTips": [
+    "Avoid multiple servers racing on port 0 at the same instant; stagger startups.",
+    "Clean up crashed dev servers before restarting (`lsof -ti :PORT | xargs kill`).",
+    "Use fixed ports with strictPort:false in CI to make conflicts deterministic.",
+    "Add small random startup delays in parallel test harnesses."
+  ],
+  "tags": [
+    "network",
+    "port-conflict",
+    "race-condition"
+  ],
+  "backgroundTag": null,
+  "analyzedSha": "46e06b19a2c4052e51b7a40f60644c0a1e2eccda",
+  "analyzedAt": "2026-12-23T17:49:18.301Z",
+  "contentChangedAt": "2026-12-23T17:49:18.301Z",
+  "schemaVersion": 2
+}

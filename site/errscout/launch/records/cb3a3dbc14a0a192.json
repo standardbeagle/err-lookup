@@ -1,0 +1,52 @@
+{
+  "id": "cb3a3dbc14a0a192",
+  "repo": "reactiveui/refit",
+  "slug": "this-interface-needs-the-reflection-request-builde",
+  "errorCode": null,
+  "errorMessage": "This interface needs the reflection request builder, which is not installed. Add a reference to the Refit.Reflection NuGet package to opt in to it, or change the interface so every method generates inline (the RF006 diagnostic reports the methods that cannot) and use a generated client via RestService.ForGenerated or AddRefitGeneratedClient.",
+  "messagePattern": "This interface needs the reflection request builder, which is not installed\\. Add a reference to the Refit\\.Reflection NuGet package to opt in to it, or change the interface so every method generates inline \\(the RF006 diagnostic reports the methods that cannot\\) and use a generated client via RestService\\.ForGenerated or AddRefitGeneratedClient\\.",
+  "errorType": "exception",
+  "errorClass": "NotSupportedException",
+  "httpStatus": null,
+  "severity": "error",
+  "filePath": "src/Refit/ReflectionRequestBuilderResolver.cs",
+  "lineNumber": 37,
+  "sourceCode": "    /// <summary>The lazily resolved factory instance.</summary>\n    private static IRequestBuilderFactory? _factory;\n\n    /// <summary>Gets the reflection request-builder factory, loading the Refit.Reflection assembly on first use.</summary>\n    /// <returns>The factory instance.</returns>\n    /// <exception cref=\"NotSupportedException\">The Refit.Reflection package is not installed.</exception>\n    [RequiresUnreferencedCode(\"The reflection request builder requires runtime type lookup and request metadata.\")]\n    internal static IRequestBuilderFactory GetFactory() => _factory ??= CreateFactory();\n\n    /// <summary>Loads and instantiates the reflection request-builder factory.</summary>\n    /// <returns>The factory instance.</returns>\n    /// <exception cref=\"NotSupportedException\">The Refit.Reflection assembly is not present, so the factory type cannot be loaded.</exception>\n    [RequiresUnreferencedCode(\"The reflection request builder requires runtime type lookup and request metadata.\")]\n    [ExcludeFromCodeCoverage] // The not-installed throw is unreachable in-process: Refit.Reflection is always present when this resolver runs.\n    internal static IRequestBuilderFactory CreateFactory() =>\n        Type.GetType(FactoryTypeName, throwOnError: false) is { } factoryType\n        && Activator.CreateInstance(factoryType) is IRequestBuilderFactory factory\n            ? factory\n            : throw new NotSupportedException(\n                \"This interface needs the reflection request builder, which is not installed. Add a reference to \"\n                + \"the Refit.Reflection NuGet package to opt in to it, or change the interface so every method \"\n                + \"generates inline (the RF006 diagnostic reports the methods that cannot) and use a generated \"\n                + \"client via RestService.ForGenerated or AddRefitGeneratedClient.\");\n}\n",
+  "sourceCodeStart": 19,
+  "sourceCodeEnd": 43,
+  "githubUrl": "https://github.com/reactiveui/refit/blob/b455f65ecc4c97d092317e349cb775f9cfc6bcdf/src/Refit/ReflectionRequestBuilderResolver.cs#L19-L43",
+  "documentation": "CreateFactory throws NotSupportedException when the Refit.Reflection assembly is not loaded, because an interface method requires the runtime reflection request builder (it cannot be generated inline). The message directs you to either add the Refit.Reflection NuGet package or rework the interface so every method generates inline and switch to a generated client.",
+  "triggerScenarios": "An interface contains at least one method that the source generator cannot emit inline (reported by the RF006 diagnostic), and the app calls RestService.For (reflection path) while the Refit.Reflection package is not referenced. The resolver loads the factory via Type.GetType and fails.",
+  "commonSituations": "Trimming/missing the Refit.Reflection reference in a project that still uses RestService.For; using a method shape the generator rejects while only shipping the generated client package; AOT scenarios where reflection support was deliberately excluded; package downgrade removing Refit.Reflection.",
+  "solutions": [
+    "Add a PackageReference to Refit.Reflection to opt into the runtime reflection builder",
+    "Refactor the offending interface methods so each generates inline (resolve the RF006 diagnostics) and switch to RestService.ForGenerated / AddRefitGeneratedClient",
+    "Confirm the Refit.Reflection assembly is actually copied to the output (check for trimming/publish settings that exclude it)",
+    "Run the source generator and fix every RF006 error before relying on the generated client alone"
+  ],
+  "exampleFix": "// before\nvar api = RestService.For<IMixedApi>(client); // IMixedApi has a non-generatable method and Refit.Reflection is absent => throws\n\n// after (option A - add reflection support)\n// <PackageReference Include=\"Refit.Reflection\" Version=\"...\" />\nvar api = RestService.For<IMixedApi>(client);\n\n// after (option B - make it generatable and use the generated client)\nvar api = RestService.ForGenerated<IMixedApi>(client);",
+  "handlingStrategy": "try-catch",
+  "validationCode": "// Ensure the interface fully generates inline before relying on the generated client.\n// Build the project and assert the RF006 diagnostic count is zero:\n//   dotnet build /p:ReportAnalyzer=true\n// Then use the generated client; only fall back to reflection with Refit.Reference present.\nbool allMethodsGenerateInline = /* check RF006 diagnostics == 0 */ true;\nif (!allMethodsGenerateInline)\n    throw new InvalidOperationException(\n        \"Interface has non-generatable methods; add Refit.Reflection or refactor them.\");",
+  "typeGuard": null,
+  "tryCatchPattern": "try { var api = RestService.For<IMixedApi>(client); }\ncatch (NotSupportedException ex) when (ex.Message.Contains(\"reflection request builder\"))\n{\n    // either add Refit.Reflection or refactor the interface to be fully generatable\n}",
+  "preventionTips": [
+    "Add the Refit.Reflection package reference whenever you use RestService.For on mixed interfaces",
+    "Drive RF006 diagnostics to zero to enable the pure generated-client path",
+    "Verify Refit.Reflection is present in publish output (watch for trimming)",
+    "Prefer RestService.ForGenerated / AddRefitGeneratedClient for AOT-friendly apps"
+  ],
+  "tags": [
+    "configuration",
+    "reflection",
+    "source-generator",
+    "nuget",
+    "notsupported",
+    "aot",
+    "rf006"
+  ],
+  "backgroundTag": null,
+  "analyzedSha": "b455f65ecc4c97d092317e349cb775f9cfc6bcdf",
+  "analyzedAt": "2026-08-13T21:20:57.878Z",
+  "contentChangedAt": null,
+  "schemaVersion": 2
+}

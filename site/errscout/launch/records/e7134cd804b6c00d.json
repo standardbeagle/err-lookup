@@ -1,0 +1,50 @@
+{
+  "id": "e7134cd804b6c00d",
+  "repo": "guzzle/guzzle",
+  "slug": "uri-must-include-a-scheme-and-host-use-an-absolut",
+  "errorCode": null,
+  "errorMessage": "URI must include a scheme and host. Use an absolute URI, a network-path reference starting with //, or configure a base_uri.",
+  "messagePattern": "URI must include a scheme and host\\. Use an absolute URI, a network-path reference starting with //, or configure a base_uri\\.",
+  "errorType": "validation",
+  "errorClass": "RequestException",
+  "httpStatus": null,
+  "severity": "error",
+  "filePath": "src/Handler/CurlFactory.php",
+  "lineNumber": 976,
+  "sourceCode": "    private static function addConflictingCurlOption(array &$options, string $constant, ?string $replacement): void\n    {\n        if (!\\defined($constant)) {\n            return;\n        }\n\n        $value = \\constant($constant);\n        if (\\is_int($value)) {\n            $options[$value] = $replacement;\n        }\n    }\n\n    private static function validateRequestUriScheme(\n        #[\\SensitiveParameter]\n        RequestInterface $request\n    ): void {\n        $scheme = $request->getUri()->getScheme();\n        if ($scheme === '') {\n            throw new RequestException('URI must include a scheme and host. Use an absolute URI, a network-path reference starting with //, or configure a base_uri.', $request);\n        }\n\n        if (!\\in_array($scheme, ['http', 'https'], true)) {\n            throw new RequestException(\\sprintf(\"The scheme '%s' is not supported.\", Psr7\\DiagnosticValue::escape($scheme)), $request);\n        }\n    }\n\n    public function release(\n        #[\\SensitiveParameter]\n        EasyHandle $easy\n    ): void {\n        $this->assertOpen();\n\n        $resource = $easy->handle;\n        unset($easy->handle);\n\n        if (\n            \\count($this->handles) >= $this->maxHandles",
+  "sourceCodeStart": 958,
+  "sourceCodeEnd": 994,
+  "githubUrl": "https://github.com/guzzle/guzzle/blob/fbc5dc33a2e3acbac915b72caa9a61340c4103e4/src/Handler/CurlFactory.php#L958-L994",
+  "documentation": "Before the cURL handle is built, Guzzle requires the request URI to carry a scheme; curl_easy cannot be driven without knowing the protocol. A request whose URI has an empty scheme (e.g. '/path', 'example.com/x' after the PSR-7 URI parsing) is rejected with this RequestException, which carries the failing request. Note that a scheme-only-empty check also covers relative references; network-path references (//host/path) are permitted because libcurl infers the scheme.",
+  "triggerScenarios": "Calling $client->get('/relative/path') or $client->send(new Request('GET', 'example.com/path')) (scheme-less authority parsed as path) through the cURL handlers without a 'base_uri' client option. validateRequestUriScheme runs in create() for every request.",
+  "commonSituations": "Merging paths by string concatenation instead of a base_uri; picking up a relative URL from application config after losing the host; test harnesses constructing requests from request-target strings; typos like 'htp://' are a different error (unsupported scheme), this one is the empty scheme.",
+  "solutions": [
+    "Use an absolute URI with an explicit scheme and host: 'https://example.com/path'.",
+    "Configure the client with 'base_uri' => 'https://example.com' so relative request paths resolve.",
+    "Prefer Uri::resolve()/GuzzleHttp\\Psr7\\UriJoiner-style merging over string concatenation.",
+    "Catch GuzzleHttp\\Exception\\RequestException and inspect getRequest()->getUri()->getScheme() to diagnose.",
+    "For scheme-less host references, use the network-path form '//example.com/path'."
+  ],
+  "exampleFix": "// before\n$client = new \\GuzzleHttp\\Client();\n$client->get('/api/v1/users');\n\n// after\n$client = new \\GuzzleHttp\\Client(['base_uri' => 'https://example.com']);\n$client->get('/api/v1/users');",
+  "handlingStrategy": "validation",
+  "validationCode": "$uri = $request->getUri();\nif ($uri->getScheme() === '') {\n    throw new \\GuzzleHttp\\Exception\\RequestException('URI must include a scheme and host; configure base_uri or use an absolute URI', $request);\n}",
+  "typeGuard": "function hasHttpScheme(\\Psr\\Http\\Message\\UriInterface $uri): bool {\n    $scheme = $uri->getScheme();\n    return $scheme !== '' && \\in_array($scheme, ['http', 'https'], true);\n}",
+  "tryCatchPattern": "try {\n    return $client->send($request, $options);\n} catch (\\GuzzleHttp\\Exception\\RequestException $e) {\n    if (\\str_contains($e->getMessage(), 'URI must include a scheme')) {\n        $request = $request->withUri(new \\GuzzleHttp\\Psr7\\Uri('https://example.com' . $request->getUri()->__toString()));\n        return $client->send($request, $options);\n    }\n    throw $e;\n}",
+  "preventionTips": [
+    "Always configure base_uri when sending relative paths.",
+    "Resolve URIs with PSR-7 Uri/UriResolver instead of string concatenation.",
+    "Validate scheme+host at app boundaries where URLs originate.",
+    "Add a runtime assert hasHttpScheme($request->getUri()) in request-building helpers."
+  ],
+  "tags": [
+    "uri",
+    "http",
+    "request-configuration",
+    "curl"
+  ],
+  "backgroundTag": null,
+  "analyzedSha": "fbc5dc33a2e3acbac915b72caa9a61340c4103e4",
+  "analyzedAt": "2026-12-21T12:26:18.517Z",
+  "contentChangedAt": "2026-12-21T12:26:18.517Z",
+  "schemaVersion": 2
+}

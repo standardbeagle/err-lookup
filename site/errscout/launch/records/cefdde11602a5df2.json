@@ -1,0 +1,50 @@
+{
+  "id": "cefdde11602a5df2",
+  "repo": "Radarr/Radarr",
+  "slug": "invalid-nzb-unable-to-parse-0",
+  "errorCode": null,
+  "errorMessage": "Invalid NZB: Unable to parse [{0}]",
+  "messagePattern": "Invalid NZB: Unable to parse \\[(.+?)\\]",
+  "errorType": "exception",
+  "errorClass": "InvalidNzbException",
+  "httpStatus": null,
+  "severity": "error",
+  "filePath": "src/NzbDrone.Core/Download/NzbValidationService.cs",
+  "lineNumber": 64,
+  "sourceCode": "                    }\n\n                    var ns = nzb.Name.Namespace;\n                    var files = nzb.Elements(ns + \"file\").ToList();\n\n                    if (files.Empty())\n                    {\n                        throw new InvalidNzbException(\"Invalid NZB: No files [{0}]\", filename);\n                    }\n                }\n            }\n            catch (InvalidNzbException)\n            {\n                // Throw the original exception\n                throw;\n            }\n            catch (Exception ex)\n            {\n                throw new InvalidNzbException(\"Invalid NZB: Unable to parse [{0}]\", ex, filename);\n            }\n        }\n    }\n}\n",
+  "sourceCodeStart": 46,
+  "sourceCodeEnd": 69,
+  "githubUrl": "https://github.com/Radarr/Radarr/blob/ca451608dc60c6cec754aba8d96bfa30e9468ed5/src/NzbDrone.Core/Download/NzbValidationService.cs#L46-L69",
+  "documentation": "Thrown as a catch-all when the NZB file cannot be parsed at all — any exception other than InvalidNzbException that occurs during XML loading is wrapped in this error. This covers malformed XML, encoding issues, I/O errors during the MemoryStream read, and any other unexpected parsing failure.",
+  "triggerScenarios": "Validate is called. The code inside the try block throws an exception that is not InvalidNzbException — XmlException from malformed XML, ArgumentException from invalid encoding, or any other exception during XDocument.Load or StreamReader operations. The generic catch wraps it.",
+  "commonSituations": "NZB file contains invalid XML (unclosed tags, bad characters, encoding mismatch); binary content served instead of NZB; gzip/compressed content not decompressed; encoding mismatch (BOM issues, non-UTF-8 content); corrupted download.",
+  "solutions": [
+    "Download the NZB manually and inspect it with a text editor or XML validator",
+    "Check if the file starts with valid XML: file starts with '<?xml' or '<nzb'",
+    "Check for encoding issues — the file should be UTF-8",
+    "Verify the indexer isn't returning compressed (gzip) content that Radarr isn't decompressing",
+    "Try a different indexer to see if the issue is indexer-specific"
+  ],
+  "exampleFix": "// before: malformed XML\n// <nzb><file subject=\"broken</file>  <!-- unclosed attribute\n\n// after: well-formed XML\n// <?xml version=\"1.0\" encoding=\"utf-8\"?>\n// <nzb xmlns=\"http://www.newzbin.com/DTD/2003/nzb\">\n//   <file poster=\"...\" date=\"...\" subject=\"...\">...</file>\n// </nzb>",
+  "handlingStrategy": "try-catch",
+  "validationCode": "// Validate XML well-formedness before NZB-specific checks\nif (fileContent != null && fileContent.Length > 0)\n{\n    try\n    {\n        XDocument.Parse(Encoding.UTF8.GetString(fileContent));\n    }\n    catch (XmlException ex)\n    {\n        _logger.Warn(\"NZB '{0}' is not well-formed XML: {1}\", filename, ex.Message);\n        // log first 200 chars for diagnosis\n        var preview = Encoding.UTF8.GetString(fileContent, 0, Math.Min(200, fileContent.Length));\n        _logger.Debug(\"File preview: {0}\", preview);\n    }\n}",
+  "typeGuard": null,
+  "tryCatchPattern": "try\n{\n    _nzbValidationService.Validate(filename, fileContent);\n}\ncatch (InvalidNzbException ex) when (ex.Message.Contains(\"Unable to parse\"))\n{\n    // Generic parse failure — inspect inner exception and file content\n    _logger.Error(ex, \"Failed to parse NZB '{0}'. Inner: {1}\", filename, ex.InnerException?.Message);\n    // Log file preview for diagnosis\n}",
+  "preventionTips": [
+    "Verify file encoding is UTF-8 before processing NZBs",
+    "Check for gzip/compressed content that needs decompression before validation",
+    "Log file content previews (first 200 bytes) when NZB parsing fails to aid diagnosis"
+  ],
+  "tags": [
+    "nzb",
+    "validation",
+    "xml",
+    "parse-error",
+    "corruption"
+  ],
+  "backgroundTag": null,
+  "analyzedSha": "ca451608dc60c6cec754aba8d96bfa30e9468ed5",
+  "analyzedAt": "2026-08-13T17:21:54.115Z",
+  "contentChangedAt": null,
+  "schemaVersion": 2
+}

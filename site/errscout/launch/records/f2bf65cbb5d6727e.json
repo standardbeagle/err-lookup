@@ -1,0 +1,48 @@
+{
+  "id": "f2bf65cbb5d6727e",
+  "repo": "vitest-dev/vitest",
+  "slug": "done-callback-is-deprecated-use-promise-instead",
+  "errorCode": null,
+  "errorMessage": "done() callback is deprecated, use promise instead",
+  "messagePattern": "done\\(\\) callback is deprecated, use promise instead",
+  "errorType": "exception",
+  "errorClass": "Error",
+  "httpStatus": null,
+  "severity": "error",
+  "filePath": "packages/vitest/src/runtime/runner/context.ts",
+  "lineNumber": 182,
+  "sourceCode": "\nexport function abortContextSignal(context: TestContext, error: Error): void {\n  const abortController = abortControllers.get(context)\n  abortController?.abort(error)\n}\n\nexport function resetContextSignal(context: WriteableTestContext): void {\n  // the next attempt of a cancelled run starts aborted\n  if (abortControllers.get(context)?.signal.reason instanceof TestRunAbortError) {\n    return\n  }\n  const abortController = new AbortController()\n  abortControllers.set(context, abortController)\n  context.signal = abortController.signal\n}\n\nexport function createTestContext(test: Test, runner: VitestRunner): TestContext {\n  const context = function () {\n    throw new Error('done() callback is deprecated, use promise instead')\n  } as unknown as WriteableTestContext\n\n  resetContextSignal(context)\n  context.task = test\n\n  context.skip = (condition?: boolean | string, note?: string): never => {\n    if (condition === false) {\n      // do nothing\n      return undefined as never\n    }\n    test.result ??= { state: 'skip' }\n    test.result.pending = true\n    throw new PendingError(\n      'test is skipped; abort execution',\n      test,\n      typeof condition === 'string' ? condition : note,\n    )\n  }",
+  "sourceCodeStart": 164,
+  "sourceCodeEnd": 200,
+  "githubUrl": "https://github.com/vitest-dev/vitest/blob/e2b08501e12f47b2b5a934f13784a2f101ecbce8/packages/vitest/src/runtime/runner/context.ts#L164-L200",
+  "documentation": "In modern Vitest, the test context object is not callable: tests should return promises or use async functions. Calling the context (`ctx()`), e.g. the old Jasmine/Mocha-style `done(...)` callback pattern, hits `createTestContext`'s throwing function body and raises this deprecation error.",
+  "triggerScenarios": "A test function invokes its context argument, e.g. `test('x', (ctx) => ctx())`, or framework-style code calls `done()` using the context; `createTestContext` deliberately replaces the context with a function that only throws.",
+  "commonSituations": "Porting Mocha/Jasmine tests to Vitest; old migration guides or AI-generated tests using `done()` callbacks; helper utilities that call the context expecting callback semantics.",
+  "solutions": [
+    "Make the test `async` and await the work instead of calling `done()`",
+    "Return a promise from the test function instead of invoking the context",
+    "Rewrite callback-style helpers to promise-based APIs",
+    "Search test suites for `done(` patterns and refactor them"
+  ],
+  "exampleFix": "// before\ntest('saves', (ctx) => { db.save(() => ctx()) })\n// after\ntest('saves', async () => { await db.save() })",
+  "handlingStrategy": "validation",
+  "validationCode": "// never call the context; assert tests are async/promise-returning\nif (typeof ctx === 'function') throw new Error('test context is not callable in Vitest')",
+  "typeGuard": "const isModernContext = (ctx: unknown): boolean => typeof ctx !== 'function' && typeof (ctx as any)?.skip === 'function'",
+  "tryCatchPattern": "try {\n  await runTest(userTestFn)\n} catch (e) {\n  if (String(e).includes('done() callback is deprecated')) console.warn('rewrite test with async/await')\n  else throw e\n}",
+  "preventionTips": [
+    "Write tests as async functions returning promises",
+    "Refactor Mocha/Jasmine `done()` callbacks when migrating to Vitest",
+    "Never invoke the context object inside a test",
+    "Lint for `done(` patterns in test suites"
+  ],
+  "tags": [
+    "deprecated",
+    "test-context",
+    "async"
+  ],
+  "backgroundTag": null,
+  "analyzedSha": "e2b08501e12f47b2b5a934f13784a2f101ecbce8",
+  "analyzedAt": "2026-12-22T23:55:11.981Z",
+  "contentChangedAt": "2026-12-22T23:55:11.981Z",
+  "schemaVersion": 2
+}

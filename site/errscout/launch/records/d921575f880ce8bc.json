@@ -1,0 +1,46 @@
+{
+  "id": "d921575f880ce8bc",
+  "repo": "redis/redis-py",
+  "slug": "nx-and-xx-are-mutually-exclusive-use-one-the-oth",
+  "errorCode": null,
+  "errorMessage": "nx and xx are mutually exclusive: use one, the other or neither - but not both",
+  "messagePattern": "nx and xx are mutually exclusive: use one, the other or neither - but not both",
+  "errorType": "exception",
+  "errorClass": "Exception",
+  "httpStatus": null,
+  "severity": "error",
+  "filePath": "redis/commands/json/commands.py",
+  "lineNumber": 532,
+  "sourceCode": "        with utf-8.\n        ``fpha`` if set, forces Redis to use the specified floating-point type\n        for storing all FP homogeneous arrays in ``obj``.\n        Accepts a :class:`FPHAType` enum value or a string\n        (``\"BF16\"``, ``\"FP16\"``, ``\"FP32\"``, ``\"FP64\"``).\n\n        For the purpose of using this within a pipeline, this command is also\n        aliased to JSON.SET.\n\n        For more information see `JSON.SET <https://redis.io/commands/json.set>`_.\n        \"\"\"\n        if decode_keys:\n            obj = decode_dict_keys(obj)\n\n        pieces = [name, str(path), self._encode(obj)]\n\n        # Handle existential modifiers\n        if nx and xx:\n            raise Exception(\n                \"nx and xx are mutually exclusive: use one, the \"\n                \"other or neither - but not both\"\n            )\n        elif nx:\n            pieces.append(\"NX\")\n        elif xx:\n            pieces.append(\"XX\")\n\n        if fpha is not None:\n            pieces.extend([\"FPHA\", FPHAType.from_value(fpha).value])\n\n        return self.execute_command(\"JSON.SET\", *pieces)\n\n    @overload\n    def mset(\n        self: SyncClientProtocol, triplets: list[tuple[str, str, JsonType]]\n    ) -> bool: ...\n",
+  "sourceCodeStart": 514,
+  "sourceCodeEnd": 550,
+  "githubUrl": "https://github.com/redis/redis-py/blob/b0d80eb7efeea031bbab7fab35c56176410a1a81/redis/commands/json/commands.py#L514-L550",
+  "documentation": "JSON.SET's `nx` (set only if not exists) and `xx` (set only if exists) modifiers are mutually exclusive, mirroring Redis' NX/XX semantics. The client raises a plain Exception when both are truthy, since no valid JSON.SET command can carry both.",
+  "triggerScenarios": "`json.set(name, path, obj, nx=True, xx=True)` — both flags true.",
+  "commonSituations": "Both flags sourced from config/UI where defaults are True; a generic set-options dict that carries both keys; refactors that turned ``either`` into ``both``.",
+  "solutions": [
+    "Pass only one of nx/xx (or neither)",
+    "Build the flags conditionally so both can never be True at once",
+    "Wrap in try/except if flags are dynamic and fall back to one of them"
+  ],
+  "exampleFix": "// before\nr.json().set(\"k\", \"$\", obj, nx=True, xx=True)\n// after\nr.json().set(\"k\", \"$\", obj, nx=True)  # or xx=True, or neither",
+  "handlingStrategy": "validation",
+  "validationCode": "if nx and xx:\n    raise ValueError(\"json.set: nx and xx are mutually exclusive\")\n# or coerce: xx = xx and not nx",
+  "typeGuard": null,
+  "tryCatchPattern": "try:\n    r.json().set(key, path, obj, nx=nx, xx=xx)\nexcept Exception as e:\n    if \"mutually exclusive\" in str(e):\n        r.json().set(key, path, obj, nx=nx or xx, xx=False)",
+  "preventionTips": [
+    "Source nx/xx from a single intent variable (mode: 'always'|'nx'|'xx')",
+    "Default both flags to False",
+    "Don't forward arbitrary option dicts straight into json.set"
+  ],
+  "tags": [
+    "redisjson",
+    "validation",
+    "mutually-exclusive"
+  ],
+  "backgroundTag": null,
+  "analyzedSha": "b0d80eb7efeea031bbab7fab35c56176410a1a81",
+  "analyzedAt": "2026-12-21T16:55:50.091Z",
+  "contentChangedAt": "2026-12-21T16:55:50.091Z",
+  "schemaVersion": 2
+}

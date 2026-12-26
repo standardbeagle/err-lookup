@@ -1,0 +1,51 @@
+{
+  "id": "c764824b76f2e094",
+  "repo": "openclaw/openclaw",
+  "slug": "codex-binding-generation-was-retired-key",
+  "errorCode": null,
+  "errorMessage": "Codex binding generation was retired: ${key}",
+  "messagePattern": "Codex binding generation was retired: (.+?)",
+  "errorType": "exception",
+  "errorClass": null,
+  "httpStatus": null,
+  "severity": "error",
+  "filePath": "extensions/codex/src/app-server/session-binding.ts",
+  "lineNumber": 1183,
+  "sourceCode": "            result: true,\n            next: { ...current, ...preservedSessionGeneration(identity, current), lease },\n          };\n        }\n        if (current?.state === \"cleared\" && current.retired === true) {\n          return { result: true, next: { ...current, lease } };\n        }\n        return {\n          result: true,\n          next: {\n            version: 1,\n            state: \"cleared\",\n            ...preservedSessionGeneration(identity, current),\n            lease,\n          },\n        };\n      });\n      if (!acquired) {\n        throw new Error(`Codex binding generation was retired: ${key}`);\n      }\n      const owner: BindingLeaseOwner = { token };\n      const nested = new Map(owned);\n      nested.set(key, owner);\n      // Long app-server RPCs can outlive the stale-owner window. Renew with an\n      // exact-token CAS so live work stays serialized while a replaced owner remains fenced.\n      const heartbeat = setInterval(() => renewLease(key, owner), BINDING_LEASE_RENEW_INTERVAL_MS);\n      heartbeat.unref();\n      try {\n        const result = await leaseContext.run(nested, run);\n        if (owner.failure) {\n          throw owner.failure;\n        }\n        return result;\n      } finally {\n        clearInterval(heartbeat);\n        try {\n          const removeOwnedLease = (",
+  "sourceCodeStart": 1165,
+  "sourceCodeEnd": 1201,
+  "githubUrl": "https://github.com/openclaw/openclaw/blob/01804a75319da4b69c9ab98ceaa30477e22b8c0b/extensions/codex/src/app-server/session-binding.ts#L1165-L1201",
+  "documentation": "Thrown by withLease after transactKey fails to acquire a lease because the stored row is in the retired state (state === 'cleared' && retired === true) and the caller owns that generation. A retired generation is intentionally terminal — it cannot be re-leased, because the binding was explicitly retired to fence off stale owners.",
+  "triggerScenarios": "Calling withLease(identity, run) where the key's stored row was retired (retireSessionGeneration ran) and the identity matches the retired generation. The lease CAS returns result:false and the wrapper throws this error.",
+  "commonSituations": "A previous session generation was retired (e.g. after compaction or explicit retirement) and a stale/late caller tries to lease work against it; concurrent lifecycle code racing retirement against a new lease attempt; a delayed hook running after session reset.",
+  "solutions": [
+    "Treat this as terminal for the retired generation — start a new session/generation rather than retrying the lease.",
+    "Ensure retire-on-compaction and lease acquisition are not racing; serialize lifecycle through runBindingMutation.",
+    "If the retirement was erroneous, clear the row via doctor and re-bind cleanly.",
+    "Do not loop-retry withLease on the same identity; the row will not become acquirable."
+  ],
+  "exampleFix": null,
+  "handlingStrategy": "try-catch",
+  "validationCode": null,
+  "typeGuard": "export function isRetiredBinding(s: StoredCodexAppServerBinding | undefined): boolean {\n  return !!s && s.state === 'cleared' && s.retired === true;\n}",
+  "tryCatchPattern": "try {\n  await store.withLease(identity, run);\n} catch (error) {\n  if (error instanceof Error && /Codex binding generation was retired/.test(error.message)) {\n    // start a new generation; do not retry the lease on the same identity\n  }\n  throw error;\n}",
+  "preventionTips": [
+    "Treat a retired generation as terminal; spin up a new session/generation.",
+    "Serialize lifecycle through runBindingMutation so retirement and lease do not race.",
+    "Do not loop-retry withLease on a retired key.",
+    "If retirement was unintended, clear the row via doctor and re-bind cleanly."
+  ],
+  "tags": [
+    "codex",
+    "session-binding",
+    "lease",
+    "retired",
+    "lifecycle",
+    "terminal"
+  ],
+  "backgroundTag": null,
+  "analyzedSha": "01804a75319da4b69c9ab98ceaa30477e22b8c0b",
+  "analyzedAt": "2026-08-12T04:37:58.197Z",
+  "contentChangedAt": "2026-08-12T04:37:58.197Z",
+  "schemaVersion": 2
+}

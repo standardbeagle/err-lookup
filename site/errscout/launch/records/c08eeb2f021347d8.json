@@ -1,0 +1,49 @@
+{
+  "id": "c08eeb2f021347d8",
+  "repo": "guzzle/guzzle",
+  "slug": "the-scheme-s-is-not-allowed-by-the-protocols-re",
+  "errorCode": null,
+  "errorMessage": "The scheme \"%s\" is not allowed by the protocols request option.",
+  "messagePattern": "The scheme \"(.+?)\" is not allowed by the protocols request option\\.",
+  "errorType": "exception",
+  "errorClass": "RequestException",
+  "httpStatus": null,
+  "severity": "error",
+  "filePath": "src/Handler/CurlFactory.php",
+  "lineNumber": 2452,
+  "sourceCode": "                // Ignored.\n            } finally {\n                unset($this->handles[$id]);\n            }\n        }\n    }\n\n    /**\n     * @return array<int|string, mixed>\n     */\n    private function getDefaultConf(\n        #[\\SensitiveParameter]\n        EasyHandle $easy\n    ): array {\n        $uri = $easy->request->getUri();\n        $protocols = Protocols::normalize($easy->options['protocols'] ?? ['http', 'https']);\n        $scheme = $uri->getScheme();\n        if (!\\in_array($scheme, $protocols, true)) {\n            throw new RequestException(\\sprintf('The scheme \"%s\" is not allowed by the protocols request option.', Psr7\\DiagnosticValue::escape($scheme)), $easy->request);\n        }\n\n        if ($uri->getHost() === '') {\n            throw new RequestException('URI must include a scheme and host. Use an absolute URI, a network-path reference starting with //, or configure a base_uri.', $easy->request);\n        }\n\n        $conf = [\n            '_headers' => $easy->request->getHeaders(),\n            \\CURLOPT_CUSTOMREQUEST => $easy->request->getMethod(),\n            \\CURLOPT_URL => (string) $uri->withFragment(''),\n            \\CURLOPT_RETURNTRANSFER => false,\n            \\CURLOPT_HEADER => false,\n            \\CURLOPT_CONNECTTIMEOUT_MS => self::DEFAULT_CONNECT_TIMEOUT_MS,\n        ];\n\n        if (CurlVersion::supportsProtocolsStr()) {\n            $conf[(int) \\constant('CURLOPT_PROTOCOLS_STR')] = \\implode(',', $protocols);\n        } else {",
+  "sourceCodeStart": 2434,
+  "sourceCodeEnd": 2470,
+  "githubUrl": "https://github.com/guzzle/guzzle/blob/fbc5dc33a2e3acbac915b72caa9a61340c4103e4/src/Handler/CurlFactory.php#L2434-L2470",
+  "documentation": "Before creating the cURL handle Guzzle normalizes the request's 'protocols' option and rejects any URI scheme not in the allowed list. This RequestException is thrown from CurlFactory::create when, e.g., ftp:// or a typo'd scheme is requested while protocols defaults to ['http','https'] or a custom list excludes the scheme.",
+  "triggerScenarios": "$client->request('GET','ftp://host/file') without protocols allowing ftp; scheme mismatch such as 'https' requested with ['protocols' => ['http']]; a malformed URI producing a scheme like '' or 'HTTPS' (case) that is not in the normalized list; thrown in the pre-flight checks of CurlFactory::create.",
+  "commonSituations": "Trying to reuse an HTTP client for FTP/other schemes; the protocols option left configured for a hardened client while other code requests other schemes; typo in the scheme string; empty scheme from a relative URI that was not resolved against a base_uri.",
+  "solutions": [
+    "Add the needed scheme to the protocols option, e.g. ['protocols' => ['http','https','ftp']]",
+    "Request a scheme actually allowed (usually https://)",
+    "Remove or widen the restrictive protocols option that a security hardening step set",
+    "Fix the URI to be absolute with a correct lowercase scheme (use Utils::uriFor / base_uri)"
+  ],
+  "exampleFix": "// before\n$client->request('GET', 'ftp://example.com/file', ['protocols' => ['http', 'https']]);\n// after\n$client->request('GET', 'ftp://example.com/file', ['protocols' => ['http', 'https', 'ftp']]);",
+  "handlingStrategy": "validation",
+  "validationCode": "$protocols = $options['protocols'] ?? ['http', 'https'];\n$scheme = strtolower(parse_url($url, PHP_URL_SCHEME) ?? '');\nif (!in_array($scheme, (array) $protocols, true)) {\n    throw new \\InvalidArgumentException(\"Scheme '$scheme' is not allowed; adjust 'protocols' or the URL.\");\n}",
+  "typeGuard": null,
+  "tryCatchPattern": "try {\n    return $client->request($method, $url, $options);\n} catch (\\GuzzleHttp\\Exception\\RequestException $e) {\n    if (str_contains($e->getMessage(), 'not allowed by the protocols request option')) {\n        // widen protocols or reject the URL at your boundary\n    } else {\n        throw $e;\n    }\n}",
+  "preventionTips": [
+    "Validate URL schemes at your app's input boundary before calling Guzzle",
+    "Keep the 'protocols' option list in one shared config constant",
+    "Only restrict 'protocols' for security when you also whitelist scheme sources",
+    "Use Psr7\\Utils::uriFor to build URIs so schemes are well-formed"
+  ],
+  "tags": [
+    "php",
+    "guzzle",
+    "protocols",
+    "request-options"
+  ],
+  "backgroundTag": null,
+  "analyzedSha": "fbc5dc33a2e3acbac915b72caa9a61340c4103e4",
+  "analyzedAt": "2026-12-21T12:26:18.517Z",
+  "contentChangedAt": "2026-12-21T12:26:18.517Z",
+  "schemaVersion": 2
+}

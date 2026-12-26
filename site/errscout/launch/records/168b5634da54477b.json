@@ -1,0 +1,48 @@
+{
+  "id": "168b5634da54477b",
+  "repo": "colinhacks/zod",
+  "slug": "date-cannot-be-represented-in-json-schema",
+  "errorCode": null,
+  "errorMessage": "Date cannot be represented in JSON Schema",
+  "messagePattern": "Date cannot be represented in JSON Schema",
+  "errorType": "exception",
+  "errorClass": "Error",
+  "httpStatus": null,
+  "severity": "error",
+  "filePath": "packages/zod/src/v4/core/json-schema-processors.ts",
+  "lineNumber": 276,
+  "sourceCode": "\nexport const voidProcessor: Processor<schemas.$ZodVoid> = (schema, ctx, json, params) => {\n  handleUnrepresentable(schema, ctx, json, params, \"Void cannot be represented in JSON Schema\");\n};\n\nexport const neverProcessor: Processor<schemas.$ZodNever> = (_schema, _ctx, json, _params) => {\n  json.not = {};\n};\n\nexport const anyProcessor: Processor<schemas.$ZodAny> = (_schema, _ctx, _json, _params) => {\n  // empty schema accepts anything\n};\n\nexport const unknownProcessor: Processor<schemas.$ZodUnknown> = (_schema, _ctx, _json, _params) => {\n  // empty schema accepts anything\n};\n\nexport const dateProcessor: Processor<schemas.$ZodDate> = (schema, ctx, json, params) => {\n  handleUnrepresentable(schema, ctx, json, params, \"Date cannot be represented in JSON Schema\");\n};\n\nexport const enumProcessor: Processor<schemas.$ZodEnum> = (schema, _ctx, json, _params) => {\n  const def = schema._zod.def as schemas.$ZodEnumDef;\n  const values = getEnumValues(def.entries);\n\n  // an empty enum accepts nothing, same as z.never()\n  if (values.length === 0) {\n    json.not = {};\n    return;\n  }\n\n  // Number enums can have both string and number values\n  if (values.every((v) => typeof v === \"number\")) json.type = \"number\";\n  if (values.every((v) => typeof v === \"string\")) json.type = \"string\";\n  json.enum = values;\n};\n",
+  "sourceCodeStart": 258,
+  "sourceCodeEnd": 294,
+  "githubUrl": "https://github.com/colinhacks/zod/blob/a68a1aee7b3b4c189bac19680dd6f0a1ac9e9e9f/packages/zod/src/v4/core/json-schema-processors.ts#L258-L294",
+  "documentation": "JSON Schema has no Date type — dates are strings in JSON. z.date() has no direct mapping, so the date processor calls handleUnrepresentable and throws this message with the default unrepresentable:\"throw\" setting. (ISO format validators like z.iso.datetime() are representable; the JS Date schema is not.)",
+  "triggerScenarios": "z.toJSONSchema() on any schema containing a z.date() node — very common since Date fields appear in nearly every domain model.",
+  "commonSituations": "Generating OpenAPI docs for APIs that return timestamps as Date objects; a schema shared between runtime validation and a docs pipeline; teams migrating from z.string().datetime() to z.date() for stricter runtime parsing and suddenly breaking the docs build.",
+  "solutions": [
+    "Replace z.date() with a representable equivalent for the wire type: z.iso.datetime() or z.iso.date() (string-based) — keep z.date() only at the boundary with .pipe(z.date()) where the string form feeds the converter",
+    "Pass { unrepresentable: \"any\" } to tolerate the Date node in generated output",
+    "Provide a custom unrepresentable handler emitting { type: \"string\", format: \"date-time\" } for date schemas",
+    "Use an override() to rewrite the JSON node at that path"
+  ],
+  "exampleFix": "// before\nz.toJSONSchema(z.object({ createdAt: z.date() })); // throws\n// after\nz.toJSONSchema(z.object({ createdAt: z.iso.datetime().pipe(z.date()) }));\n// or: { unrepresentable: \"any\" } / custom handler returning { type: \"string\", format: \"date-time\" }",
+  "handlingStrategy": "validation",
+  "validationCode": "function schemaHasDate(schema) {\n  if (schema._zod.def.type === \"date\") return true;\n  return Object.values(schema._zod.def).some((v) => v?._zod && schemaHasDate(v));\n}",
+  "typeGuard": "const isDateSchema = (s) => s?._zod?.def?.type === \"date\";",
+  "tryCatchPattern": "try { return z.toJSONSchema(schema); }\ncatch (e) {\n  if (String(e?.message).includes(\"Date cannot\"))\n    return z.toJSONSchema(schema, {\n      unrepresentable: ({ zodSchema }) => zodSchema._zod.def.type === \"date\"\n        ? { type: \"string\", format: \"date-time\" } : undefined,\n    });\n  throw e;\n}",
+  "preventionTips": [
+    "Use z.iso.datetime() (string) as the wire type and .pipe(z.date()) for runtime Date values",
+    "Reserve z.date() for runtime-only validation boundaries",
+    "Run toJSONSchema over all documented schemas in CI",
+    "Keep a documented convention: wire schemas contain no Date nodes"
+  ],
+  "tags": [
+    "json-schema",
+    "date",
+    "zod"
+  ],
+  "backgroundTag": null,
+  "analyzedSha": "a68a1aee7b3b4c189bac19680dd6f0a1ac9e9e9f",
+  "analyzedAt": "2026-12-21T18:25:31.912Z",
+  "contentChangedAt": "2026-12-21T18:25:31.912Z",
+  "schemaVersion": 2
+}

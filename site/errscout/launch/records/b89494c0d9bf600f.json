@@ -1,0 +1,49 @@
+{
+  "id": "b89494c0d9bf600f",
+  "repo": "psf/requests",
+  "slug": "invalid-leading-whitespace-reserved-character-s",
+  "errorCode": null,
+  "errorMessage": "Invalid leading whitespace, reserved character(s), or return character(s) in header {header_kind}: {header_part!r}",
+  "messagePattern": "Invalid leading whitespace, reserved character\\(s\\), or return character\\(s\\) in header (.+?): (.+?)",
+  "errorType": "validation",
+  "errorClass": "InvalidHeader",
+  "httpStatus": null,
+  "severity": "error",
+  "filePath": "src/requests/utils.py",
+  "lineNumber": 1116,
+  "sourceCode": "def _validate_header_part(\n    header: tuple[str | bytes, str | bytes],\n    header_part: str | bytes,\n    header_validator_index: int,\n) -> None:\n    if isinstance(header_part, str):\n        validator = _HEADER_VALIDATORS_STR[header_validator_index]\n    elif isinstance(header_part, bytes):\n        # runtime guard for non-str/bytes input\n        validator = _HEADER_VALIDATORS_BYTE[header_validator_index]\n    else:\n        raise InvalidHeader(\n            f\"Header part ({header_part!r}) from {header} \"\n            f\"must be of type str or bytes, not {type(header_part)}\"\n        )\n\n    if not validator.match(header_part):  # type: ignore[arg-type]\n        header_kind = \"name\" if header_validator_index == 0 else \"value\"\n        raise InvalidHeader(\n            f\"Invalid leading whitespace, reserved character(s), or return \"\n            f\"character(s) in header {header_kind}: {header_part!r}\"\n        )\n\n\ndef urldefragauth(url: str) -> str:\n    \"\"\"\n    Given a url remove the fragment and the authentication part.\n\n    :rtype: str\n    \"\"\"\n    scheme, netloc, path, params, query, _fragment = urlparse(url)\n\n    # see func:`prepend_scheme_if_needed`\n    if not netloc:\n        netloc, path = path, netloc\n\n    netloc = netloc.rsplit(\"@\", 1)[-1]",
+  "sourceCodeStart": 1098,
+  "sourceCodeEnd": 1134,
+  "githubUrl": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/utils.py#L1098-L1134",
+  "documentation": "After confirming the header part is str/bytes, requests checks it against regexes allowing only HTTP-visible characters (no leading/trailing whitespace, no CR/LF, no forbidden non-ASCII or control characters). A header name or value containing leading whitespace, reserved characters, or newline characters raises InvalidHeader — this also blocks header-injection attempts.",
+  "triggerScenarios": "Passing a header value with a leading space (e.g. ' abc'), newlines ('value\\n'), carriage returns, or disallowed non-latin-1/control characters via headers={...} in requests.get/post or session headers.",
+  "commonSituations": "Building headers by naive string concatenation that leaves whitespace; copying header strings from logs with trailing/leading spaces; embedding user input into header values (newline injection); values containing unicode that violates the header charset regex.",
+  "solutions": [
+    "Strip whitespace: value.strip() before setting the header",
+    "Remove/replace CR/LF: value.replace('\\n', ' ').replace('\\r', ' ')",
+    "Encode non-latin-1 characters appropriately or drop them; use allowed header characters only",
+    "Validate user input before interpolating into header values to prevent header injection"
+  ],
+  "exampleFix": "// before\nrequests.get(url, headers={'Authorization': '  ' + token})  # InvalidHeader\n// after\ntoken = token.strip().replace('\\n', '').replace('\\r', '')\nrequests.get(url, headers={'Authorization': f'Bearer {token}'})",
+  "handlingStrategy": "validation",
+  "validationCode": "import re\ndef header_is_safe(part: str) -> bool:\n    return not re.search(r'^[\\s]|[\\r\\n]', part)",
+  "typeGuard": "def is_valid_header_value(v: str) -> bool:\n    import re\n    return bool(re.fullmatch(r'[\\x20-\\x7E\\x80-\\xFF]*', v)) and not re.search(r'[\\r\\n]', v)",
+  "tryCatchPattern": "try:\n    r = requests.get(url, headers=headers)\nexcept requests.exceptions.InvalidHeader as e:\n    headers = {k: v.strip().replace('\\n', ' ').replace('\\r', ' ') for k, v in headers.items()}; retry",
+  "preventionTips": [
+    "Strip and CR/LF-clean every header value before sending",
+    "Never interpolate raw user input into header values (header-injection risk)",
+    "Source header values from validated config, not free text",
+    "Validate against HTTP-visible-character rules in your request builder"
+  ],
+  "tags": [
+    "headers",
+    "input-validation",
+    "security",
+    "invalid-argument-value"
+  ],
+  "backgroundTag": null,
+  "analyzedSha": "76dfda3dbbe33933fa68700320ad889a3b97aa6a",
+  "analyzedAt": "2026-12-21T12:50:36.434Z",
+  "contentChangedAt": "2026-12-21T12:50:36.434Z",
+  "schemaVersion": 2
+}

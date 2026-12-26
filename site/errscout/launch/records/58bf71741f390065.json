@@ -1,0 +1,47 @@
+{
+  "id": "58bf71741f390065",
+  "repo": "serverless/serverless",
+  "slug": "function-msk-starting-position-timestamp-invalid",
+  "errorCode": "FUNCTION_MSK_STARTING_POSITION_TIMESTAMP_INVALID",
+  "errorMessage": "You must specify startingPositionTimestamp for function: ${functionName} when startingPosition is AT_TIMESTAMP.",
+  "messagePattern": "You must specify startingPositionTimestamp for function: (.+?) when startingPosition is AT_TIMESTAMP\\.",
+  "errorType": "exception",
+  "errorClass": "ServerlessError",
+  "httpStatus": null,
+  "severity": "error",
+  "filePath": "packages/serverless/lib/plugins/aws/package/compile/events/msk/index.js",
+  "lineNumber": 128,
+  "sourceCode": "        Effect: 'Allow',\n        Action: ['kafka:DescribeCluster', 'kafka:GetBootstrapBrokers'],\n        Resource: [],\n      }\n\n      functionObj.events.forEach((event) => {\n        if (event.msk) {\n          const eventSourceArn = event.msk.arn\n          const topic = event.msk.topic\n          const batchSize = event.msk.batchSize\n          const maximumBatchingWindow = event.msk.maximumBatchingWindow\n          const enabled = event.msk.enabled\n          const startingPosition = event.msk.startingPosition || 'TRIM_HORIZON'\n          const startingPositionTimestamp = event.msk.startingPositionTimestamp\n          if (\n            startingPosition === 'AT_TIMESTAMP' &&\n            startingPositionTimestamp == null\n          ) {\n            throw new ServerlessError(\n              `You must specify startingPositionTimestamp for function: ${functionName} when startingPosition is AT_TIMESTAMP.`,\n              'FUNCTION_MSK_STARTING_POSITION_TIMESTAMP_INVALID',\n            )\n          }\n          const saslScram512 = event.msk.saslScram512\n          const consumerGroupId = event.msk.consumerGroupId\n          const filterPatterns = event.msk.filterPatterns\n\n          const mskClusterNameToken = getMskClusterNameToken(eventSourceArn)\n          const mskEventLogicalId = this.provider.naming.getMSKEventLogicalId(\n            functionName,\n            mskClusterNameToken,\n            topic,\n          )\n\n          const dependsOn = [\n            this.provider.resolveFunctionIamRoleResourceName(functionObj),\n            _.get(functionObj.targetAlias, 'logicalId'),",
+  "sourceCodeStart": 110,
+  "sourceCodeEnd": 146,
+  "githubUrl": "https://github.com/serverless/serverless/blob/b9d7ea51c8cce57cff1207964b9b71123673081f/packages/serverless/lib/plugins/aws/package/compile/events/msk/index.js#L110-L146",
+  "documentation": "Thrown by the MSK (managed Kafka) event compiler. Identical contract to the self-managed Kafka case: startingPosition 'AT_TIMESTAMP' requires a concrete timestamp on the EventSourceMapping. The check is the same `== null` test, fires per event.",
+  "triggerScenarios": "event.msk.startingPosition === 'AT_TIMESTAMP' AND event.msk.startingPositionTimestamp is null/undefined. The guard in the per-event forEach throws.",
+  "commonSituations": "Migrating an MSK consumer from LATEST to AT_TIMESTAMP without adding the timestamp. Copying a Kafka-style config block into an msk event and missing the field.",
+  "solutions": [
+    "Add msk.startingPositionTimestamp (ISO-8601 string or UNIX timestamp).",
+    "OR change startingPosition to TRIM_HORIZON or LATEST."
+  ],
+  "exampleFix": "# before\nfunctions:\n  consumer:\n    events:\n      - msk:\n          arn: arn:aws:kafka:...:cluster/...\n          topic: my-topic\n          startingPosition: AT_TIMESTAMP\n# after\nfunctions:\n  consumer:\n    events:\n      - msk:\n          arn: arn:aws:kafka:...:cluster/...\n          topic: my-topic\n          startingPosition: AT_TIMESTAMP\n          startingPositionTimestamp: '2024-01-01T00:00:00Z'",
+  "handlingStrategy": "validation",
+  "validationCode": "Object.entries(cfg.functions ?? {}).forEach(([fn,f]) => (f.events||[]).forEach(e => {\n  if (e.msk?.startingPosition === 'AT_TIMESTAMP' && e.msk.startingPositionTimestamp == null) {\n    throw new Error(`FUNCTION_MSK_STARTING_POSITION_TIMESTAMP_INVALID: fn ${fn}`)\n  }\n}))",
+  "typeGuard": "const mskTimestampStartingPositionIsComplete = (msk) =>\n  msk?.startingPosition !== 'AT_TIMESTAMP' ||\n  msk?.startingPositionTimestamp != null",
+  "tryCatchPattern": null,
+  "preventionTips": [
+    "Pair MSK startingPosition: AT_TIMESTAMP with startingPositionTimestamp.",
+    "Reuse the same validation helper for kafka and msk events.",
+    "Use TRIM_HORIZON/LATEST unless point-in-time consumption is required."
+  ],
+  "tags": [
+    "msk",
+    "kafka",
+    "lambda",
+    "event-source-mapping",
+    "config-validation"
+  ],
+  "backgroundTag": null,
+  "analyzedSha": "b9d7ea51c8cce57cff1207964b9b71123673081f",
+  "analyzedAt": "2026-08-13T04:14:40.386Z",
+  "contentChangedAt": "2026-08-13T04:14:40.386Z",
+  "schemaVersion": 2
+}

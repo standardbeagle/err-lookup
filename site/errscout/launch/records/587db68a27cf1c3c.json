@@ -1,0 +1,48 @@
+{
+  "id": "587db68a27cf1c3c",
+  "repo": "webpack/webpack",
+  "slug": "experiments-typescript-does-not-support-tsx-jsx-use-a-tsx",
+  "errorCode": null,
+  "errorMessage": "experiments.typescript does not support .tsx/JSX. Use a TSX-capable loader (e.g. swc-loader, esbuild-loader, ts-loader) for .tsx files.${error.message}",
+  "messagePattern": "experiments\\.typescript does not support \\.tsx/JSX\\. Use a TSX-capable loader \\(e\\.g\\. swc-loader, esbuild-loader, ts-loader\\) for \\.tsx files\\.(.+?)",
+  "errorType": "exception",
+  "errorClass": "SyntaxError",
+  "httpStatus": null,
+  "severity": "error",
+  "filePath": "lib/javascript/JavascriptGenerator.js",
+  "lineNumber": 404,
+  "sourceCode": "\t\t\tparser.options.typescript !== true ||\n\t\t\t!getBlankTypeScript().isTypeScriptModule(module)\n\t\t) {\n\t\t\treturn undefined;\n\t\t}\n\t\t/** @type {number[]} */\n\t\tconst parsed = [];\n\n\t\tconst { parser: syntaxParser } = require(\"./syntax\");\n\n\t\t// an unparsed module is emitted as a function's body\n\t\ttry {\n\t\t\tsyntaxParser.parseProgram(\n\t\t\t\t/** @type {string} */ (originalSource.source()),\n\t\t\t\t0,\n\t\t\t\t{ sourceType: \"commonjs\", typescript: true, typeRanges: parsed }\n\t\t\t);\n\t\t} catch (error) {\n\t\t\tthrow getBlankTypeScript().addTsxLoaderHint(\n\t\t\t\tmodule,\n\t\t\t\t/** @type {Error} */ (error)\n\t\t\t);\n\t\t}\n\t\t/** @type {SyntaxTree} */ (syntaxParser.takeParsedTree()).release();\n\t\treturn parsed.length > 0 ? parsed : undefined;\n\t}\n\n\t/**\n\t * Generates generated code for this runtime module.\n\t * @param {Built<TModule>} module module for which the code should be generated\n\t * @param {GenerateContext} generateContext context for generate\n\t * @returns {Source | null} generated code\n\t */\n\tgenerate(module, generateContext) {\n\t\tconst originalSource = module.originalSource();\n\t\tif (!originalSource) {\n\t\t\treturn DEFAULT_SOURCE.source();",
+  "sourceCodeStart": 386,
+  "sourceCodeEnd": 422,
+  "githubUrl": "https://github.com/webpack/webpack/blob/a4027f66c9c4378c805361bd4ebd63fbaa93a295/lib/javascript/JavascriptGenerator.js#L386-L422",
+  "documentation": "webpack's built-in experiments.typescript support strips TS types from .ts sources but has no JSX support, so a .tsx file reaching it fails to parse; getBlankTypeScript().addTsxLoaderHint wraps the parse error with the hint \"experiments.typescript does not support .tsx/JSX. Use a TSX-capable loader...\". It tells you to route .tsx files through a real TypeScript/JSX loader instead of webpack's internal type-stripper.",
+  "triggerScenarios": "experiments.typescript enabled while a .tsx (or JSX-containing) module is parsed: JavascriptGenerator._typeScriptRangesOf calls syntaxParser.parseProgram with typescript:true and the parse throws, so the error is annotated with the .tsx hint.",
+  "commonSituations": "Enabling experiments.typescript on a React/Preact/Vue project whose files use .tsx; resolve.extensions picking .tsx after .ts is handled; loaders configured only for .ts.",
+  "solutions": [
+    "Install and add a TSX-capable loader (ts-loader, esbuild-loader or swc-loader) for /\\.tsx?$/ in module.rules",
+    "Exclude .tsx files from the path handled by experiments.typescript, or only enable the experiment for .ts",
+    "Rename components from .tsx to .ts when they contain no JSX",
+    "Keep experiments.typescript off for projects using JSX"
+  ],
+  "exampleFix": "// before: only experiments.typescript, no rules\n// after\nmodule: { rules: [{ test: /\\.tsx?$/, use: \"ts-loader\" }] }\nexperiments: { typescript: false }",
+  "handlingStrategy": "validation",
+  "validationCode": "const isTsx = (m) => m.resource && /\\.tsx$/.test(m.resource); if (isTsx(module) && compiler.options.experiments?.typescript) console.error(\"configure a TSX loader for .tsx files\");",
+  "typeGuard": "null",
+  "tryCatchPattern": "try { /* build */ } catch (err) { if (String(err.message).includes(\"does not support .tsx/JSX\")) { /* add/configure swc-loader, esbuild-loader or ts-loader */ } else throw err; }",
+  "preventionTips": [
+    "Never rely on experiments.typescript alone for React/JSX projects",
+    "Set module.rules to route all .tsx files through a TSX-capable loader",
+    "Check resolve.extensions ordering so loaders handle .tsx before built-in stripping",
+    "Run a smoke build of a .tsx module when changing TypeScript-related config"
+  ],
+  "tags": [
+    "typescript",
+    "jsx",
+    "experiments"
+  ],
+  "backgroundTag": null,
+  "analyzedSha": "a4027f66c9c4378c805361bd4ebd63fbaa93a295",
+  "analyzedAt": "2026-12-23T09:09:10.663Z",
+  "contentChangedAt": "2026-12-23T09:09:10.663Z",
+  "schemaVersion": 2
+}
