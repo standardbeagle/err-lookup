@@ -1,0 +1,63 @@
+---
+import "../styles.css";
+import { SITE, SITE_NAME, ANALYTICS_TOKEN } from "../site.js";
+import { isPreview } from "../launch.js";
+
+interface Props {
+  title: string;
+  description: string;
+  ogType?: string;
+  /** Pages with no address of their own to index: search results and the 404. */
+  unindexed?: boolean;
+  jsonLd?: object;
+}
+const { title, description, ogType = "website", unindexed = false, jsonLd } = Astro.props;
+const url = new URL(Astro.url.pathname, SITE).href;
+const hidden = unindexed || isPreview();
+// "<" is escaped so no message text can close the script element.
+const ld = jsonLd && JSON.stringify(jsonLd).replace(/</g, "\\u003c");
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {hidden && <meta name="robots" content="noindex, follow" />}
+    {!unindexed && <link rel="canonical" href={url} />}
+    {!unindexed && <meta property="og:url" content={url} />}
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:image" content={`${SITE}/og.png`} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE_NAME}: new and updated pages`} href="/rss.xml" />
+    {ld && <script type="application/ld+json" is:inline set:html={ld} />}
+    {ANALYTICS_TOKEN && (
+      <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: ANALYTICS_TOKEN })} />
+    )}
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    {isPreview() && <p class="preview">Preview build. Not published, not indexed.</p>}
+    <header>
+      <a class="brand" href="/"><img src="/favicon.svg" alt="" width="28" height="28" />{SITE_NAME}</a>
+      <form role="search" method="get" action="/search/">
+        <label class="sr-only" for="nav-q">Error message</label>
+        <input id="nav-q" type="search" name="q" placeholder="Paste an error message" autocomplete="off" spellcheck="false" />
+        <button type="submit">Search</button>
+      </form>
+    </header>
+    <main id="main"><slot /></main>
+    <footer>
+      <a href="/about/">About</a>
+      <a href="/rss.xml">RSS</a>
+      <a href="/llms.txt">llms.txt</a>
+    </footer>
+  </body>
+</html>

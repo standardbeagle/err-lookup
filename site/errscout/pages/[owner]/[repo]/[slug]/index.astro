@@ -1,0 +1,82 @@
+---
+import Layout from "../../../../layouts/Layout.astro";
+import Inline from "../../../../components/Inline.astro";
+import PageList from "../../../../components/PageList.astro";
+import { getPages, pagesByRepo, type LaunchPage } from "../../../../launch.js";
+import { SITE, SITE_NAME, REPO_PAGE_MIN, ISSUES_URL } from "../../../../site.js";
+
+export function getStaticPaths() {
+  const byRepo = pagesByRepo(getPages());
+  return getPages().map((page) => {
+    const [owner, repo, slug] = page.slug.split("/");
+    return { params: { owner, repo, slug }, props: { page, siblings: byRepo.get(page.repo)! } };
+  });
+}
+const { page: p, siblings } = Astro.props as { page: LaunchPage; siblings: LaunchPage[] };
+const { article: a, record: r } = p;
+const hasRepoPage = siblings.length >= REPO_PAGE_MIN;
+const related = siblings.filter((s) => s.slug !== p.slug).slice(0, 5);
+const url = `${SITE}${p.path}`;
+const day = (iso: string | null) => (iso ?? "").slice(0, 10);
+const org = { "@type": "Organization", name: SITE_NAME, url: `${SITE}/` };
+const crumbs = [
+  { name: SITE_NAME, item: `${SITE}/` },
+  ...(hasRepoPage ? [{ name: p.repo, item: `${SITE}/${p.repo}/` }] : []),
+  { name: a.title, item: url },
+];
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "BreadcrumbList", itemListElement: crumbs.map((c, i) => ({ "@type": "ListItem", position: i + 1, ...c })) },
+    {
+      "@type": "TechArticle", headline: a.title, description: a.description, url, mainEntityOfPage: url,
+      dateModified: p.updatedAt, author: org, publisher: { ...org, logo: { "@type": "ImageObject", url: `${SITE}/og.png` } },
+    },
+  ],
+};
+const report = `${ISSUES_URL}?title=${encodeURIComponent(`ErrScout: ${p.slug}`)}&body=${encodeURIComponent(`Page: ${url}\n\nWhat is wrong:\n`)}`;
+---
+<Layout title={a.title} description={a.description} ogType="article" jsonLd={jsonLd}>
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a href="/">{SITE_NAME}</a> / {hasRepoPage ? <a href={`/${p.repo}/`}>{p.repo}</a> : p.repo}
+  </nav>
+  <h1>{a.title}</h1>
+  <pre class="message">{a.observedMessage}</pre>
+  <p class="answer"><Inline text={a.answer} /></p>
+
+  <h2>Fix</h2>
+  {a.fix.length === 1 ? <p><Inline text={a.fix[0]!} /></p> : <ol>{a.fix.map((s) => <li><Inline text={s} /></li>)}</ol>}
+  {a.example && (
+    <>
+      <h3>Fails</h3><pre>{a.example.before}</pre>
+      <h3>Works</h3><pre>{a.example.after}</pre>
+    </>
+  )}
+
+  <h2>Why it happens</h2>
+  <p><Inline text={a.cause} /></p>
+
+  <h2>How we tested it</h2>
+  <p><Inline text={a.reproductionNote} /></p>
+  <dl class="tested">
+    <dt>Tested on</dt><dd>{p.verifiedVersions.join(", ")}</dd>
+    <dt>Tested</dt><dd><time datetime={day(p.verifiedAt)}>{day(p.verifiedAt)}</time></dd>
+    {a.introducedIn && <><dt>First appears in</dt><dd>{a.introducedIn}</dd></>}
+    {a.removedIn && <><dt>Gone from</dt><dd>{a.removedIn}</dd></>}
+    <dt>Source</dt><dd><a href={r.githubUrl} rel="noopener"><code>{r.filePath}{r.lineNumber ? `:${r.lineNumber}` : ""}</code></a> in {p.repo}</dd>
+  </dl>
+  <h3>Output before the fix</h3>
+  <pre class="out fail">{p.before.trimEnd()}</pre>
+  <h3>Output after the fix</h3>
+  <pre class="out pass">{p.after.trimEnd()}</pre>
+  <details>
+    <summary>The script we ran</summary>
+    <pre>{p.script.trimEnd()}</pre>
+  </details>
+
+  {related.length > 0 && <><h2>Other {p.repo} errors</h2><PageList pages={related} /></>}
+
+  <p class="mute">
+    Written with AI assistance from the run shown above. <a href={report} rel="noopener">Report a mistake</a>.
+  </p>
+</Layout>

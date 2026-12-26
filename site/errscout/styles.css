@@ -1,0 +1,56 @@
+:root {
+  --ink: #17211d; --mute: #55635c; --line: #d3dcd5; --paper: #f5f8f5; --card: #ffffff;
+  --pine: #0b5d4b; --pine-ink: #ffffff; --fail: #a3341f; --pass: #0b6b45;
+  --term: #14201b; --term-ink: #dfe9e2;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #e3ebe5; --mute: #9fb0a6; --line: #2e3d36; --paper: #101815; --card: #17221d;
+    --pine: #63cfae; --pine-ink: #08211a; --fail: #f0937d; --pass: #74d3a2;
+    --term: #0a110e; --term-ink: #dfe9e2;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.6 system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+header, main, footer { max-width: 50rem; margin: 0 auto; padding: 0 1.25rem; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; padding-block: 1rem; }
+.brand { display: inline-flex; align-items: center; gap: .55rem; min-height: 44px; font-weight: 750; font-size: 1.15rem; color: var(--ink); text-decoration: none; }
+form { display: flex; gap: .5rem; flex: 1 1 18rem; min-width: 0; }
+input { flex: 1; width: 100%; min-width: 0; min-height: 44px; padding: .5rem .8rem; font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--mute); border-radius: 6px; }
+button { min-height: 44px; padding: 0 1rem; font: inherit; font-weight: 650; color: var(--pine-ink); background: var(--pine); border: 0; border-radius: 6px; cursor: pointer; }
+main { padding-block: 1.5rem 4rem; }
+footer { display: flex; gap: 1.5rem; padding-block: 1.25rem 2.5rem; border-top: 1px solid var(--line); }
+footer a { display: inline-flex; align-items: center; min-height: 44px; }
+h1 { font-size: clamp(1.6rem, 5vw, 2.25rem); line-height: 1.2; letter-spacing: -.015em; margin: .5rem 0 1rem; overflow-wrap: anywhere; text-wrap: balance; }
+h2 { font-size: 1.3rem; line-height: 1.3; margin: 2.75rem 0 .75rem; }
+h3 { font-size: 1rem; margin: 1.5rem 0 .5rem; }
+p, li { max-width: 42rem; }
+a { color: var(--pine); text-underline-offset: .18em; }
+:focus-visible { outline: 3px solid var(--pine); outline-offset: 2px; border-radius: 3px; }
+.lead { font-size: 1.2rem; color: var(--mute); }
+.mute { color: var(--mute); }
+.crumbs { font-size: .95rem; color: var(--mute); overflow-wrap: anywhere; }
+code, pre { font-family: var(--mono); font-size: .92em; }
+:not(pre, a) > code { background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: .05em .3em; overflow-wrap: anywhere; }
+pre { margin: .5rem 0 1rem; padding: 1rem; overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 6px; line-height: 1.5; }
+pre.message, pre.out { background: var(--term); color: var(--term-ink); border-color: var(--term); }
+pre.message { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 1rem; border-left: 5px solid var(--fail); }
+pre.out.fail { border-left: 5px solid var(--fail); }
+pre.out.pass { border-left: 5px solid var(--pass); }
+.answer { font-size: 1.15rem; margin: 1.25rem 0; }
+dl.tested { display: grid; grid-template-columns: max-content 1fr; gap: .35rem 1.25rem; margin: 1.5rem 0; padding: 1rem 0; border-block: 1px solid var(--line); }
+dl.tested dt { color: var(--mute); }
+dl.tested dd { margin: 0; overflow-wrap: anywhere; }
+ul.pages { list-style: none; padding: 0; }
+ul.pages li { padding: .9rem 0; border-bottom: 1px solid var(--line); }
+ul.pages a { display: block; overflow-wrap: anywhere; }
+ul.pages span { font-size: .95rem; color: var(--mute); }
+details { border-bottom: 1px solid var(--line); padding: .5rem 0; }
+summary { cursor: pointer; min-height: 44px; padding: .5rem 0; overflow-wrap: anywhere; }
+.preview { margin: 0; padding: .5rem 1.25rem; max-width: none; text-align: center; background: var(--fail); color: var(--paper); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: 1rem; top: -4rem; padding: .6rem 1rem; background: var(--pine); color: var(--pine-ink); }
+.skip:focus { top: .5rem; }
+@media (max-width: 30rem) { dl.tested { grid-template-columns: 1fr; gap: 0; } dl.tested dd { margin-bottom: .6rem; } }

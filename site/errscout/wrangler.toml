@@ -1,0 +1,5 @@
+# Separate Pages project. Kept beside the source so wrangler finds this file
+# before site/wrangler.toml, which configures the errlookup project.
+name = "errscout"
+pages_build_output_dir = "../dist-errscout"
+compatibility_date = "2026-08-01"

@@ -1,0 +1,13 @@
+# The production domain must never carry X-Robots-Tag; scripts/errscout.ts
+# audit fails the build if a rule outside pages.dev does.
+https://errscout.pages.dev/*
+  X-Robots-Tag: noindex
+https://:version.errscout.pages.dev/*
+  X-Robots-Tag: noindex
+
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; img-src 'self'; connect-src 'self' https://errors.standardbeagle.com https://cloudflareinsights.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable

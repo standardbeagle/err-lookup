@@ -1,0 +1,6 @@
+---
+/** Plain text in which `backticks` mark code. Everything is escaped. */
+const { text } = Astro.props as { text: string };
+const parts = text.split("`");
+---
+{parts.map((p, i) => (i % 2 === 1 && i < parts.length - 1 ? <code>{p}</code> : i % 2 === 1 ? `\`${p}` : p))}

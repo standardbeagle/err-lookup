@@ -1,0 +1,21 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+import PageList from "../../../components/PageList.astro";
+import { getPages, pagesByRepo, type LaunchPage } from "../../../launch.js";
+import { REPO_PAGE_MIN } from "../../../site.js";
+
+export function getStaticPaths() {
+  return [...pagesByRepo(getPages())]
+    .filter(([, pages]) => pages.length >= REPO_PAGE_MIN)
+    .map(([full, pages]) => {
+      const [owner, repo] = full.split("/");
+      return { params: { owner, repo }, props: { full, pages } };
+    });
+}
+const { full, pages } = Astro.props as { full: string; pages: LaunchPage[] };
+---
+<Layout title={`${full} errors, reproduced and fixed`} description={`${pages.length} ${full} errors, each reproduced, fixed and run again.`}>
+  <h1>{full} errors</h1>
+  <p class="lead">Each one was reproduced, fixed and run again.</p>
+  <PageList pages={pages} />
+</Layout>

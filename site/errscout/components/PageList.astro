@@ -1,0 +1,12 @@
+---
+import type { LaunchPage } from "../launch.js";
+const { pages, showRepo = false } = Astro.props as { pages: LaunchPage[]; showRepo?: boolean };
+---
+<ul class="pages">
+  {pages.map((p) => (
+    <li>
+      <a href={p.path}><code>{p.article.observedMessage}</code></a>
+      <span>{showRepo && `${p.repo} · `}tested on {p.verifiedVersions.join(", ")}</span>
+    </li>
+  ))}
+</ul>

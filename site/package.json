@@ -11,7 +11,9 @@
     "test": "vitest run",
     "clean": "rm -rf dist",
     "gen-og": "tsx scripts/gen-og-images.ts",
-    "audit": "tsx scripts/audit-dist.ts"
+    "audit": "tsx scripts/audit-dist.ts",
+    "errscout": "tsx scripts/errscout.ts",
+    "build:errscout": "astro build --config errscout.config.mjs && tsx scripts/errscout.ts audit"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^12.6.13",
