@@ -1,0 +1,11 @@
+{
+  "image": "node:24-slim",
+  "install": "for d in without with old; do mkdir -p $d; cp eslint.config.ts index.js $d/; done; cp fails.json without/package.json; cp works.json with/package.json; sed 's/\"2\"/\"1\"/' works.json > old/package.json; for d in without with old; do (cd $d && npm install --legacy-peer-deps) || exit 1; done",
+  "versions": "node -p '\"ESLint \"+require(\"./with/node_modules/eslint/package.json\").version+\"\\njiti \"+JSON.parse(require(\"fs\").readFileSync(\"with/node_modules/jiti/package.json\")).version+\"\\nNode.js \"+process.version'",
+  "fails": { "file": "fails.json", "command": "cd without && npx eslint index.js" },
+  "works": { "file": "works.json", "command": "cd with && npx eslint index.js" },
+  "cases": { "file": "cases.mjs", "command": "node cases.mjs" },
+  "show": ["eslint.config.ts"],
+  "note": "Each file was used as package.json, in a folder of its own.",
+  "notTested": "editor extensions, Bun, Deno, ESLint 9"
+}

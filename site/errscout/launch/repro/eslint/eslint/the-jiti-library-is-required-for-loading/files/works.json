@@ -1,0 +1,7 @@
+{
+  "type": "module",
+  "devDependencies": {
+    "eslint": "10",
+    "jiti": "2"
+  }
+}

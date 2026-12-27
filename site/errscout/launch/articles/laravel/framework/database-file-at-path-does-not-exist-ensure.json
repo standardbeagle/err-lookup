@@ -1,0 +1,23 @@
+{
+  "project": "Laravel",
+  "title": "Database file at path [laravel] does not exist",
+  "description": "With SQLite, DB_DATABASE is the path of a file. Take the old MySQL name out of .env, or create the file that is missing.",
+  "observedMessage": "Database file at path [laravel] does not exist. Ensure this is an absolute path to the database.",
+  "match": "does not exist. Ensure this is an absolute path to the database.",
+  "casesTitle": "What each DB_DATABASE value does",
+  "lead": "table",
+  "seen": [
+    {
+      "url": "https://stackoverflow.com/questions/77334125",
+      "title": "\"Database file does not exist\" when I try to log in"
+    },
+    {
+      "url": "https://stackoverflow.com/questions/78735371",
+      "title": "Laravel 11 Heroku: Database file at path [/app/database/database.sqlite] does not exist"
+    },
+    {
+      "url": "https://github.com/usetrmnl/larapaper/issues/51",
+      "title": "Cannot find database.sqlite with docker-compose deployment"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "image": "node:24-slim",
+  "install": "npm install vite@latest",
+  "versions": "node -p '\"Vite \"+JSON.parse(require(\"fs\").readFileSync(\"node_modules/vite/package.json\")).version+\"\\nNode.js \"+process.version'",
+  "fails": { "file": "fails.mjs", "command": "node fails.mjs" },
+  "works": { "file": "works.mjs", "command": "node works.mjs" },
+  "cases": { "file": "cases.mjs", "command": "node cases.mjs" },
+  "notTested": "Windows, WSL, ports held by Docker"
+}

@@ -1,0 +1,19 @@
+{
+  "project": "Vite",
+  "title": "Error: Port 5173 is already in use",
+  "description": "Vite only stops on a busy port when strictPort is true. Stop the program that has the port, or let Vite take the next free one.",
+  "observedMessage": "Error: Port 5173 is already in use",
+  "match": "Error: Port",
+  "casesTitle": "What Vite does when the port is taken",
+  "lead": "diff",
+  "seen": [
+    {
+      "url": "https://stackoverflow.com/questions/79639625",
+      "title": "Vite somehow in a loop, colliding with it's own process"
+    },
+    {
+      "url": "https://github.com/dev-rygar/port-manager/issues/7",
+      "title": "Feature: Diagnose unavailable dev ports even when no TCP listener is shown (e.g. 5173)"
+    }
+  ]
+}

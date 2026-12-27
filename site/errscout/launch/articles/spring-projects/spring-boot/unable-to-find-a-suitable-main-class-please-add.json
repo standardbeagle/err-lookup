@@ -1,0 +1,18 @@
+{
+  "project": "Spring Boot",
+  "title": "Unable to find a suitable main class, please add a 'mainClass' property",
+  "description": "Maven ran the Spring Boot plugin on a module with no main class, often the parent. Name the app module with -pl, or put the class under src/main/java.",
+  "observedMessage": "Unable to find a suitable main class, please add a 'mainClass' property",
+  "casesTitle": "Where the plugin finds the main class",
+  "lead": "code",
+  "seen": [
+    {
+      "url": "https://stackoverflow.com/questions/32368328",
+      "title": "Unable to find a suitable main class, please add a 'mainClass' property, Spring boot"
+    },
+    {
+      "url": "https://stackoverflow.com/questions/41092200",
+      "title": "Run mvn spring-boot:run from parent module?"
+    }
+  ]
+}

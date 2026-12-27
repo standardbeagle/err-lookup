@@ -1,0 +1,98 @@
+{
+  "ranAt": "2026-12-27T03:13:53.577Z",
+  "inputs": "05ce68d70b425690",
+  "versions": [
+    "requests 2.34.2",
+    "Python 3.14.11"
+  ],
+  "fails": {
+    "output": "Traceback (most recent call last):\n  File \"/work/fails.py\", line 6, in <module>\n    print(r.prepare().headers)\n          ~~~~~~~~~^^\n  File \"/work/.local/lib/python3.14/site-packages/requests/models.py\", line 361, in prepare\n    p.prepare(\n    ~~~~~~~~~^\n        method=self.method,\n        ^^^^^^^^^^^^^^^^^^^\n    ...<8 lines>...\n        hooks=self.hooks,\n        ^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/work/.local/lib/python3.14/site-packages/requests/models.py\", line 440, in prepare\n    self.prepare_headers(headers)\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^\n  File \"/work/.local/lib/python3.14/site-packages/requests/models.py\", line 570, in prepare_headers\n    check_header_validity(header)\n    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^\n  File \"/work/.local/lib/python3.14/site-packages/requests/utils.py\", line 1095, in check_header_validity\n    _validate_header_part(header, value, 1)\n    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\n  File \"/work/.local/lib/python3.14/site-packages/requests/utils.py\", line 1116, in _validate_header_part\n    raise InvalidHeader(\n    ...<2 lines>...\n    )\nrequests.exceptions.InvalidHeader: Invalid leading whitespace, reserved character(s), or return character(s) in header value: 'Bearer abc123\\n'\n",
+    "exitCode": 1
+  },
+  "works": {
+    "output": "{'Authorization': 'Bearer abc123'}\n",
+    "exitCode": 0
+  },
+  "cases": [
+    {
+      "on": "requests 2.34.2",
+      "call": "'abc'",
+      "result": "server got 'abc'"
+    },
+    {
+      "on": "requests 2.34.2",
+      "call": "'abc\\n', a newline at the end",
+      "result": "InvalidHeader: Invalid leading whitespace, reserved character(s), or return character(s) in header value: 'abc\\\\n'"
+    },
+    {
+      "on": "requests 2.34.2",
+      "call": "'abc\\r\\n'",
+      "result": "InvalidHeader: Invalid leading whitespace, reserved character(s), or return character(s) in header value: 'abc\\\\r\\\\n'"
+    },
+    {
+      "on": "requests 2.34.2",
+      "call": "'a\\nb', a newline inside",
+      "result": "InvalidHeader: Invalid leading whitespace, reserved character(s), or return character(s) in header value: 'a\\\\nb'"
+    },
+    {
+      "on": "requests 2.34.2",
+      "call": "' abc', a space in front",
+      "result": "InvalidHeader: Invalid leading whitespace, reserved character(s), or return character(s) in header value: ' abc'"
+    },
+    {
+      "on": "requests 2.34.2",
+      "call": "'abc ', a space at the end",
+      "result": "server got 'abc '"
+    },
+    {
+      "on": "requests 2.34.2",
+      "call": "'\\tabc', a tab in front",
+      "result": "InvalidHeader: Invalid leading whitespace, reserved character(s), or return character(s) in header value: '\\\\tabc'"
+    },
+    {
+      "on": "requests 2.34.2",
+      "call": "'', empty",
+      "result": "server got ''"
+    },
+    {
+      "on": "requests 2.34.2",
+      "call": "b'abc\\n', bytes",
+      "result": "InvalidHeader: Invalid leading whitespace, reserved character(s), or return character(s) in header value: b'abc\\\\n'"
+    },
+    {
+      "on": "requests 2.34.2",
+      "call": "base64.encodebytes(...).decode()",
+      "result": "InvalidHeader: Invalid leading whitespace, reserved character(s), or return character(s) in header value: 'dXNlcjphLXBhc3N3b3JkLXRoYXQtaXMtbG9uZy1lbm91Z2gtdG8tbWFrZS1iYXNlNjQtd3JhcC1p\\\\ndHMtbGluZXM=\\\\n'"
+    },
+    {
+      "on": "requests 2.34.2",
+      "call": "base64.b64encode(...).decode()",
+      "result": "server got 'dXNlcjphLXBhc3N3b3JkLXRoYXQtaXMtbG9uZy1lbm91Z2gtdG8tbWFrZS1iYXNlNjQtd3JhcC1pdHMtbGluZXM='"
+    },
+    {
+      "on": "requests 2.34.2",
+      "call": "123, a number",
+      "result": "InvalidHeader: Header part (123) from ('X-Test', 123) must be of type str or bytes, not <class 'int'>"
+    },
+    {
+      "on": "requests 2.34.2",
+      "call": "None",
+      "result": "server got no X-Test header"
+    },
+    {
+      "on": "requests 2.34.2",
+      "call": "'\\u201cabc\\u201d', curly quotes",
+      "result": "UnicodeEncodeError: 'latin-1' codec can't encode character '\\\\u201c' in position 0: ordinal not in range(256)"
+    },
+    {
+      "on": "requests 2.34.2",
+      "call": "the name 'X-Test:' with a colon",
+      "result": "InvalidHeader: Invalid leading whitespace, reserved character(s), or return character(s) in header name: 'X-Test:'"
+    },
+    {
+      "on": "requests 2.34.2",
+      "call": "the name ' X-Test' with a space in front",
+      "result": "InvalidHeader: Invalid leading whitespace, reserved character(s), or return character(s) in header name: ' X-Test'"
+    }
+  ]
+}

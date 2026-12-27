@@ -1,0 +1,19 @@
+{
+  "project": "Python Requests",
+  "title": "InvalidHeader: Invalid leading whitespace, reserved character(s), or return character(s)",
+  "description": "A newline at the end of a token is enough. Strip the value before it goes in the header, and look at the end of the message to see what is in it.",
+  "observedMessage": "Invalid leading whitespace, reserved character(s), or return character(s) in header value: 'Bearer abc123\\n'",
+  "match": "Invalid leading whitespace, reserved character(s), or return character(s) in header",
+  "casesTitle": "Which header values Requests refuses",
+  "lead": "table",
+  "seen": [
+    {
+      "url": "https://github.com/mrlt8/docker-wyze-bridge/issues/1252",
+      "title": "Invalid Leading Whitespace in API ID docker v2.9.6"
+    },
+    {
+      "url": "https://github.com/hbrennhaeuser/homeassistant_integration_ntfy/issues/24",
+      "title": "Unable to send multi-line message when sending attachments."
+    }
+  ]
+}

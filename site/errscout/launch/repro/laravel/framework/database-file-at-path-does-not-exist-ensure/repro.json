@@ -1,0 +1,10 @@
+{
+  "image": "composer:2",
+  "install": "composer create-project --no-interaction --no-progress laravel/laravel app && cd app && touch database/database.sqlite && php artisan migrate --force",
+  "versions": "php app/artisan --version | sed 's/Laravel Framework/Laravel/'; php -r 'echo \"PHP \".PHP_VERSION.\"\\n\";'",
+  "fails": { "file": "fails.env", "command": "cp fails.env app/.env && cd app && php artisan migrate:status" },
+  "works": { "file": "works.env", "command": "cp works.env app/.env && cd app && php artisan migrate:status" },
+  "cases": { "file": "cases.php", "command": "php cases.php" },
+  "note": "Each file was used as .env in a new Laravel app.",
+  "notTested": "Docker volumes, Heroku, cached config"
+}

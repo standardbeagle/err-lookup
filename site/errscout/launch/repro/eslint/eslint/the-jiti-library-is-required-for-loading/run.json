@@ -1,0 +1,64 @@
+{
+  "ranAt": "2026-12-27T03:11:39.564Z",
+  "inputs": "746587300ad44877",
+  "versions": [
+    "ESLint 10.17.0",
+    "jiti 2.7.0",
+    "Node.js v24.24.0"
+  ],
+  "fails": {
+    "output": "\nOops! Something went wrong! :(\n\nESLint: 10.17.0\n\nError: The 'jiti' library is required for loading TypeScript configuration files. Make sure to install it.\n    at /work/without/node_modules/eslint/lib/config/config-loader.js:145:10\n    at async loadTypeScriptConfigFileWithJiti (/work/without/node_modules/eslint/lib/config/config-loader.js:144:3)\n    at async loadConfigFile (/work/without/node_modules/eslint/lib/config/config-loader.js:265:11)\n    at async ConfigLoader.calculateConfigArray (/work/without/node_modules/eslint/lib/config/config-loader.js:594:23)\n    at async #calculateConfigArray (/work/without/node_modules/eslint/lib/config/config-loader.js:369:19)\n    at async Promise.all (index 0)\n    at async findFiles (/work/without/node_modules/eslint/lib/eslint/eslint-helpers.js:639:25)\n    at async ESLint.lintFiles (/work/without/node_modules/eslint/lib/eslint/eslint.js:1074:21)\n    at async Object.execute (/work/without/node_modules/eslint/lib/cli.js:439:14)\n    at async main (/work/without/node_modules/eslint/bin/eslint.js:191:19)\n",
+    "exitCode": 2
+  },
+  "works": {
+    "output": "\n/work/with/index.js\n  1:1  warning  Unexpected var, use let or const instead  no-var\n\n✖ 1 problem (0 errors, 1 warning)\n  0 errors and 1 warning potentially fixable with the `--fix` option.\n\n",
+    "exitCode": 0
+  },
+  "cases": [
+    {
+      "on": "ESLint 10.17.0",
+      "call": "eslint.config.ts, no jiti",
+      "result": "Error: The 'jiti' library is required for loading TypeScript configuration files. Make sure to install it."
+    },
+    {
+      "on": "ESLint 10.17.0",
+      "call": "eslint.config.mts, no jiti",
+      "result": "Error: The 'jiti' library is required for loading TypeScript configuration files. Make sure to install it."
+    },
+    {
+      "on": "ESLint 10.17.0",
+      "call": "eslint.config.js, no jiti",
+      "result": "config loaded, no-var reported"
+    },
+    {
+      "on": "ESLint 10.17.0",
+      "call": "eslint.config.ts, jiti 2",
+      "result": "config loaded, no-var reported"
+    },
+    {
+      "on": "ESLint 10.17.0",
+      "call": "eslint.config.ts, jiti 1",
+      "result": "Error: You are using an outdated version of the 'jiti' library. Please update to the latest version of 'jiti' to ensure compatibility and access to the latest features."
+    },
+    {
+      "on": "ESLint 10.17.0",
+      "call": "no jiti, --flag unstable_native_nodejs_ts_config",
+      "result": "config loaded, no-var reported"
+    },
+    {
+      "on": "ESLint 10.17.0",
+      "call": "--flag unstable_native_nodejs_ts_config, and an enum in the config",
+      "result": "SyntaxError [ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX]: TypeScript enum is not supported in strip-only mode"
+    },
+    {
+      "on": "ESLint 10.17.0",
+      "call": "jiti 2, and an enum in the config",
+      "result": "config loaded, no-var reported"
+    },
+    {
+      "on": "ESLint 10.17.0",
+      "call": "jiti 2, and a type error in the config",
+      "result": "config loaded, no-var reported"
+    }
+  ]
+}

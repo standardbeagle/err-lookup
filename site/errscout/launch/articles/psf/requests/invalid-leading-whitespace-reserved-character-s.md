@@ -1,0 +1,5 @@
+Call `.strip()` on the value itself before it goes in the header. Usually it's a token read from a file or a secret, with a newline still sitting on the end of it. The message prints the value at the end, so look there for `\n`, `\r` or a space in front, and strip it; in this one it ends with `'Bearer abc123\n'`. A newline in a header value would start a new header line, so `requests` raises `InvalidHeader` and refuses it before sending anything. If it's a token, the token is now in the logs, so replace it if other people can read them.
+
+A space at the end is let through, though: the server got `'abc '`, with the space still sitting there. A space or tab in front is refused. For a long value, `strip()` isn't enough by itself with `base64.encodebytes()`, which puts a newline after every 76 characters and one more at the end. `base64.b64encode()` adds none, and the server got the value whole.
+
+A number instead gives another message, `"must be of type str or bytes"`, while `None` sends no header at all, without any error.

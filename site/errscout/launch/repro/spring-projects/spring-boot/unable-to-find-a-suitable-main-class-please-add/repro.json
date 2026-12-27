@@ -1,0 +1,22 @@
+{
+  "image": "maven:3-eclipse-temurin-21",
+  "install": "sh setup.sh",
+  "versions": "sed -n '/starter-parent/{n;s/.*>\\(.*\\)<.*/Spring Boot \\1/p;}' pom.xml; mvn -v | sed -n 's/^Apache Maven \\([^ ]*\\).*/Maven \\1/p; s/^Java version: \\([^,]*\\).*/Java \\1/p'",
+  "fails": {
+    "file": "fails.sh",
+    "command": "sh fails.sh"
+  },
+  "works": {
+    "file": "works.sh",
+    "command": "sh works.sh"
+  },
+  "cases": {
+    "file": "cases.sh",
+    "command": "sh cases.sh"
+  },
+  "show": [
+    "parent-pom.xml"
+  ],
+  "note": "The class with main is in the app module, one folder below the parent.",
+  "notTested": "Gradle, Kotlin, IntelliJ run configurations"
+}

@@ -1,0 +1,58 @@
+{
+  "ranAt": "2026-12-27T03:13:54.207Z",
+  "inputs": "6f12293788f2fe1b",
+  "versions": [
+    "Vite 8.4.6",
+    "Node.js v24.24.0"
+  ],
+  "fails": {
+    "output": "file:///work/node_modules/vite/dist/node/chunks/node.js:20516\n\t\t\tthrow new Error(`Port ${port} is already in use`);\n\t\t\t      ^\n\nError: Port 5173 is already in use\n    at httpServerStart (file:///work/node_modules/vite/dist/node/chunks/node.js:20516:10)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async startServer (file:///work/node_modules/vite/dist/node/chunks/node.js:26978:30)\n    at async Object.listen (file:///work/node_modules/vite/dist/node/chunks/node.js:26751:4)\n    at async file:///work/fails.mjs:15:1\n\nNode.js v24.24.0\n",
+    "exitCode": 1
+  },
+  "works": {
+    "output": "Port 5173 is in use, trying another one...\n[ 'http://127.0.0.1:5174/' ]\n",
+    "exitCode": 0
+  },
+  "cases": [
+    {
+      "on": "Vite 8.4.6",
+      "call": "strictPort: true, port free",
+      "result": "listens on 5173"
+    },
+    {
+      "on": "Vite 8.4.6",
+      "call": "strictPort: true, port taken",
+      "result": "Error: Port 5173 is already in use"
+    },
+    {
+      "on": "Vite 8.4.6",
+      "call": "no strictPort, port taken",
+      "result": "listens on 5174, says \"Port 5173 is in use, trying another one...\""
+    },
+    {
+      "on": "Vite 8.4.6",
+      "call": "no strictPort, 5173 and 5174 taken",
+      "result": "listens on 5175, says \"Port 5173 is in use, trying another one... Port 5174 is in use, trying another one...\""
+    },
+    {
+      "on": "Vite 8.4.6",
+      "call": "strictPort: true, taken on 0.0.0.0 by the other program",
+      "result": "Error: Port 5173 is already in use"
+    },
+    {
+      "on": "Vite 8.4.6",
+      "call": "strictPort: true, port: 0",
+      "result": "listens on a free port"
+    },
+    {
+      "on": "Vite 8.4.6",
+      "call": "vite preview with strictPort, 4173 taken",
+      "result": "Error: Port 4173 is already in use"
+    },
+    {
+      "on": "Vite 8.4.6",
+      "call": "two servers in middlewareMode",
+      "result": "starts, logs \"WebSocket server error: Port 24678 is already in use\""
+    }
+  ]
+}

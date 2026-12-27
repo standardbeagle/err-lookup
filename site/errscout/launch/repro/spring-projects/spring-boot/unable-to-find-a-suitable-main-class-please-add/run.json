@@ -1,0 +1,74 @@
+{
+  "ranAt": "2026-12-27T03:12:28.745Z",
+  "inputs": "8d0e0578060d24ba",
+  "versions": [
+    "Spring Boot 4.2.1",
+    "Maven 3.10.3",
+    "Java 21.0.13.1"
+  ],
+  "fails": {
+    "output": "[ERROR] Failed to execute goal org.springframework.boot:spring-boot-maven-plugin:4.2.1:run (default-cli) on project parent: Unable to find a suitable main class, please add a 'mainClass' property -> [Help 1]\n[ERROR] \n[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.\n[ERROR] Re-run Maven using the -X switch to enable full debug logging.\n[ERROR] \n[ERROR] For more information about the errors and possible solutions, please read the following articles:\n[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException\n",
+    "exitCode": 1
+  },
+  "works": {
+    "output": "hello from App\n",
+    "exitCode": 0
+  },
+  "cases": [
+    {
+      "on": "Spring Boot 4.2.1",
+      "call": "App.java in src/main/java/com/example",
+      "result": "runs, prints hello from App"
+    },
+    {
+      "on": "Spring Boot 4.2.1",
+      "call": "App.java in src/main, not under java",
+      "result": "Unable to find a suitable main class, please add a 'mainClass' property"
+    },
+    {
+      "on": "Spring Boot 4.2.1",
+      "call": "App.java in src/com/example",
+      "result": "Unable to find a suitable main class, please add a 'mainClass' property"
+    },
+    {
+      "on": "Spring Boot 4.2.1",
+      "call": "App.java in src/test/java",
+      "result": "Unable to find a suitable main class, please add a 'mainClass' property"
+    },
+    {
+      "on": "Spring Boot 4.2.1",
+      "call": "main(String args), without the brackets",
+      "result": "Unable to find a suitable main class, please add a 'mainClass' property"
+    },
+    {
+      "on": "Spring Boot 4.2.1",
+      "call": "main without public",
+      "result": "Unable to find a suitable main class, please add a 'mainClass' property"
+    },
+    {
+      "on": "Spring Boot 4.2.1",
+      "call": "main without static",
+      "result": "Unable to find a suitable main class, please add a 'mainClass' property"
+    },
+    {
+      "on": "Spring Boot 4.2.1",
+      "call": "two classes with main and @SpringBootApplication",
+      "result": "Execution default-cli of goal org.springframework.boot:spring-boot-maven-plugin:4.2.1:run failed: Unable to find a single main class from the following candidates [com.example.Other, com.example.App]"
+    },
+    {
+      "on": "Spring Boot 4.2.1",
+      "call": "a second main, in a class without the annotation",
+      "result": "runs, prints hello from App"
+    },
+    {
+      "on": "Spring Boot 4.2.1",
+      "call": "a library with no main, mvn package",
+      "result": "Execution repackage of goal org.springframework.boot:spring-boot-maven-plugin:4.2.1:repackage failed: Unable to find main class"
+    },
+    {
+      "on": "Spring Boot 4.2.1",
+      "call": "start-class names a class that isn't there",
+      "result": "Process terminated with exit code: 1"
+    }
+  ]
+}

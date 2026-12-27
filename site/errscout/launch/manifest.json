@@ -111,10 +111,10 @@
     "slug": "eslint/eslint/the-jiti-library-is-required-for-loading",
     "recordId": "36086d19ee814ef2",
     "oldPath": "/eslint/eslint/the-jiti-library-is-required-for-loading-typescr/",
-    "status": "candidate",
+    "status": "verified",
     "publishedAt": null,
-    "updatedAt": null,
-    "contentHash": null
+    "updatedAt": "2026-12-27T03:13:25.370Z",
+    "contentHash": "583233fe2e01ccc3"
   },
   {
     "slug": "expressjs/express/app-use-requires-a-middleware-function",
@@ -165,10 +165,10 @@
     "slug": "vitejs/vite/port-is-already-in-use",
     "recordId": "1b93d9782900a563",
     "oldPath": "/vitejs/vite/port-port-is-already-in-use/",
-    "status": "candidate",
+    "status": "verified",
     "publishedAt": null,
-    "updatedAt": null,
-    "contentHash": null
+    "updatedAt": "2026-12-27T03:13:59.286Z",
+    "contentHash": "7e3ec5a30fdb7039"
   },
   {
     "slug": "urllib3/urllib3/cant-connect-to-https-url-because-the-ssl-module",
@@ -228,10 +228,10 @@
     "slug": "laravel/framework/database-file-at-path-does-not-exist-ensure",
     "recordId": "f9c126925e867797",
     "oldPath": "/laravel/framework/database-file-at-path-path-does-not-exist-en/",
-    "status": "candidate",
+    "status": "verified",
     "publishedAt": null,
-    "updatedAt": null,
-    "contentHash": null
+    "updatedAt": "2026-12-27T03:10:54.814Z",
+    "contentHash": "d5e35bbf616aff79"
   },
   {
     "slug": "pydantic/pydantic/the-type-annotation-for-pydantic-extra",
@@ -264,10 +264,10 @@
     "slug": "spring-projects/spring-boot/unable-to-find-a-suitable-main-class-please-add",
     "recordId": "9318a06ae62b3e1a",
     "oldPath": "/spring-projects/spring-boot/unable-to-find-a-suitable-main-class-please-add-a/",
-    "status": "candidate",
+    "status": "verified",
     "publishedAt": null,
-    "updatedAt": null,
-    "contentHash": null
+    "updatedAt": "2026-12-27T03:13:25.371Z",
+    "contentHash": "62020d0fdc779d57"
   },
   {
     "slug": "2dust/v2rayN/failed-to-run-core-please-check-the-prompt",
@@ -300,10 +300,10 @@
     "slug": "psf/requests/invalid-leading-whitespace-reserved-character-s",
     "recordId": "b89494c0d9bf600f",
     "oldPath": "/psf/requests/invalid-leading-whitespace-reserved-character-s/",
-    "status": "candidate",
+    "status": "verified",
     "publishedAt": null,
-    "updatedAt": null,
-    "contentHash": null
+    "updatedAt": "2026-12-27T03:13:59.287Z",
+    "contentHash": "b6d0a4d950aff09b"
   },
   {
     "slug": "abhigyanpatwari/GitNexus/analyzer-build-or-dependency-runtime-changed-while",

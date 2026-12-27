@@ -1,0 +1,11 @@
+{
+  "image": "python:3.14-slim",
+  "install": "pip install --user requests==2.34.2",
+  "versions": "python -c 'import requests,platform; print(\"requests\",requests.__version__); print(\"Python\",platform.python_version())'",
+  "fails": { "file": "fails.py", "command": "python fails.py" },
+  "works": { "file": "works.py", "command": "python works.py" },
+  "cases": { "file": "cases.py", "command": "python cases.py" },
+  "show": ["token.txt"],
+  "note": "token.txt ends with a newline, as files do.",
+  "notTested": "httpx, aiohttp, versions before 2.34"
+}

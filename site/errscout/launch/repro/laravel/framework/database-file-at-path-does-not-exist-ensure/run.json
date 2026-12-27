@@ -1,0 +1,78 @@
+{
+  "ranAt": "2026-12-27T03:06:52.263Z",
+  "inputs": "8c3b225d004af300",
+  "versions": [
+    "Laravel 13.49.0",
+    "PHP 8.5.14"
+  ],
+  "fails": {
+    "output": "\n   Illuminate\\Database\\QueryException \n\n  Database file at path [laravel] does not exist. Ensure this is an absolute path to the database. (Connection: sqlite, Database: laravel, SQL: select exists (select 1 from \"main\".sqlite_master where name = 'migrations' and type = 'table') as \"exists\")\n\n  at vendor/laravel/framework/src/Illuminate/Database/Connection.php:862\n    858▕             $exceptionType = ($isUniqueConstraintError = $this->isUniqueConstraintError($e))\n    859▕                 ? UniqueConstraintViolationException::class\n    860▕                 : QueryException::class;\n    861▕ \n  ➜ 862▕             $exception = new $exceptionType(\n    863▕                 $this->getNameWithReadWriteType(),\n    864▕                 $query,\n    865▕                 $this->prepareBindings($bindings),\n    866▕                 $e,\n\n      +30 vendor frames\n\n  31  artisan:16\n      Illuminate\\Foundation\\Application::handleCommand(Object(Symfony\\Component\\Console\\Input\\ArgvInput))\n\n",
+    "exitCode": 1
+  },
+  "works": {
+    "output": "\n  Migration name .............................................. Batch / Status  \n  0001_01_01_000000_create_users_table ............................... [1] Ran  \n  0001_01_01_000001_create_cache_table ............................... [1] Ran  \n  0001_01_01_000002_create_jobs_table ................................ [1] Ran  \n\n",
+    "exitCode": 0
+  },
+  "cases": [
+    {
+      "on": "Laravel 13.49.0",
+      "call": "no DB_DATABASE line",
+      "result": "connects to /work/app/database/database.sqlite"
+    },
+    {
+      "on": "Laravel 13.49.0",
+      "call": "DB_DATABASE=laravel",
+      "result": "SQLiteDatabaseDoesNotExistException: Database file at path [laravel] does not exist. Ensure this is an absolute path to the database."
+    },
+    {
+      "on": "Laravel 13.49.0",
+      "call": "DB_DATABASE= with nothing after it",
+      "result": "PDOException: SQLSTATE[HY000] [14] unable to open database file"
+    },
+    {
+      "on": "Laravel 13.49.0",
+      "call": "DB_DATABASE=/work/app/database/database.sqlite",
+      "result": "connects to /work/app/database/database.sqlite"
+    },
+    {
+      "on": "Laravel 13.49.0",
+      "call": "DB_DATABASE=database/database.sqlite, run in the project folder",
+      "result": "connects to /work/app/database/database.sqlite"
+    },
+    {
+      "on": "Laravel 13.49.0",
+      "call": "DB_DATABASE=database/database.sqlite, run in public/ as a web server does",
+      "result": "connects to /work/app/database/database.sqlite"
+    },
+    {
+      "on": "Laravel 13.49.0",
+      "call": "DB_DATABASE=database.sqlite",
+      "result": "SQLiteDatabaseDoesNotExistException: Database file at path [database.sqlite] does not exist. Ensure this is an absolute path to the database."
+    },
+    {
+      "on": "Laravel 13.49.0",
+      "call": "DB_DATABASE=:memory:",
+      "result": "connects to a database in memory"
+    },
+    {
+      "on": "Laravel 13.49.0",
+      "call": "DB_DATABASE=/work/app/database, a folder",
+      "result": "PDOException: SQLSTATE[HY000] [14] unable to open database file"
+    },
+    {
+      "on": "Laravel 13.49.0",
+      "call": "no DB_DATABASE line, and database/database.sqlite is gone",
+      "result": "SQLiteDatabaseDoesNotExistException: Database file at path [/work/app/database/database.sqlite] does not exist. Ensure this is an absolute path to the database."
+    },
+    {
+      "on": "Laravel 13.49.0",
+      "call": "the file is gone, php artisan migrate --no-interaction",
+      "result": "Illuminate\\Database\\QueryException Database file at path [/work/app/database/database.sqlite] does not exist. Ensure this is an absolute path to the database."
+    },
+    {
+      "on": "Laravel 13.49.0",
+      "call": "the file is gone, php artisan migrate --force",
+      "result": "creates the file and migrates"
+    }
+  ]
+}
