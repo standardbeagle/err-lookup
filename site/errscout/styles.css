@@ -5,8 +5,8 @@
   /* A shadow on whichever side has more code to scroll to. The covers move with the text, the shadows don't. */
   --scroll-cue: linear-gradient(to right, var(--card) 40%, transparent) 0 0 / 2.5rem 100% no-repeat local,
     linear-gradient(to left, var(--card) 40%, transparent) 100% 0 / 2.5rem 100% no-repeat local,
-    linear-gradient(to right, var(--mute), transparent) 0 0 / .7rem 100% no-repeat scroll,
-    linear-gradient(to left, var(--mute), transparent) 100% 0 / .7rem 100% no-repeat scroll;
+    linear-gradient(to right, color-mix(in srgb, var(--mute) 45%, transparent), transparent) 0 0 / .7rem 100% no-repeat scroll,
+    linear-gradient(to left, color-mix(in srgb, var(--mute) 45%, transparent), transparent) 100% 0 / .7rem 100% no-repeat scroll;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   color-scheme: light dark;
 }
@@ -45,6 +45,7 @@ mark, del, ins { display: inline-block; min-width: calc(100% + 1.8rem); margin: 
 ins, del { text-decoration: none; }
 ins { background: color-mix(in srgb, var(--pass) 14%, transparent); }
 del { background: color-mix(in srgb, var(--fail) 14%, transparent); }
+.kept { padding-left: 2ch; }
 ins::before { content: "+ "; color: var(--pass); }
 del::before { content: "- "; color: var(--fail); }
 .out .mute { color: inherit; opacity: .7; }

@@ -16,7 +16,7 @@ const fixed = lines.filter((l) => l.op !== "-");
   {diff && (
     <figure class="pass">
       <figcaption><b>The change</b> {repro.fails.file} to {repro.works.file}</figcaption>
-      <pre tabindex="0">{lines.map(({ op, line }, i) => <>{i > 0 && "\n"}{op === "-" ? <del>{line}</del> : op === "+" ? <ins>{line}</ins> : line}</>)}</pre>
+      <pre tabindex="0">{lines.map(({ op, line }, i) => <>{i > 0 && "\n"}{op === "-" ? <del>{line}</del> : op === "+" ? <ins>{line}</ins> : <span class="kept">{line}</span>}</>)}</pre>
       <pre class="out"><span class="mute">Before</span>{`\n${errorLine}\n\n`}<span class="mute">After</span>{`\n${works}`}</pre>
     </figure>
   )}
