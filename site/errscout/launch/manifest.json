@@ -57,10 +57,10 @@
     "slug": "evanw/esbuild/the-input-to-transform-must-be-a-string",
     "recordId": "4f65b072257b6cfa",
     "oldPath": "/evanw/esbuild/the-input-to-transform-must-be-a-string-or-a-uin/",
-    "status": "candidate",
+    "status": "verified",
     "publishedAt": null,
-    "updatedAt": null,
-    "contentHash": null
+    "updatedAt": "2026-12-27T02:54:43.730Z",
+    "contentHash": "0dcf99daa3dba50a"
   },
   {
     "slug": "vitest-dev/vitest/done-callback-is-deprecated-use-promise-instead",
@@ -120,10 +120,10 @@
     "slug": "expressjs/express/app-use-requires-a-middleware-function",
     "recordId": "e079cce1487169b8",
     "oldPath": "/expressjs/express/app-use-requires-a-middleware-function/",
-    "status": "candidate",
+    "status": "verified",
     "publishedAt": null,
-    "updatedAt": null,
-    "contentHash": null
+    "updatedAt": "2026-12-27T03:05:15.845Z",
+    "contentHash": "b063728b03574d18"
   },
   {
     "slug": "vllm-project/vllm/reasoningconfig-failed-to-tokenize-reasoning",
@@ -156,10 +156,10 @@
     "slug": "colinhacks/zod/date-cannot-be-represented-in-json-schema",
     "recordId": "168b5634da54477b",
     "oldPath": "/colinhacks/zod/date-cannot-be-represented-in-json-schema/",
-    "status": "candidate",
+    "status": "verified",
     "publishedAt": null,
-    "updatedAt": null,
-    "contentHash": null
+    "updatedAt": "2026-12-27T03:05:15.851Z",
+    "contentHash": "80463e8397f40506"
   },
   {
     "slug": "vitejs/vite/port-is-already-in-use",
@@ -183,10 +183,10 @@
     "slug": "psf/requests/no-connection-adapters-were-found-for",
     "recordId": "8b7d06f4fad34a22",
     "oldPath": "/psf/requests/no-connection-adapters-were-found-for-url-r/",
-    "status": "candidate",
+    "status": "verified",
     "publishedAt": null,
-    "updatedAt": null,
-    "contentHash": null
+    "updatedAt": "2026-12-27T03:05:15.854Z",
+    "contentHash": "faf5b1ce048a2b95"
   },
   {
     "slug": "rust-lang/cargo/manifest-is-missing-either-a-package",
@@ -318,10 +318,10 @@
     "slug": "pallets/flask/unable-to-build-urls-outside-an-active-request",
     "recordId": "f25b7ddf4532f854",
     "oldPath": "/pallets/flask/unable-to-build-urls-outside-an-active-request-wit/",
-    "status": "candidate",
+    "status": "verified",
     "publishedAt": null,
-    "updatedAt": null,
-    "contentHash": null
+    "updatedAt": "2026-12-27T03:05:15.855Z",
+    "contentHash": "18de73696dae0ee4"
   },
   {
     "slug": "guzzle/guzzle/the-scheme-is-not-allowed-by-the-protocols-request",

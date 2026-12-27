@@ -1,0 +1,18 @@
+{
+  "image": "node:24-slim",
+  "install": "npm install zod@4.6.7",
+  "versions": "node -p '\"Zod \"+require(\"zod/package.json\").version+\"\\nNode.js \"+process.version'",
+  "fails": {
+    "file": "fails.mjs",
+    "command": "node fails.mjs"
+  },
+  "works": {
+    "file": "works.mjs",
+    "command": "node works.mjs"
+  },
+  "cases": {
+    "file": "cases.mjs",
+    "command": "node cases.mjs"
+  },
+  "notTested": "earlier 4.x releases, recursive schemas, the zod-to-json-schema package"
+}

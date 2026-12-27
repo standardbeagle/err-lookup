@@ -1,0 +1,8 @@
+{
+  "project": "esbuild",
+  "title": "The input to \"transform\" must be a string or a Uint8Array",
+  "description": "esbuild.transform() was given a promise, an ArrayBuffer or an options object. It takes source text or a Uint8Array.",
+  "observedMessage": "The input to \"transform\" must be a string or a Uint8Array",
+  "casesTitle": "What transform() takes and what it refuses",
+  "lead": "diff"
+}

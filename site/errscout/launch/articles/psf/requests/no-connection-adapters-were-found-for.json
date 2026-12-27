@@ -1,0 +1,19 @@
+{
+  "project": "Python Requests",
+  "title": "InvalidSchema: No connection adapters were found",
+  "description": "Requests has no adapter for the way this URL starts. A port without a scheme, as in localhost:8080, or stray quote marks are enough.",
+  "observedMessage": "No connection adapters were found for 'localhost:8080/health'",
+  "match": "No connection adapters were found for",
+  "casesTitle": "Which URLs get past the adapter check",
+  "lead": "table",
+  "seen": [
+    {
+      "url": "https://stackoverflow.com/questions/15115328",
+      "title": "Python Requests - No connection adapters"
+    },
+    {
+      "url": "https://stackoverflow.com/questions/32765737",
+      "title": "How do I use Python and lxml to parse a local html file?"
+    }
+  ]
+}

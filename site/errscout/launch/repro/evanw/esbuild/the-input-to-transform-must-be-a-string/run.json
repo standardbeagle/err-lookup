@@ -1,0 +1,68 @@
+{
+  "ranAt": "2026-12-26T23:56:41.734Z",
+  "inputs": "2158d583bead18e8",
+  "versions": [
+    "esbuild 0.28.2",
+    "Node.js v24.24.0"
+  ],
+  "fails": {
+    "output": "/work/node_modules/esbuild/lib/main.js:1752\n  let error = new Error(text);\n              ^\n\nError: Transform failed with 1 error:\n/work/node_modules/esbuild/lib/main.js:988:16: ERROR: The input to \"transform\" must be a string or a Uint8Array\n    at failureErrorWithLog (/work/node_modules/esbuild/lib/main.js:1752:15)\n    at /work/node_modules/esbuild/lib/main.js:1053:20\n    at responseCallbacks.<computed> (/work/node_modules/esbuild/lib/main.js:886:9)\n    at handleIncomingPacket (/work/node_modules/esbuild/lib/main.js:941:12)\n    at Socket.readFromStdout (/work/node_modules/esbuild/lib/main.js:864:7)\n    at Socket.emit (node:events:514:28)\n    at addChunk (node:internal/streams/readable:575:12)\n    at readableAddChunkPushByteMode (node:internal/streams/readable:526:3)\n    at Readable.push (node:internal/streams/readable:406:5)\n    at Pipe.onStreamRead (node:internal/stream_base_commons:194:23) {\n  errors: [Getter/Setter],\n  warnings: [Getter/Setter]\n}\n\nNode.js v24.24.0\n",
+    "exitCode": 1
+  },
+  "works": {
+    "output": "const x = 1;\n\n",
+    "exitCode": 0
+  },
+  "cases": [
+    {
+      "on": "esbuild 0.28.2",
+      "call": "a promise",
+      "result": "Error: The input to \"transform\" must be a string or a Uint8Array"
+    },
+    {
+      "on": "esbuild 0.28.2",
+      "call": "undefined",
+      "result": "Error: The input to \"transform\" must be a string or a Uint8Array"
+    },
+    {
+      "on": "esbuild 0.28.2",
+      "call": "an options object, { entryPoints: ['a.ts'] }",
+      "result": "Error: The input to \"transform\" must be a string or a Uint8Array"
+    },
+    {
+      "on": "esbuild 0.28.2",
+      "call": "an ArrayBuffer",
+      "result": "Error: The input to \"transform\" must be a string or a Uint8Array"
+    },
+    {
+      "on": "esbuild 0.28.2",
+      "call": "new Uint8Array(arrayBuffer)",
+      "result": "returns \"const x = 1;\\n\""
+    },
+    {
+      "on": "esbuild 0.28.2",
+      "call": "a Buffer",
+      "result": "returns \"const x = 1;\\n\""
+    },
+    {
+      "on": "esbuild 0.28.2",
+      "call": "a string",
+      "result": "returns \"const x = 1;\\n\""
+    },
+    {
+      "on": "esbuild 0.28.2",
+      "call": "an empty string",
+      "result": "returns \"\""
+    },
+    {
+      "on": "esbuild 0.28.2",
+      "call": "the file name 'a.ts'",
+      "result": "returns \"a.ts;\\n\""
+    },
+    {
+      "on": "esbuild 0.28.2",
+      "call": "fs.readFile('a.ts'), no callback",
+      "result": "TypeError: The \"cb\" argument must be of type function. Received undefined"
+    }
+  ]
+}

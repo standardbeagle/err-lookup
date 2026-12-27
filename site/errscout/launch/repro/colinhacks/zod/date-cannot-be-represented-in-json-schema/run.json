@@ -1,0 +1,83 @@
+{
+  "ranAt": "2026-12-27T01:41:53.384Z",
+  "inputs": "31065b5c97b8a09e",
+  "versions": [
+    "Zod 4.6.7",
+    "Node.js v24.24.0"
+  ],
+  "fails": {
+    "output": "file:///work/node_modules/zod/v4/core/to-json-schema.js:58\n        throw new Error(message);\n              ^\n\nError: Date cannot be represented in JSON Schema\n    at handleUnrepresentable (file:///work/node_modules/zod/v4/core/to-json-schema.js:58:15)\n    at Module.dateProcessor (file:///work/node_modules/zod/v4/core/json-schema-processors.js:232:5)\n    at inst._zod.processJSONSchema (file:///work/node_modules/zod/v4/classic/schemas.js:801:69)\n    at processSchema (file:///work/node_modules/zod/v4/core/to-json-schema.js:94:25)\n    at Module.objectProcessor (file:///work/node_modules/zod/v4/core/json-schema-processors.js:392:42)\n    at inst._zod.processJSONSchema (file:///work/node_modules/zod/v4/classic/schemas.js:853:69)\n    at processSchema (file:///work/node_modules/zod/v4/core/to-json-schema.js:94:25)\n    at Module.toJSONSchema (file:///work/node_modules/zod/v4/core/json-schema-processors.js:840:5)\n    at file:///work/fails.mjs:4:3\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n\nNode.js v24.24.0\n",
+    "exitCode": 1
+  },
+  "works": {
+    "output": "{ createdAt: { type: 'string', format: 'date-time' } }\n",
+    "exitCode": 0
+  },
+  "cases": [
+    {
+      "on": "Zod 4.6.7",
+      "call": "z.date(), no options",
+      "result": "Error: Date cannot be represented in JSON Schema"
+    },
+    {
+      "on": "Zod 4.6.7",
+      "call": "z.coerce.date(), no options",
+      "result": "Error: Date cannot be represented in JSON Schema"
+    },
+    {
+      "on": "Zod 4.6.7",
+      "call": "z.date() with unrepresentable: 'any' alone",
+      "result": "{}"
+    },
+    {
+      "on": "Zod 4.6.7",
+      "call": "z.date() with override alone",
+      "result": "Error: Date cannot be represented in JSON Schema"
+    },
+    {
+      "on": "Zod 4.6.7",
+      "call": "z.iso.datetime()",
+      "result": "{\"type\":\"string\",\"format\":\"date-time\"} and a regular expression as pattern"
+    },
+    {
+      "on": "Zod 4.6.7",
+      "call": "z.iso.datetime().pipe(z.date())",
+      "result": "Error: Date cannot be represented in JSON Schema"
+    },
+    {
+      "on": "Zod 4.6.7",
+      "call": "that pipe, parsing '2026-01-02T03:04:05Z'",
+      "result": "ZodError: Invalid input: expected date, received string"
+    },
+    {
+      "on": "Zod 4.6.7",
+      "call": "a z.codec() from ISO string to Date",
+      "result": "Error: Date cannot be represented in JSON Schema"
+    },
+    {
+      "on": "Zod 4.6.7",
+      "call": "that codec with io: 'input'",
+      "result": "{\"type\":\"string\",\"format\":\"date-time\"} and a regular expression as pattern"
+    },
+    {
+      "on": "Zod 4.6.7",
+      "call": "that codec, decoding '2026-01-02T03:04:05Z'",
+      "result": "Date 2026-01-02T03:04:05.000Z"
+    },
+    {
+      "on": "Zod 4.6.7",
+      "call": "both options, on an object that also has a z.bigint()",
+      "result": "{\"at\":{\"type\":\"string\",\"format\":\"date-time\"},\"id\":{}}"
+    },
+    {
+      "on": "Zod 4.6.7",
+      "call": "z.date() parsing '2026-01-02T03:04:05Z'",
+      "result": "ZodError: Invalid input: expected date, received string"
+    },
+    {
+      "on": "Zod 4.6.7",
+      "call": "z.bigint(), no options",
+      "result": "Error: BigInt cannot be represented in JSON Schema"
+    }
+  ]
+}

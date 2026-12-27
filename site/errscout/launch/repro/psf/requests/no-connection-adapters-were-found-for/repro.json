@@ -1,0 +1,19 @@
+{
+  "image": "python:3.14-slim",
+  "install": "pip install --user requests==2.34.2",
+  "versions": "python -c 'import requests,platform; print(\"requests\",requests.__version__); print(\"Python\",platform.python_version())'",
+  "fails": {
+    "file": "fails.py",
+    "command": "python fails.py"
+  },
+  "works": {
+    "file": "works.py",
+    "command": "(python -m http.server 8080 >/dev/null 2>&1 & server=$!; sleep 1; python works.py; code=$?; kill $server; exit $code)"
+  },
+  "cases": {
+    "file": "cases.py",
+    "command": "python cases.py"
+  },
+  "note": "works.py needs a server to answer it. We ran python -m http.server 8080 in a folder with a file named health that says ok.",
+  "notTested": "proxies, custom adapters added with session.mount, versions before 2.34"
+}

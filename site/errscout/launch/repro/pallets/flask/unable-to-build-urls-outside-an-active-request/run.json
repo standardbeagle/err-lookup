@@ -1,0 +1,64 @@
+{
+  "ranAt": "2026-12-27T01:41:55.465Z",
+  "inputs": "63198deb08f612fb",
+  "versions": [
+    "Flask 3.1.3",
+    "Werkzeug 3.1.9",
+    "Python 3.14.11"
+  ],
+  "fails": {
+    "output": "Traceback (most recent call last):\n  File \"/work/fails.py\", line 7, in <module>\n    print(url_for('user', id=1))\n          ~~~~~~~^^^^^^^^^^^^^^\n  File \"/work/.local/lib/python3.14/site-packages/flask/helpers.py\", line 239, in url_for\n    return current_app.url_for(\n           ~~~~~~~~~~~~~~~~~~~^\n        endpoint,\n        ^^^^^^^^^\n    ...<4 lines>...\n        **values,\n        ^^^^^^^^^\n    )\n    ^\n  File \"/work/.local/lib/python3.14/site-packages/flask/app.py\", line 1090, in url_for\n    raise RuntimeError(\n    ...<4 lines>...\n    )\nRuntimeError: Unable to build URLs outside an active request without 'SERVER_NAME' configured. Also configure 'APPLICATION_ROOT' and 'PREFERRED_URL_SCHEME' as needed.\n",
+    "exitCode": 1
+  },
+  "works": {
+    "output": "https://example.com/u/1\n",
+    "exitCode": 0
+  },
+  "cases": [
+    {
+      "on": "Flask 3.1.3",
+      "call": "no context at all",
+      "result": "RuntimeError: Working outside of application context."
+    },
+    {
+      "on": "Flask 3.1.3",
+      "call": "app_context()",
+      "result": "RuntimeError: Unable to build URLs outside an active request without 'SERVER_NAME' configured. Also configure 'APPLICATION_ROOT' and 'PREFERRED_URL_SCHEME' as needed."
+    },
+    {
+      "on": "Flask 3.1.3",
+      "call": "app_context(), _external=False",
+      "result": "RuntimeError: Unable to build URLs outside an active request without 'SERVER_NAME' configured. Also configure 'APPLICATION_ROOT' and 'PREFERRED_URL_SCHEME' as needed."
+    },
+    {
+      "on": "Flask 3.1.3",
+      "call": "app_context(), SERVER_NAME set",
+      "result": "'http://example.com/u/1'"
+    },
+    {
+      "on": "Flask 3.1.3",
+      "call": "app_context(), SERVER_NAME and https set",
+      "result": "'https://example.com/u/1'"
+    },
+    {
+      "on": "Flask 3.1.3",
+      "call": "app_context(), SERVER_NAME set, _external=False",
+      "result": "'/u/1'"
+    },
+    {
+      "on": "Flask 3.1.3",
+      "call": "test_request_context()",
+      "result": "'/u/1'"
+    },
+    {
+      "on": "Flask 3.1.3",
+      "call": "test_request_context(), _external=True",
+      "result": "'http://localhost/u/1'"
+    },
+    {
+      "on": "Flask 3.1.3",
+      "call": "SERVER_NAME set, request for another host",
+      "result": "HTTP 200"
+    }
+  ]
+}

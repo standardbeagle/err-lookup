@@ -1,0 +1,18 @@
+{
+  "project": "Flask",
+  "title": "Unable to build URLs outside an active request without 'SERVER_NAME' configured",
+  "description": "url_for() needs SERVER_NAME when there is no request, as in a script or a background job. _external=False does not avoid it.",
+  "observedMessage": "Unable to build URLs outside an active request without 'SERVER_NAME' configured. Also configure 'APPLICATION_ROOT' and 'PREFERRED_URL_SCHEME' as needed.",
+  "casesTitle": "What url_for() returned in each setup",
+  "lead": "diff",
+  "seen": [
+    {
+      "url": "https://github.com/moinwiki/moin/issues/2056",
+      "title": "Flask error message with \"moin account-password --notify\""
+    },
+    {
+      "url": "https://github.com/DRYTRIX/TimeTracker/issues/730",
+      "title": "Limit Mails not sent"
+    }
+  ]
+}

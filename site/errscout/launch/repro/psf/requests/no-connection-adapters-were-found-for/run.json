@@ -1,0 +1,93 @@
+{
+  "ranAt": "2026-12-27T01:41:46.946Z",
+  "inputs": "f1702948b9a58f97",
+  "versions": [
+    "requests 2.34.2",
+    "Python 3.14.11"
+  ],
+  "fails": {
+    "output": "Traceback (most recent call last):\n  File \"/work/fails.py\", line 3, in <module>\n    r = requests.get('localhost:8080/health')\n  File \"/work/.local/lib/python3.14/site-packages/requests/api.py\", line 87, in get\n    return request(\"get\", url, params=params, **kwargs)\n  File \"/work/.local/lib/python3.14/site-packages/requests/api.py\", line 71, in request\n    return session.request(method=method, url=url, **kwargs)\n           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/.local/lib/python3.14/site-packages/requests/sessions.py\", line 651, in request\n    resp = self.send(prep, **send_kwargs)\n  File \"/work/.local/lib/python3.14/site-packages/requests/sessions.py\", line 778, in send\n    adapter = self.get_adapter(url=request.url)\n  File \"/work/.local/lib/python3.14/site-packages/requests/sessions.py\", line 881, in get_adapter\n    raise InvalidSchema(f\"No connection adapters were found for {url!r}\")\nrequests.exceptions.InvalidSchema: No connection adapters were found for 'localhost:8080/health'\n",
+    "exitCode": 1
+  },
+  "works": {
+    "output": "200 ok\n\n",
+    "exitCode": 0
+  },
+  "cases": [
+    {
+      "on": "requests 2.34.2",
+      "call": "'localhost:8080/health'",
+      "result": "InvalidSchema: No connection adapters were found for 'localhost:8080/health'"
+    },
+    {
+      "on": "requests 2.34.2",
+      "call": "'127.0.0.1:8080'",
+      "result": "InvalidSchema: No connection adapters were found for '127.0.0.1:8080'"
+    },
+    {
+      "on": "requests 2.34.2",
+      "call": "'example.com:8080'",
+      "result": "InvalidSchema: No connection adapters were found for 'example.com:8080'"
+    },
+    {
+      "on": "requests 2.34.2",
+      "call": "'example.com/api'",
+      "result": "MissingSchema: Invalid URL 'example.com/api': No scheme supplied. Perhaps you meant https://example.com/api?"
+    },
+    {
+      "on": "requests 2.34.2",
+      "call": "'//example.com/api'",
+      "result": "MissingSchema: Invalid URL '//example.com/api': No scheme supplied. Perhaps you meant https:////example.com/api?"
+    },
+    {
+      "on": "requests 2.34.2",
+      "call": "'\"https://example.com\"'",
+      "result": "InvalidSchema: No connection adapters were found for \\'\"https://example.com\"\\'"
+    },
+    {
+      "on": "requests 2.34.2",
+      "call": "'\\ufeffhttps://example.com'",
+      "result": "InvalidSchema: No connection adapters were found for '\\\\ufeffhttps://example.com'"
+    },
+    {
+      "on": "requests 2.34.2",
+      "call": "' https://example.com'",
+      "result": "HTTP adapter picked; we stopped before connecting"
+    },
+    {
+      "on": "requests 2.34.2",
+      "call": "'\\nhttps://example.com'",
+      "result": "HTTP adapter picked; we stopped before connecting"
+    },
+    {
+      "on": "requests 2.34.2",
+      "call": "'HTTPS://example.com'",
+      "result": "HTTP adapter picked; we stopped before connecting"
+    },
+    {
+      "on": "requests 2.34.2",
+      "call": "'ttps://example.com'",
+      "result": "InvalidSchema: No connection adapters were found for 'ttps://example.com'"
+    },
+    {
+      "on": "requests 2.34.2",
+      "call": "'https:/example.com'",
+      "result": "InvalidURL: Invalid URL 'https:/example.com': No host supplied"
+    },
+    {
+      "on": "requests 2.34.2",
+      "call": "'ftp://example.com/f'",
+      "result": "InvalidSchema: No connection adapters were found for 'ftp://example.com/f'"
+    },
+    {
+      "on": "requests 2.34.2",
+      "call": "'file:///etc/hostname'",
+      "result": "InvalidSchema: No connection adapters were found for 'file:///etc/hostname'"
+    },
+    {
+      "on": "requests 2.34.2",
+      "call": "urlparse('localhost:8080/health').scheme",
+      "result": "'localhost'"
+    }
+  ]
+}

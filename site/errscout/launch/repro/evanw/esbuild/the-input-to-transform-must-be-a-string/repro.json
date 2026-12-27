@@ -1,0 +1,21 @@
+{
+  "image": "node:24-slim",
+  "install": "npm install esbuild@0.28.2",
+  "versions": "node -p '\"esbuild \"+require(\"esbuild\").version+\"\\nNode.js \"+process.version'",
+  "fails": {
+    "file": "fails.mjs",
+    "command": "node fails.mjs"
+  },
+  "works": {
+    "file": "works.mjs",
+    "command": "node works.mjs"
+  },
+  "cases": {
+    "file": "cases.mjs",
+    "command": "node cases.mjs"
+  },
+  "show": [
+    "a.ts"
+  ],
+  "notTested": "the browser (wasm) build, Deno, esbuild plugins"
+}

@@ -1,0 +1,18 @@
+{
+  "project": "Zod",
+  "title": "Date cannot be represented in JSON Schema",
+  "description": "z.toJSONSchema() throws on z.date(). Pass unrepresentable: 'any' and an override together, or use z.iso.datetime() for a string field.",
+  "observedMessage": "Date cannot be represented in JSON Schema",
+  "casesTitle": "What each Zod schema and option gives",
+  "lead": "code",
+  "seen": [
+    {
+      "url": "https://github.com/nestjs/swagger/issues/3672",
+      "title": "SWAGGER - Date cannot be represented in JSON Schema - ZOD 4"
+    },
+    {
+      "url": "https://github.com/BenLorantfy/nestjs-zod/issues/184",
+      "title": "Swagger Generation Fails for z.date() due to JSON Schema Conversion Error"
+    }
+  ]
+}

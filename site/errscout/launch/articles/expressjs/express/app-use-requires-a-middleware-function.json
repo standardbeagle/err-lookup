@@ -1,0 +1,18 @@
+{
+  "project": "Express",
+  "title": "TypeError: app.use() requires a middleware function",
+  "description": "app.use() was given something that is not a function, often an object that holds one or a file that never sets module.exports.",
+  "observedMessage": "app.use() requires a middleware function",
+  "casesTitle": "What app.use() accepts in Express 4 and 5",
+  "lead": "code",
+  "seen": [
+    {
+      "url": "https://stackoverflow.com/questions/55979173",
+      "title": "How to fix \"TypeError: app.use() requires a middleware function\"?"
+    },
+    {
+      "url": "https://stackoverflow.com/questions/51899990",
+      "title": "Pass object to routes file used as middleware in nodejs"
+    }
+  ]
+}
