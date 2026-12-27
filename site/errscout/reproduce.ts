@@ -64,7 +64,9 @@ export function reproduce(dir: string): Run {
     const r = spawnSync("docker", [
       "run", "--rm", "--init", "--network", network, "--memory", "1g", "--cpus", "2", "--pids-limit", "256",
       "--user", `${process.getuid!()}:${process.getgid!()}`, "-e", "HOME=/work", "-e", "npm_config_update_notifier=false",
-      "-v", `${work}:/work`, "-w", "/work", spec.image, "sh", "-c", `exec 2>&1\n${command}`,
+      "-v", `${work}:/work`, "-w", "/work",
+      // Some images print warnings of their own from their entrypoint, and those would end up in the saved output.
+      "--entrypoint", "sh", spec.image, "-c", `exec 2>&1\n${command}`,
     ], { encoding: "utf8", timeout: 300_000 });
     if (r.error) throw r.error;
     return { output: r.stdout, exitCode: r.status ?? -1 };
