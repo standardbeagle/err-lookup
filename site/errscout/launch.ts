@@ -46,6 +46,8 @@ export interface Article {
   observedMessage: string;
   /** The part of the message every variant shares, when values in it differ. */
   match?: string;
+  /** Heading of the table of calls: what this page's table answers. */
+  casesTitle?: string;
 }
 
 export interface LaunchPage extends ManifestEntry {

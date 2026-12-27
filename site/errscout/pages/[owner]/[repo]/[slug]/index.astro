@@ -28,6 +28,10 @@ const on = [...new Set(run.cases.map((c) => c.on))];
 const calls = [...new Set(run.cases.map((c) => c.call))];
 const result = (call: string, version: string) => run.cases.find((c) => c.call === call && c.on === version)?.result ?? "not run";
 
+// Lines of the working script the failing one doesn't have: the fix.
+const before = new Set(code(repro.fails.file).split("\n").map((l) => l.trim()));
+const fixed = code(repro.works.file).split("\n").map((l) => ({ line: l, changed: l.trim() !== "" && !before.has(l.trim()) }));
+
 const [answer, ...body] = p.body;
 const org = { "@type": "Organization", "@id": `${SITE}/#org`, name: SITE_NAME, url: `${SITE}/` };
 const crumbs = [
@@ -52,21 +56,25 @@ const report = `${ISSUES_URL}?title=${encodeURIComponent(`ErrScout: ${p.slug}`)}
     <a href="/">{SITE_NAME}</a> / {hasRepoPage ? <a href={`/${p.repo}/`}>{p.repo}</a> : p.repo}
   </nav>
   <h1>{a.title}</h1>
+  <p class="mute meta">
+    Tested on {run.versions.join(", ")}, <time datetime={run.ranAt.slice(0, 10)}>{day(run.ranAt)}</time>.
+    {calls.length > 0 && <a href="#calls">Compare {calls.length} calls</a>} <a href="#rerun">Run it yourself</a>
+  </p>
   <p class="answer"><Inline text={answer!.text} /></p>
 
   <div class="runs">
     {(repro.show ?? []).map((f) => <figure><figcaption>{f}</figcaption><pre>{code(f)}</pre></figure>)}
     <figure class="fail">
       <figcaption><b>Fails</b> {repro.fails.file}</figcaption>
-      <pre>{code(repro.fails.file)}</pre>
+      <pre tabindex="0">{code(repro.fails.file)}</pre>
       <pre class="out">{errorLine}</pre>
     </figure>
     <figure class="pass">
       <figcaption><b>Works</b> {repro.works.file}</figcaption>
-      <pre>{code(repro.works.file)}</pre>
+      <pre tabindex="0">{fixed.map(({ line, changed }, i) => <>{i > 0 && "\n"}{changed ? <mark>{line}</mark> : line}</>)}</pre>
       <pre class="out">{run.works.output.trimEnd()}</pre>
     </figure>
-    <p class="mute">Both ran on {run.versions.join(", ")} on <time datetime={run.ranAt.slice(0, 10)}>{day(run.ranAt)}</time>.{repro.note && ` ${repro.note}`}</p>
+    {repro.note && <p class="mute">{repro.note}</p>}
   </div>
 
   {body.map((b) =>
@@ -74,27 +82,27 @@ const report = `${ISSUES_URL}?title=${encodeURIComponent(`ErrScout: ${p.slug}`)}
   )}
 
   {calls.length > 0 && (
-    <table class="cases">
-      <caption>{calls.length} other calls from the same run</caption>
+    <table class="cases" id="calls">
+      <caption>{a.casesTitle ?? `${calls.length} calls from the same run`}</caption>
       <thead><tr><th scope="col">Call</th>{on.map((v) => <th scope="col">{v}</th>)}</tr></thead>
       <tbody>
         {calls.map((call) => (
           <tr>
             <th scope="row"><code>{call}</code></th>
-            {on.map((v) => result(call, v).includes(same) ? <td class="same">This error</td> : <td>{result(call, v)}</td>)}
+            {on.map((v) => result(call, v).includes(same) ? <td class="same" data-on={v}>This error</td> : <td data-on={v}>{result(call, v)}</td>)}
           </tr>
         ))}
       </tbody>
     </table>
   )}
 
-  <details class="repeat">
+  <details class="repeat" id="rerun">
     <summary>Run it yourself</summary>
     <p>Put the files in an empty folder. We used the <code>{repro.image}</code> container image{repro.service && <> with a <code>{repro.service}</code> server on localhost</>}.</p>
     <pre>{[repro.install, repro.fails.command, repro.works.command, repro.cases?.command].filter(Boolean).join("\n")}</pre>
     <p>Everything the failing script printed (exit code {run.fails.exitCode}):</p>
     <pre class="out">{run.fails.output.trimEnd()}</pre>
-    {p.files.filter((f) => !shown.has(f.name)).map((f) => <><p>{f.name}{f.name === repro.cases?.file && ", which made the other calls"}:</p><pre>{f.code.trimEnd()}</pre></>)}
+    {p.files.filter((f) => !shown.has(f.name)).map((f) => <><p>{f.name}{f.name === repro.cases?.file && ", which made the calls in the table"}:</p><pre>{f.code.trimEnd()}</pre></>)}
   </details>
 
   <dl class="tested">
@@ -108,6 +116,6 @@ const report = `${ISSUES_URL}?title=${encodeURIComponent(`ErrScout: ${p.slug}`)}
   {related.length > 0 && <><h2>Other {p.repo} errors</h2><PageList pages={related} /></>}
 
   <p class="mute">
-    Written with AI assistance from the runs on this page. Something wrong? <a href={report} rel="noopener">Report it on GitHub</a> and we'll run it again.
+    Published by <a href="/about/">Standard Beagle</a>. Written with AI assistance from the runs on this page. Something wrong? <a href={report} rel="noopener">Report it on GitHub</a> and we'll run it again.
   </p>
 </Layout>
