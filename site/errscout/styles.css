@@ -36,7 +36,7 @@ code, pre { font-family: var(--mono); font-size: .92em; }
 :not(pre, a) > code { background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: .05em .3em; overflow-wrap: anywhere; }
 pre { margin: .5rem 0 1rem; padding: 1rem; white-space: pre; overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 6px; line-height: 1.5; }
 pre.out { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--term); color: var(--term-ink); border-color: var(--term); }
-mark { display: inline-block; min-width: 100%; margin: 0 -1rem 0 -.8rem; padding: 0 1rem 0 .8rem; color: inherit; background: color-mix(in srgb, var(--pass) 14%, transparent); }
+mark { display: inline-block; min-width: calc(100% + 1.8rem); margin: 0 -1rem 0 -.8rem; padding: 0 1rem 0 .8rem; color: inherit; background: color-mix(in srgb, var(--pass) 14%, transparent); }
 .meta { margin: 0 0 1rem; font-size: .95rem; }
 .meta a { margin-left: .5rem; }
 .runs { margin: 1.75rem 0 2.25rem; }

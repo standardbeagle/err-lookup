@@ -29,8 +29,9 @@ const calls = [...new Set(run.cases.map((c) => c.call))];
 const result = (call: string, version: string) => run.cases.find((c) => c.call === call && c.on === version)?.result ?? "not run";
 
 // Lines of the working script the failing one doesn't have: the fix.
-const before = new Set(code(repro.fails.file).split("\n").map((l) => l.trim()));
-const fixed = code(repro.works.file).split("\n").map((l) => ({ line: l, changed: l.trim() !== "" && !before.has(l.trim()) }));
+const bare = (l: string) => l.replace(/\s+(\/\/|#) .*$/, "").trim();
+const before = new Set(code(repro.fails.file).split("\n").map(bare));
+const fixed = code(repro.works.file).split("\n").map((l) => ({ line: l, changed: bare(l) !== "" && !before.has(bare(l)) }));
 
 const [answer, ...body] = p.body;
 const org = { "@type": "Organization", "@id": `${SITE}/#org`, name: SITE_NAME, url: `${SITE}/` };
