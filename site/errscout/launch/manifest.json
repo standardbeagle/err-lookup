@@ -588,27 +588,27 @@
     "slug": "redis/node-redis/the-client-is-closed",
     "recordId": "0a3aab2cbaed2dbd",
     "oldPath": "/redis/node-redis/the-client-is-closed-0a3aab/",
-    "status": "verified",
-    "publishedAt": null,
-    "updatedAt": "2026-12-27T22:15:39.104Z",
+    "status": "published",
+    "publishedAt": "2026-12-27T22:19:40.647Z",
+    "updatedAt": "2026-12-27T22:19:40.647Z",
     "contentHash": "b5670a3e06b557bd"
   },
   {
     "slug": "nestjs/nest/forbidden-resource",
     "recordId": "52910f3225e201db",
     "oldPath": "/nestjs/nest/forbidden-resource-52910f/",
-    "status": "verified",
-    "publishedAt": null,
-    "updatedAt": "2026-12-27T22:15:39.104Z",
+    "status": "published",
+    "publishedAt": "2026-12-27T22:19:40.648Z",
+    "updatedAt": "2026-12-27T22:19:40.648Z",
     "contentHash": "caa05521d8784bbc"
   },
   {
     "slug": "pandas-dev/pandas/no-columns-to-parse-from-file",
     "recordId": "f67262f275d35a9b",
     "oldPath": "/pandas-dev/pandas/no-columns-to-parse-from-file/",
-    "status": "verified",
-    "publishedAt": null,
-    "updatedAt": "2026-12-27T22:15:39.104Z",
+    "status": "published",
+    "publishedAt": "2026-12-27T22:19:40.648Z",
+    "updatedAt": "2026-12-27T22:19:40.648Z",
     "contentHash": "c92bd40e43037fd4"
   }
 ]
