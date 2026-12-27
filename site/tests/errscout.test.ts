@@ -56,7 +56,8 @@ function seed(dir: string): ManifestEntry[] {
     write(join(repro, "run.json"), {
       ranAt: "2026-12-26T09:00:00.000Z", inputs: inputsHash(repro), versions: ["Tool 1.2.3"],
       fails: { output: `Error: boom </script><b> ${slug}\n`, exitCode: 1 }, works: { output: "ok\n", exitCode: 0 },
-      cases: [{ on: "Tool 1.2.3", call: "tool -x", result: `Error: boom </script><b> ${slug}` }, { on: "Tool 1.2.3", call: "tool -y", result: "fine" }],
+      cases: [{ on: "Tool 1.2.3", call: "tool -x", result: `Error: boom </script><b> ${slug}` }, { on: "Tool 1.2.3", call: "tool -y", result: "fine" },
+        ...(slug === "solo/lib/four" ? [{ on: "Tool 1.2.3", call: "tool -z", result: `Error: boom </script><b> ${slug}: z is empty` }] : [])],
     });
     m.contentHash = contentHash(dir, m);
     return m;
@@ -102,6 +103,12 @@ describe("built site", () => {
   it("shows the code and output of the run as they are", () => {
     const text = page("solo/lib/four").replace(/<[^>]*>/g, "\n");
     for (const want of ["tool --flag", "fixture", "Tool 1.2.3", "This error", "install tool", "Someone hit solo/lib/four"]) expect(text).toContain(want);
+  });
+
+  it("says in the table what differs between two matches, and only then", () => {
+    const detail = /<span class="detail"[^>]*>([^<]*)</g;
+    expect([...page("solo/lib/four").matchAll(detail)].map((m) => m[1])).toEqual(["z is empty"]);
+    expect(page("acme/kit/one")).not.toMatch(detail);
   });
 
   it("puts first what each page says it leads with", () => {
@@ -220,6 +227,16 @@ describe("manifest rules", () => {
     const all = manifestProblems(dir).join("\n");
     expect(all).not.toMatch(/nobody is shown/);
     expect(all).toMatch(/two: seen needs a GitHub issue/);
+  });
+  it("refuses a source that is not a line in a file", () => {
+    const { dir, m } = fresh();
+    const file = join(dir, "articles", `${m[0]!.slug}.json`);
+    const problems = (url: string): string => {
+      write(file, { ...JSON.parse(readFileSync(file, "utf8")), source: { url, text: "a file" } });
+      return manifestProblems(dir).join("\n");
+    };
+    expect(problems("https://github.com/acme/kit")).toMatch(/source needs a line/);
+    expect(problems("https://github.com/acme/kit/blob/v1/src/a.c#L3")).not.toMatch(/source needs a line/);
   });
   it("refuses a lead it can't build", () => {
     const { dir, m } = fresh();

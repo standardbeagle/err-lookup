@@ -49,8 +49,10 @@ del { background: color-mix(in srgb, var(--fail) 14%, transparent); }
 ins::before { content: "+ "; color: var(--pass); }
 del::before { content: "- "; color: var(--fail); }
 .out .mute { color: inherit; opacity: .7; }
+a:has(code) { text-underline-offset: .35em; }
 .meta { margin: 0 0 1rem; font-size: .95rem; }
-.meta a { margin-left: .5rem; white-space: nowrap; }
+.meta { display: flex; flex-wrap: wrap; column-gap: .75rem; }
+.meta a { white-space: nowrap; }
 .runs { margin: 1.75rem 0 2.25rem; }
 figure { margin: 0 0 1.25rem; }
 figcaption { font: .9rem var(--mono); color: var(--mute); }
@@ -70,6 +72,7 @@ table.cases { width: 100%; border-collapse: collapse; margin: 2.5rem 0 1.5rem; f
 .cases tbody th { width: 42%; }
 .cases th code { border: 0; padding: 0; background: none; }
 .cases .same { color: var(--fail); font-weight: 650; }
+.cases .detail { display: block; color: var(--mute); }
 .answer { font-size: 1.15rem; margin: 1.25rem 0; }
 dl.tested { display: grid; grid-template-columns: max-content 1fr; gap: .35rem 1.25rem; margin: 1.5rem 0; padding: 1rem 0; border-block: 1px solid var(--line); }
 dl.tested dt { color: var(--mute); }

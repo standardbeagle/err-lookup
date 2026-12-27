@@ -16,6 +16,7 @@ import { join } from "node:path";
 
 export interface Step { file: string; command: string }
 export interface Repro {
+  /** An image name, or "Dockerfile" to build the one in files/. */
   image: string;
   install: string;
   /** Prints one "Name version" line for everything the two scripts ran on. Other versions belong in cases. */
@@ -60,13 +61,14 @@ export function reproduce(dir: string): Run {
   const spec = JSON.parse(readFileSync(join(dir, "repro.json"), "utf8")) as Repro;
   const work = mkdtempSync(join(tmpdir(), "errscout-run-"));
   let service = "";
+  let image = spec.image;
   const step = (command: string, network: string): Output => {
     const r = spawnSync("docker", [
       "run", "--rm", "--init", "--network", network, "--memory", "1g", "--cpus", "2", "--pids-limit", "256",
       "--user", `${process.getuid!()}:${process.getgid!()}`, "-e", "HOME=/work", "-e", "npm_config_update_notifier=false",
       "-v", `${work}:/work`, "-w", "/work",
       // Some images print warnings of their own from their entrypoint, and those would end up in the saved output.
-      "--entrypoint", "sh", spec.image, "-c", `exec 2>&1\n${command}`,
+      "--entrypoint", "sh", image, "-c", `exec 2>&1\n${command}`,
     ], { encoding: "utf8", timeout: 300_000 });
     if (r.error) throw r.error;
     return { output: r.stdout, exitCode: r.status ?? -1 };
@@ -78,6 +80,7 @@ export function reproduce(dir: string): Run {
   };
   try {
     cpSync(join(dir, "files"), work, { recursive: true });
+    if (image === "Dockerfile") image = execFileSync("docker", ["build", "-q", work], { encoding: "utf8", timeout: 300_000 }).trim();
     must(spec.install, "bridge");
     let network = "none";
     if (spec.service) {

@@ -53,6 +53,8 @@ export interface Article {
   casesTitle?: string;
   /** Public issues and questions from people who hit this error. errscout check says when a page has none. */
   seen?: { url: string; title: string }[];
+  /** Where the message we saw comes from, when that is not the place in the dataset record. */
+  source?: { url: string; text: string };
   /** Default "code". */
   lead?: Lead;
 }
@@ -95,6 +97,7 @@ export function contentHash(dir: string, m: ManifestEntry): string {
 }
 
 const SEEN = /^https:\/\/(github\.com\/[^/]+\/[^/]+\/(issues|discussions)|stackoverflow\.com\/questions)\/\d+$/;
+const SOURCE = /^https:\/\/github\.com\/[^/]+\/[^/]+\/blob\/[^/]+\/.+#L\d+(-L\d+)?$/;
 const isDate = (v: unknown): boolean => typeof v === "string" && !Number.isNaN(Date.parse(v));
 const filled = (v: unknown): boolean => typeof v === "string" && v.trim() !== "";
 
@@ -130,6 +133,7 @@ export function manifestProblems(dir = launchDir()): string[] {
     }
     if (body[0]?.type !== "p") bad("the text must open with a paragraph that gives the fix");
     for (const s of a.seen ?? []) if (!SEEN.test(s.url) || !filled(s.title)) bad(`seen needs a GitHub issue or Stack Overflow question with its title, not ${s.url}`);
+    if (a.source && (!SOURCE.test(a.source.url) || !filled(a.source.text))) bad(`source needs a line in a file on GitHub, not ${a.source.url}`);
     if (a.lead && !["code", "diff", "table"].includes(a.lead)) bad(`unknown lead "${a.lead}"`);
     if (a.lead === "table" && run.cases.length === 0) bad("lead is table, but the run made no other calls");
     // The claim "tested" rests on these lines.

@@ -5,6 +5,23 @@ const { title, cases, same } = Astro.props as { title?: string; cases: Run["case
 const on = [...new Set(cases.map((c) => c.on))];
 const calls = [...new Set(cases.map((c) => c.call))];
 const result = (call: string, version: string) => cases.find((c) => c.call === call && c.on === version)?.result ?? "not run";
+
+/** What each match says after the shared message. Shown only when it differs between calls: that difference is why the calls are listed. */
+const after = (r: string) => r.slice(r.indexOf(same) + same.length).replace(/^[\s.:;,]+/, "").trim();
+const tails = [...new Set(cases.filter((c) => c.result.includes(same)).map((c) => after(c.result)))];
+const LONG = 140;
+/** Length of a long opening that every tail repeats, cut back to a word. */
+const shared = (() => {
+  let n = 0;
+  while (tails.length > 1 && tails.every((t) => n < t.length && t[n] === tails[0]![n])) n++;
+  if (n <= 60) return 0;
+  return tails.every((t) => n === t.length || t[n] === " ") ? n : tails[0]!.lastIndexOf(" ", n - 1) + 1;
+})();
+const detail = (r: string) => {
+  if (tails.length < 2) return "";
+  const t = after(r).slice(shared).trim();
+  return t.length > LONG ? `${t.slice(0, t.lastIndexOf(" ", LONG))} …` : t;
+};
 ---
 <table class="cases" id="calls">
   <caption><h2>{title ?? `${calls.length} calls from the same run`}</h2></caption>
@@ -13,7 +30,7 @@ const result = (call: string, version: string) => cases.find((c) => c.call === c
     {calls.map((call) => (
       <tr>
         <th scope="row"><code>{call}</code></th>
-        {on.map((v) => result(call, v).includes(same) ? <td class="same" data-on={v}>This error</td> : <td data-on={v}>{result(call, v)}</td>)}
+        {on.map((v) => result(call, v).includes(same) ? <td data-on={v}><span class="same">This error</span>{detail(result(call, v)) && <span class="detail">{detail(result(call, v))}</span>}</td> : <td data-on={v}>{result(call, v)}</td>)}
       </tr>
     ))}
   </tbody>
