@@ -40,7 +40,7 @@ function seed(dir: string): ManifestEntry[] {
     m.updatedAt = "2026-12-26T10:00:00.000Z";
     if (status === "published") m.publishedAt = m.updatedAt;
     write(join(dir, "articles", `${slug}.json`), {
-      project: "Kit", title: `Fix ${slug}`, description: "What to do.", observedMessage: `boom </script><b> ${slug}`,
+      project: "Kit", title: slug === "solo/lib/four" ? `ToolError: fix ${slug}` : `Fix ${slug}`, description: "What to do.", observedMessage: `boom </script><b> ${slug}`,
       seen: [{ url: "https://github.com/acme/kit/issues/7", title: `Someone hit ${slug}` }],
       lead: (["code", "diff", "table"] as const)[i % 3],
     });
@@ -57,7 +57,7 @@ function seed(dir: string): ManifestEntry[] {
       ranAt: "2026-12-26T09:00:00.000Z", inputs: inputsHash(repro), versions: ["Tool 1.2.3"],
       fails: { output: `Error: boom </script><b> ${slug}\n`, exitCode: 1 }, works: { output: "ok\n", exitCode: 0 },
       cases: [{ on: "Tool 1.2.3", call: "tool -x", result: `Error: boom </script><b> ${slug}` }, { on: "Tool 1.2.3", call: "tool -y", result: "fine" },
-        ...(slug === "solo/lib/four" ? [{ on: "Tool 1.2.3", call: "tool -z", result: `Error: boom </script><b> ${slug}: z is empty` }] : [])],
+        ...(slug === "solo/lib/four" ? [{ on: "Tool 1.2.3", call: "tool -z", result: `Error: boom </script><b> ${slug}: z is empty` }, { on: "Tool 1.2.3", call: "tool -w", result: `OtherError: boom </script><b> ${slug}` }] : [])],
     });
     m.contentHash = contentHash(dir, m);
     return m;
@@ -102,7 +102,7 @@ describe("built site", () => {
 
   it("shows the code and output of the run as they are", () => {
     const text = page("solo/lib/four").replace(/<[^>]*>/g, "\n");
-    for (const want of ["tool --flag", "fixture", "Tool 1.2.3", "This error", "install tool", "Someone hit solo/lib/four"]) expect(text).toContain(want);
+    for (const want of ["tool --flag", "fixture", "Tool 1.2.3", "This error", "docker run --rm -it", "install tool", "Someone hit solo/lib/four"]) expect(text).toContain(want);
   });
 
   it("says in the table what differs between two matches, and only then", () => {
@@ -110,6 +110,8 @@ describe("built site", () => {
     expect([...page("solo/lib/four").matchAll(detail)].map((m) => m[1])).toEqual(["z is empty"]);
     expect(page("acme/kit/one")).not.toMatch(detail);
   });
+
+  it("does not call another exception with the same words this error", () => expect(page("solo/lib/four")).toMatch(/<td[^>]*>OtherError: boom/));
 
   it("puts first what each page says it leads with", () => {
     const at = (path: string, what: string): number => { const i = page(path).indexOf(what); expect(i, `${path} ${what}`).toBeGreaterThan(0); return i; };

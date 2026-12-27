@@ -8,7 +8,7 @@ import { SITE_NAME, DATA_ORIGIN, ISSUES_URL } from "../site.js";
   <p>
     We write a script that produces the error, change it until it works, and run both in a clean
     container. If we can't reproduce an error, it doesn't get a page. The code and output you see
-    are copied from the run by the build, and the build stops if they don't match.
+    are copied from the saved run by the build. The tables keep the first line of each result.
   </p>
   <p>
     A fix that works on the versions listed may not work on yours. Compare the versions first, then
@@ -16,8 +16,8 @@ import { SITE_NAME, DATA_ORIGIN, ISSUES_URL } from "../site.js";
   </p>
   <h2>What AI does</h2>
   <p>
-    Nearly all of it. AI finds the errors in each project's source code, writes the scripts and
-    writes the page. Working through one error message this closely, version by version, is tedious
+    Nearly all of it. AI looks for errors that many people ask about, writes the scripts and
+    writes the page. Working through one error message this closely, case by case, is tedious
     enough that hardly anybody does it by hand, and that's why this site exists.
   </p>
   <p>
@@ -28,7 +28,7 @@ import { SITE_NAME, DATA_ORIGIN, ISSUES_URL } from "../site.js";
   </p>
   <h2>When a page is wrong</h2>
   <p>
-    Every page has a report link, or you can <a href={ISSUES_URL} rel="noopener">open an issue on GitHub</a>.
+    Every error page has a report link, or you can <a href={ISSUES_URL} rel="noopener">open an issue on GitHub</a>.
     We run the script again and correct the page, or take the claim out if it doesn't hold up. The
     scripts and saved output are public, so every change to them is on record.
   </p>

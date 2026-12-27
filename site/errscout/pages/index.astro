@@ -4,6 +4,11 @@ import PageList from "../components/PageList.astro";
 import { getPages } from "../launch.js";
 import { SITE, SITE_NAME } from "../site.js";
 const pages = [...getPages()].sort((a, b) => (b.updatedAt ?? "").localeCompare(a.updatedAt ?? ""));
+/** The language is the program the run asks for its version. */
+const LANGUAGES: [RegExp, string][] = [[/^python/, "Python"], [/^node/, "JavaScript"], [/java|mvn|gradle/, "Java"], [/php/, "PHP"]];
+const language = (p: (typeof pages)[number]) => LANGUAGES.find(([re]) => re.test(p.repro.versions))?.[1] ?? "Other";
+const groups = [...LANGUAGES.map(([, name]) => name), "Other"]
+  .map((name) => [name, pages.filter((p) => language(p) === name)] as const).filter(([, list]) => list.length > 0);
 const jsonLd = { "@context": "https://schema.org", "@type": "WebSite", name: SITE_NAME, url: `${SITE}/` };
 ---
 <Layout
@@ -17,5 +22,5 @@ const jsonLd = { "@context": "https://schema.org", "@type": "WebSite", name: SIT
     and shows the output before and after the fix.
   </p>
   <h2>Tested errors</h2>
-  {pages.length > 0 ? <PageList pages={pages} showRepo /> : <p>No pages are published yet.</p>}
+  {pages.length > 0 ? groups.map(([name, list]) => <><h3>{name}</h3><PageList pages={list} showRepo /></>) : <p>No pages are published yet.</p>}
 </Layout>

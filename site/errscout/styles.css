@@ -41,17 +41,19 @@ code, pre { font-family: var(--mono); font-size: .92em; }
 :not(pre, a) > code { background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: .05em .3em; overflow-wrap: anywhere; }
 pre { margin: .5rem 0 1rem; padding: 1rem; white-space: pre; overflow-x: auto; background: var(--scroll-cue), var(--card); border: 1px solid var(--line); border-radius: 6px; line-height: 1.5; }
 pre.out { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--term); color: var(--term-ink); border-color: var(--term); }
-mark, del, ins { display: inline-block; min-width: calc(100% + 1.8rem); margin: 0 -1rem 0 -.8rem; padding: 0 1rem 0 .8rem; color: inherit; background: color-mix(in srgb, var(--pass) 14%, transparent); }
+.runs pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+mark, del, ins { display: inline-block; box-sizing: border-box; width: calc(100% + 1.8rem); margin: 0 -1rem 0 -.8rem; padding: 0 1rem 0 .8rem; color: inherit; background: color-mix(in srgb, var(--pass) 14%, transparent); }
 ins, del { text-decoration: none; }
 ins { background: color-mix(in srgb, var(--pass) 14%, transparent); }
 del { background: color-mix(in srgb, var(--fail) 14%, transparent); }
-.kept { padding-left: 2ch; }
+/* A long line wraps under its own start, not under the + or -. */
+ins, del { padding-left: calc(.8rem + 2ch); text-indent: -2ch; }
+.kept { display: inline-block; box-sizing: border-box; width: 100%; padding-left: 2ch; }
 ins::before { content: "+ "; color: var(--pass); }
 del::before { content: "- "; color: var(--fail); }
 .out .mute { color: inherit; opacity: .7; }
 a:has(code) { text-underline-offset: .35em; }
-.meta { margin: 0 0 1rem; font-size: .95rem; }
-.meta { display: flex; flex-wrap: wrap; column-gap: .75rem; }
+.meta { margin: 0 0 1rem; font-size: .95rem; display: flex; flex-wrap: wrap; column-gap: .75rem; }
 .meta a { white-space: nowrap; }
 .runs { margin: 1.75rem 0 2.25rem; }
 figure { margin: 0 0 1.25rem; }

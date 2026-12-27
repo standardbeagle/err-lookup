@@ -20,7 +20,7 @@ const { article: a, record: r, run, repro } = p;
 const hasRepoPage = siblings.length >= REPO_PAGE_MIN;
 const related = siblings.filter((s) => s.slug !== p.slug).slice(0, 5);
 const url = `${SITE}${p.path}`;
-const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "America/Chicago" });
+const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
 // The page has these in full already. A diff is neither script in full.
 const shown = new Set([...(a.lead === "diff" || a.lead === "table" ? [] : [repro.fails.file, repro.works.file]), ...(repro.show ?? [])]);
@@ -30,6 +30,11 @@ const order = {
   table: ["diff", "table", "text"],
 }[a.lead ?? "code"];
 
+const shell = [
+  repro.image === "Dockerfile" && "docker build -t errscout .",
+  repro.service && `docker run -d --rm -p 127.0.0.1:${repro.servicePort}:${repro.servicePort} ${repro.service}`,
+  `docker run --rm -it ${repro.service ? "--network host " : ""}-v "$PWD":/work -w /work -e HOME=/work --user "$(id -u):$(id -g)" --entrypoint sh ${repro.image === "Dockerfile" ? "errscout" : repro.image}`,
+].filter(Boolean).join("\n");
 const [answer, ...body] = p.body;
 const org = { "@type": "Organization", "@id": `${SITE}/#org`, name: SITE_NAME, url: `${SITE}/` };
 const crumbs = [
@@ -62,13 +67,15 @@ const report = `${ISSUES_URL}?title=${encodeURIComponent(`ErrScout: ${p.slug}`)}
 
   {order.map((part) => {
     if (part === "text") return <Body blocks={body} />;
-    if (part === "table") return calls.length > 0 && <Cases title={a.casesTitle} cases={run.cases} same={a.match ?? a.observedMessage} />;
+    if (part === "table") return calls.length > 0 && <Cases title={a.casesTitle} cases={run.cases} same={a.match ?? a.observedMessage} page={a.title} />;
     return <Runs page={p} diff={part === "diff"} />;
   })}
 
   <details class="repeat" id="rerun">
     <summary>Run it yourself</summary>
-    <p>Put the files in an empty folder. {repro.image === "Dockerfile" ? <>We built the container image from the <code>Dockerfile</code> below</> : <>We used the <code>{repro.image}</code> container image</>}{repro.service && <> with a <code>{repro.service}</code> server on localhost{repro.servicePort && <>, which <code>{`docker run --rm -p 127.0.0.1:${repro.servicePort}:${repro.servicePort} ${repro.service}`}</code> starts</>}</>}.</p>
+    <p>Put the files in an empty folder and start a shell in the container image we used. It keeps the installs out of your own setup:</p>
+    <pre>{shell}</pre>
+    <p>Then, in that shell:</p>
     <pre>{[repro.install, repro.fails.command, repro.works.command, repro.cases?.command].filter(Boolean).join("\n")}</pre>
     <p>Everything the failing script printed (exit code {run.fails.exitCode}):</p>
     <pre class="out">{run.fails.output.trimEnd()}</pre>

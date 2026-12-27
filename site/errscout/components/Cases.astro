@@ -1,27 +1,29 @@
 ---
 /** The other calls from the run, one column per version. */
 import type { Run } from "../reproduce.js";
-const { title, cases, same } = Astro.props as { title?: string; cases: Run["cases"]; same: string };
+/** `same` is the text that makes a result this page's error, `title` names its class if it has one. */
+const { title, cases, same, page } = Astro.props as { title?: string; cases: Run["cases"]; same: string; page: string };
 const on = [...new Set(cases.map((c) => c.on))];
 const calls = [...new Set(cases.map((c) => c.call))];
 const result = (call: string, version: string) => cases.find((c) => c.call === call && c.on === version)?.result ?? "not run";
 
+// Another exception with the same words is another error: show it as it is.
+const kind = (s: string) => /^(?:[\w$]+\.)*(\w+(?:Exception|Error)):/.exec(s)?.[1];
+const isSame = (r: string) => r.includes(same) && (!kind(page) || !kind(r) || kind(r) === kind(page));
+
 /** What each match says after the shared message. Shown only when it differs between calls: that difference is why the calls are listed. */
 const after = (r: string) => r.slice(r.indexOf(same) + same.length).replace(/^[\s.:;,]+/, "").trim();
-const tails = [...new Set(cases.filter((c) => c.result.includes(same)).map((c) => after(c.result)))];
-const LONG = 140;
-/** Length of a long opening that every tail repeats, cut back to a word. */
-const shared = (() => {
+const tails = [...new Set(cases.filter((c) => isSame(c.result)).map((c) => after(c.result)))];
+/** Length of a long opening that every one repeats, cut back to a word. */
+const shared = (list: string[]) => {
   let n = 0;
-  while (tails.length > 1 && tails.every((t) => n < t.length && t[n] === tails[0]![n])) n++;
+  while (list.length > 1 && list.every((t) => n < t.length && t[n] === list[0]![n])) n++;
   if (n <= 60) return 0;
-  return tails.every((t) => n === t.length || t[n] === " ") ? n : tails[0]!.lastIndexOf(" ", n - 1) + 1;
-})();
-const detail = (r: string) => {
-  if (tails.length < 2) return "";
-  const t = after(r).slice(shared).trim();
-  return t.length > LONG ? `${t.slice(0, t.lastIndexOf(" ", LONG))} …` : t;
+  return list.every((t) => n === t.length || t[n] === " ") ? n : list[0]!.lastIndexOf(" ", n - 1) + 1;
 };
+const flip = (s: string) => [...s].reverse().join("");
+const start = shared(tails), end = shared(tails.map((t) => flip(t.slice(start))));
+const detail = (r: string) => (tails.length < 2 ? "" : after(r).slice(start, after(r).length - end).replace(/[\s,]+$/, "").trim());
 ---
 <table class="cases" id="calls">
   <caption><h2>{title ?? `${calls.length} calls from the same run`}</h2></caption>
@@ -30,7 +32,7 @@ const detail = (r: string) => {
     {calls.map((call) => (
       <tr>
         <th scope="row"><code>{call}</code></th>
-        {on.map((v) => result(call, v).includes(same) ? <td data-on={v}><span class="same">This error</span>{detail(result(call, v)) && <span class="detail">{detail(result(call, v))}</span>}</td> : <td data-on={v}>{result(call, v)}</td>)}
+        {on.map((v) => isSame(result(call, v)) ? <td data-on={v}><span class="same">This error</span>{detail(result(call, v)) && <>{" "}<span class="detail">{detail(result(call, v))}</span></>}</td> : <td data-on={v}>{result(call, v)}</td>)}
       </tr>
     ))}
   </tbody>
