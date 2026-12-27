@@ -51,6 +51,8 @@ export interface Article {
   match?: string;
   /** Heading of the table of calls: what this page's table answers. */
   casesTitle?: string;
+  /** Public issues and questions from people who hit this error. errscout check says when a page has none. */
+  seen?: { url: string; title: string }[];
   /** Default "code". */
   lead?: Lead;
 }
@@ -92,6 +94,7 @@ export function contentHash(dir: string, m: ManifestEntry): string {
   return h.digest("hex").slice(0, 16);
 }
 
+const SEEN = /^https:\/\/(github\.com\/[^/]+\/[^/]+\/(issues|discussions)|stackoverflow\.com\/questions)\/\d+$/;
 const isDate = (v: unknown): boolean => typeof v === "string" && !Number.isNaN(Date.parse(v));
 const filled = (v: unknown): boolean => typeof v === "string" && v.trim() !== "";
 
@@ -126,6 +129,7 @@ export function manifestProblems(dir = launchDir()): string[] {
       if (!filled(a[k])) bad(`article has no ${k}`);
     }
     if (body[0]?.type !== "p") bad("the text must open with a paragraph that gives the fix");
+    for (const s of a.seen ?? []) if (!SEEN.test(s.url) || !filled(s.title)) bad(`seen needs a GitHub issue or Stack Overflow question with its title, not ${s.url}`);
     if (a.lead && !["code", "diff", "table"].includes(a.lead)) bad(`unknown lead "${a.lead}"`);
     if (a.lead === "table" && run.cases.length === 0) bad("lead is table, but the run made no other calls");
     // The claim "tested" rests on these lines.
@@ -151,6 +155,7 @@ export function manifestAdvice(dir = launchDir()): string[] {
   for (const m of readManifest(dir)) {
     if (m.status === "candidate" || contentFiles(dir, m).some((f) => !existsSync(f))) continue;
     const { article: a, body } = loadPage(dir, m);
+    if (!a.seen?.length) out.push(`${m.slug}: nobody is shown to have hit this error; add an issue or a question to seen`);
     for (const k of ["project", "title", "description"] as const) {
       if (a[k]?.includes("`")) out.push(`${m.slug}: ${k} has a backtick, which shows as is in search results`);
     }

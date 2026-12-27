@@ -76,6 +76,7 @@ const report = `${ISSUES_URL}?title=${encodeURIComponent(`ErrScout: ${p.slug}`)}
   </details>
 
   <dl class="tested">
+    {a.seen?.length && <><dt>Seen in</dt><dd>{a.seen.map((s, i) => <>{i > 0 && <br />}<a href={s.url} rel="noopener">{s.title}</a></>)}</dd></>}
     <dt>Message in the source</dt><dd><a href={r.githubUrl} rel="noopener"><code>{r.filePath}</code></a> in {p.repo}</dd>
     <dt>Files and history</dt><dd><a href={reproUrl(p.slug)} rel="noopener">Scripts and saved output on GitHub</a></dd>
     {p.publishedAt && <><dt>First published</dt><dd><time datetime={p.publishedAt}>{day(p.publishedAt)}</time></dd></>}

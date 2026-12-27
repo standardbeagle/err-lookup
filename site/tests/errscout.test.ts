@@ -41,6 +41,7 @@ function seed(dir: string): ManifestEntry[] {
     if (status === "published") m.publishedAt = m.updatedAt;
     write(join(dir, "articles", `${slug}.json`), {
       project: "Kit", title: `Fix ${slug}`, description: "What to do.", observedMessage: `boom </script><b> ${slug}`,
+      seen: [{ url: "https://github.com/acme/kit/issues/7", title: `Someone hit ${slug}` }],
       lead: (["code", "diff", "table"] as const)[i % 3],
     });
     write(join(dir, "articles", `${slug}.md`), `Pass \`--flag\`.\n\n## Only ${slug} does this\n\nIt was missing.\n`);
@@ -100,7 +101,7 @@ describe("built site", () => {
 
   it("shows the code and output of the run as they are", () => {
     const text = page("solo/lib/four").replace(/<[^>]*>/g, "\n");
-    for (const want of ["tool --flag", "fixture", "Tool 1.2.3", "This error", "install tool"]) expect(text).toContain(want);
+    for (const want of ["tool --flag", "fixture", "Tool 1.2.3", "This error", "install tool", "Someone hit solo/lib/four"]) expect(text).toContain(want);
   });
 
   it("puts first what each page says it leads with", () => {
@@ -202,13 +203,23 @@ describe("manifest rules", () => {
   it("advises on shared headings and backticks in a title, and does not refuse them", () => {
     const { dir, m, save } = fresh();
     for (const i of [0, 1]) write(join(dir, "articles", `${m[i]!.slug}.md`), "Do this.\n\n## Why it happens\n\nBecause.\n");
-    write(join(dir, "articles", `${m[2]!.slug}.json`), { project: "Kit", title: "Fix `x`", description: "d", observedMessage: `boom </script><b> ${m[2]!.slug}` });
+    write(join(dir, "articles", `${m[2]!.slug}.json`), { project: "Kit", title: "Fix `x`", description: "d", observedMessage: `boom </script><b> ${m[2]!.slug}`, seen: [{ url: "https://stackoverflow.com/questions/1", title: "q" }] });
     for (const x of m.slice(0, 3)) x.contentHash = contentHash(dir, x);
     save();
     expect(manifestProblems(dir)).toEqual([]);
     const all = manifestAdvice(dir).join("\n");
     expect(all).toMatch(/two: heading "Why it happens" is also on acme\/kit\/one/);
     expect(all).toMatch(/three: title has a backtick/);
+  });
+  it("advises on an error nobody is shown to have hit, and refuses links that prove nothing", () => {
+    const { dir, m } = fresh();
+    const edit = (i: number, seen: unknown): void => write(join(dir, "articles", `${m[i]!.slug}.json`), { ...JSON.parse(readFileSync(join(dir, "articles", `${m[i]!.slug}.json`), "utf8")), seen });
+    edit(0, []);
+    edit(1, [{ url: "https://example.com/", title: "x" }]);
+    expect(manifestAdvice(dir).join("\n")).toMatch(/one: nobody is shown to have hit/);
+    const all = manifestProblems(dir).join("\n");
+    expect(all).not.toMatch(/nobody is shown/);
+    expect(all).toMatch(/two: seen needs a GitHub issue/);
   });
   it("refuses a lead it can't build", () => {
     const { dir, m } = fresh();
