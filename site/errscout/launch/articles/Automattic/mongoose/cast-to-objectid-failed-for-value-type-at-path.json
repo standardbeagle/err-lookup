@@ -1,0 +1,19 @@
+{
+  "project": "Mongoose",
+  "title": "CastError: Cast to ObjectId failed for value",
+  "description": "The string used as an id is not a 24-character hex id. Often a route like /users/:id caught another word, such as new.",
+  "observedMessage": "Cast to ObjectId failed for value \"new\" (type string) at path \"_id\" for model \"User\"",
+  "match": "Cast to ObjectId failed for value",
+  "casesTitle": "What Mongoose accepts as an id",
+  "lead": "code",
+  "seen": [
+    {
+      "url": "https://stackoverflow.com/questions/14940660",
+      "title": "What's Mongoose error Cast to ObjectId failed for value XXX at path \"_id\"?"
+    },
+    {
+      "url": "https://stackoverflow.com/questions/17223517",
+      "title": "Mongoose: CastError: Cast to ObjectId failed for value \"[object Object]\" at path \"_id\""
+    }
+  ]
+}

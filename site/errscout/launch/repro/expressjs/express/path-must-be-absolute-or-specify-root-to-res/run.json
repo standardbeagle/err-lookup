@@ -1,0 +1,178 @@
+{
+  "ranAt": "2026-12-27T05:31:53.857Z",
+  "inputs": "ee4dd19e5ca76976",
+  "versions": [
+    "Express 5.3.0 and 4.22.3",
+    "Node.js v24.24.0"
+  ],
+  "fails": {
+    "output": "500\nTypeError: path must be absolute or specify root to res.sendFile\n    at ServerResponse.sendFile (/work/node_modules/express/lib/response.js:397:11)\n    at /work/fails.js:4:32\n    at Layer.handleRequest (/work/node_modules/router/lib/layer.js:169:33)\n    at next (/work/node_modules/router/lib/route.js:163:13)\n    at Route.dispatch (/work/node_modules/router/lib/route.js:123:3)\n    at handle (/work/node_modules/router/index.js:449:11)\n    at Layer.handleRequest (/work/node_modules/router/lib/layer.js:169:33)\n    at /work/node_modules/router/index.js:309:15\n    at processParams (/work/node_modules/router/index.js:619:12)\n    at next (/work/node_modules/router/index.js:305:5)\n",
+    "exitCode": 0
+  },
+  "works": {
+    "output": "200 <h1>hello</h1>\n",
+    "exitCode": 0
+  },
+  "cases": [
+    {
+      "on": "Express 5.3.0",
+      "call": "res.sendFile('index.html')",
+      "result": "HTTP 500, TypeError: path must be absolute or specify root to res.sendFile"
+    },
+    {
+      "on": "Express 5.3.0",
+      "call": "res.sendFile('./index.html')",
+      "result": "HTTP 500, TypeError: path must be absolute or specify root to res.sendFile"
+    },
+    {
+      "on": "Express 5.3.0",
+      "call": "res.sendFile(__dirname + '/index.html')",
+      "result": "HTTP 200"
+    },
+    {
+      "on": "Express 5.3.0",
+      "call": "res.sendFile(__dirname + 'index.html'), slash forgotten",
+      "result": "HTTP 404, Error: ENOENT: no such file or directory, stat '/appindex.html'"
+    },
+    {
+      "on": "Express 5.3.0",
+      "call": "res.sendFile(path.join(__dirname, 'index.html'))",
+      "result": "HTTP 200"
+    },
+    {
+      "on": "Express 5.3.0",
+      "call": "res.sendFile(path.resolve('index.html'))",
+      "result": "HTTP 200"
+    },
+    {
+      "on": "Express 5.3.0",
+      "call": "res.sendFile('index.html', { root: __dirname })",
+      "result": "HTTP 200"
+    },
+    {
+      "on": "Express 5.3.0",
+      "call": "res.sendFile('index.html', { root: '.' })",
+      "result": "HTTP 200"
+    },
+    {
+      "on": "Express 5.3.0",
+      "call": "res.sendFile('/index.html')",
+      "result": "HTTP 404, Error: ENOENT: no such file or directory, stat '/index.html'"
+    },
+    {
+      "on": "Express 5.3.0",
+      "call": "from src/: res.sendFile(__dirname + '/../index.html')",
+      "result": "HTTP 403, ForbiddenError: Forbidden"
+    },
+    {
+      "on": "Express 5.3.0",
+      "call": "from src/: res.sendFile(path.join(__dirname, '../index.html'))",
+      "result": "HTTP 200"
+    },
+    {
+      "on": "Express 5.3.0",
+      "call": "from src/: res.sendFile('../index.html', { root: __dirname })",
+      "result": "HTTP 403, ForbiddenError: Forbidden"
+    },
+    {
+      "on": "Express 5.3.0",
+      "call": "a file in a folder named .hidden, absolute path",
+      "result": "HTTP 404, NotFoundError: Not Found"
+    },
+    {
+      "on": "Express 5.3.0",
+      "call": "that file, with { dotfiles: 'allow' }",
+      "result": "HTTP 200"
+    },
+    {
+      "on": "Express 5.3.0",
+      "call": "res.sendFile(undefined)",
+      "result": "HTTP 500, TypeError: path argument is required to res.sendFile"
+    },
+    {
+      "on": "Express 5.3.0",
+      "call": "res.download('index.html')",
+      "result": "HTTP 200"
+    },
+    {
+      "on": "Express 4.22.3",
+      "call": "res.sendFile('index.html')",
+      "result": "HTTP 500, TypeError: path must be absolute or specify root to res.sendFile"
+    },
+    {
+      "on": "Express 4.22.3",
+      "call": "res.sendFile('./index.html')",
+      "result": "HTTP 500, TypeError: path must be absolute or specify root to res.sendFile"
+    },
+    {
+      "on": "Express 4.22.3",
+      "call": "res.sendFile(__dirname + '/index.html')",
+      "result": "HTTP 200"
+    },
+    {
+      "on": "Express 4.22.3",
+      "call": "res.sendFile(__dirname + 'index.html'), slash forgotten",
+      "result": "HTTP 404, Error: ENOENT: no such file or directory, stat '/appindex.html'"
+    },
+    {
+      "on": "Express 4.22.3",
+      "call": "res.sendFile(path.join(__dirname, 'index.html'))",
+      "result": "HTTP 200"
+    },
+    {
+      "on": "Express 4.22.3",
+      "call": "res.sendFile(path.resolve('index.html'))",
+      "result": "HTTP 200"
+    },
+    {
+      "on": "Express 4.22.3",
+      "call": "res.sendFile('index.html', { root: __dirname })",
+      "result": "HTTP 200"
+    },
+    {
+      "on": "Express 4.22.3",
+      "call": "res.sendFile('index.html', { root: '.' })",
+      "result": "HTTP 200"
+    },
+    {
+      "on": "Express 4.22.3",
+      "call": "res.sendFile('/index.html')",
+      "result": "HTTP 404, Error: ENOENT: no such file or directory, stat '/index.html'"
+    },
+    {
+      "on": "Express 4.22.3",
+      "call": "from src/: res.sendFile(__dirname + '/../index.html')",
+      "result": "HTTP 403, ForbiddenError: Forbidden"
+    },
+    {
+      "on": "Express 4.22.3",
+      "call": "from src/: res.sendFile(path.join(__dirname, '../index.html'))",
+      "result": "HTTP 200"
+    },
+    {
+      "on": "Express 4.22.3",
+      "call": "from src/: res.sendFile('../index.html', { root: __dirname })",
+      "result": "HTTP 403, ForbiddenError: Forbidden"
+    },
+    {
+      "on": "Express 4.22.3",
+      "call": "a file in a folder named .hidden, absolute path",
+      "result": "HTTP 200"
+    },
+    {
+      "on": "Express 4.22.3",
+      "call": "that file, with { dotfiles: 'allow' }",
+      "result": "HTTP 200"
+    },
+    {
+      "on": "Express 4.22.3",
+      "call": "res.sendFile(undefined)",
+      "result": "HTTP 500, TypeError: path argument is required to res.sendFile"
+    },
+    {
+      "on": "Express 4.22.3",
+      "call": "res.download('index.html')",
+      "result": "HTTP 200"
+    }
+  ]
+}

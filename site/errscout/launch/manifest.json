@@ -57,7 +57,7 @@
     "slug": "evanw/esbuild/the-input-to-transform-must-be-a-string",
     "recordId": "4f65b072257b6cfa",
     "oldPath": "/evanw/esbuild/the-input-to-transform-must-be-a-string-or-a-uin/",
-    "status": "verified",
+    "status": "candidate",
     "publishedAt": null,
     "updatedAt": "2026-12-27T02:54:43.730Z",
     "contentHash": "0dcf99daa3dba50a"
@@ -394,5 +394,104 @@
     "publishedAt": null,
     "updatedAt": null,
     "contentHash": null
+  },
+  {
+    "slug": "pandas-dev/pandas/if-using-all-scalar-values-you-must-pass-an-index",
+    "recordId": "500d94e3a556ede9",
+    "oldPath": "/pandas-dev/pandas/if-using-all-scalar-values-you-must-pass-an-index/",
+    "status": "verified",
+    "publishedAt": null,
+    "updatedAt": "2026-12-27T05:32:24.316Z",
+    "contentHash": "0b16cad071cbf44b"
+  },
+  {
+    "slug": "pandas-dev/pandas/cannot-convert-float-nan-to-integer",
+    "recordId": "4f37d30f02f23424",
+    "oldPath": "/pandas-dev/pandas/cannot-convert-float-nan-to-integer-4f37d3/",
+    "status": "verified",
+    "publishedAt": null,
+    "updatedAt": "2026-12-27T05:32:24.316Z",
+    "contentHash": "01a6054b55d166a6"
+  },
+  {
+    "slug": "pandas-dev/pandas/length-of-values-does-not-match-length-of-index",
+    "recordId": "162784ad0679f674",
+    "oldPath": "/pandas-dev/pandas/length-of-values-len-data-does-not-match-leng/",
+    "status": "verified",
+    "publishedAt": null,
+    "updatedAt": "2026-12-27T05:32:24.317Z",
+    "contentHash": "9be5fb5b22707a2d"
+  },
+  {
+    "slug": "facebook/react/objects-are-not-valid-as-a-react-child-found",
+    "recordId": "2b282210c7b74d03",
+    "oldPath": "/facebook/react/objects-are-not-valid-as-a-react-child-found-c/",
+    "status": "verified",
+    "publishedAt": null,
+    "updatedAt": "2026-12-27T05:32:24.317Z",
+    "contentHash": "b5b307609b2e5a8d"
+  },
+  {
+    "slug": "facebook/react/element-type-is-invalid-expected-a-string",
+    "recordId": "1d6daea9e3b34db0",
+    "oldPath": "/facebook/react/130/",
+    "status": "verified",
+    "publishedAt": null,
+    "updatedAt": "2026-12-27T05:32:24.317Z",
+    "contentHash": "9e48da4cf9904579"
+  },
+  {
+    "slug": "facebook/react/too-many-re-renders-react-limits-the-number",
+    "recordId": "80892f8c5e844a3e",
+    "oldPath": "/facebook/react/too-many-re-renders-react-limits-the-number-of-re/",
+    "status": "verified",
+    "publishedAt": null,
+    "updatedAt": "2026-12-27T05:32:24.317Z",
+    "contentHash": "1423dadcc53e1cd5"
+  },
+  {
+    "slug": "pallets/flask/object-of-type-is-not-json-serializable",
+    "recordId": "d69686dda339bade",
+    "oldPath": "/pallets/flask/object-of-type-type-o-name-is-not-json-seri/",
+    "status": "verified",
+    "publishedAt": null,
+    "updatedAt": "2026-12-27T05:32:24.317Z",
+    "contentHash": "bc9da5a09c2e9623"
+  },
+  {
+    "slug": "expressjs/express/path-must-be-absolute-or-specify-root-to-res",
+    "recordId": "01dab26970d006b8",
+    "oldPath": "/expressjs/express/path-must-be-absolute-or-specify-root-to-res-sendf/",
+    "status": "verified",
+    "publishedAt": null,
+    "updatedAt": "2026-12-27T05:32:24.317Z",
+    "contentHash": "e956c13640610452"
+  },
+  {
+    "slug": "Automattic/mongoose/cast-to-objectid-failed-for-value-type-at-path",
+    "recordId": "db6241169df6d1d7",
+    "oldPath": "/Automattic/mongoose/cast-to-objectid-failed-for-value-value-type/",
+    "status": "verified",
+    "publishedAt": null,
+    "updatedAt": "2026-12-27T05:32:24.317Z",
+    "contentHash": "15158c66595f1ed3"
+  },
+  {
+    "slug": "django/django/you-must-set-settings-allowed-hosts-if-debug",
+    "recordId": "d9cec4706d1f58ca",
+    "oldPath": "/django/django/you-must-set-settings-allowed-hosts-if-debug-is-fa/",
+    "status": "verified",
+    "publishedAt": null,
+    "updatedAt": "2026-12-27T05:32:24.318Z",
+    "contentHash": "e730fbb3bc3419ff"
+  },
+  {
+    "slug": "spring-projects/spring-framework/no-qualifying-bean-of-type-available",
+    "recordId": "a152f280fbe860b5",
+    "oldPath": "/spring-projects/spring-framework/no-qualifying-bean-of-type-available/",
+    "status": "verified",
+    "publishedAt": null,
+    "updatedAt": "2026-12-27T05:32:24.318Z",
+    "contentHash": "23de2cb3e634b34f"
   }
 ]

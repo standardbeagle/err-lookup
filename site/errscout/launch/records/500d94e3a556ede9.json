@@ -1,0 +1,48 @@
+{
+  "id": "500d94e3a556ede9",
+  "repo": "pandas-dev/pandas",
+  "slug": "if-using-all-scalar-values-you-must-pass-an-index",
+  "errorCode": null,
+  "errorMessage": "If using all scalar values, you must pass an index",
+  "messagePattern": "If using all scalar values, you must pass an index",
+  "errorType": "validation",
+  "errorClass": "ValueError",
+  "httpStatus": null,
+  "severity": "error",
+  "filePath": "pandas/core/internals/construction.py",
+  "lineNumber": 863,
+  "sourceCode": "    have_raw_arrays = False\n    have_series = False\n    have_dicts = False\n\n    for val in data:\n        if isinstance(val, ABCSeries):\n            have_series = True\n            indexes.append(val.index)\n        elif is_dict_or_frozendict(val):\n            have_dicts = True\n            indexes.append(list(val.keys()))\n        elif is_list_like(val) and getattr(val, \"ndim\", 1) == 1:\n            have_raw_arrays = True\n            raw_lengths.add(len(val))\n        elif isinstance(val, np.ndarray) and val.ndim > 1:\n            raise ValueError(\"Per-column arrays must each be 1-dimensional\")\n\n    if not indexes and not raw_lengths:\n        raise ValueError(\"If using all scalar values, you must pass an index\")\n\n    if have_series:\n        index, _ = union_indexes(indexes)\n    elif have_dicts:\n        index, _ = union_indexes(indexes, sort=False)\n\n    if have_raw_arrays:\n        if len(raw_lengths) > 1:\n            raise ValueError(\"All arrays must be of the same length\")\n\n        if have_dicts:\n            raise ValueError(\n                \"Mixing dicts with non-Series may lead to ambiguous ordering.\"\n            )\n        raw_length = raw_lengths.pop()\n        if have_series:\n            if raw_length != len(index):\n                msg = (",
+  "sourceCodeStart": 845,
+  "sourceCodeEnd": 881,
+  "githubUrl": "https://github.com/pandas-dev/pandas/blob/41ce818b760a90b0348859d58c7dadddc2c3f139/pandas/core/internals/construction.py#L845-L881",
+  "documentation": "_extract_index raises this when the data mapping contains only scalar values (no Series, dicts, or list-like arrays) so there is nothing to infer an index length from, yet no index was supplied. A DataFrame of all scalars has ambiguous row count, so pandas demands an explicit index.",
+  "triggerScenarios": "pd.DataFrame({'a': 1, 'b': 'x'}) with no index/columns; pd.DataFrame({k: v for k, v in scalar_cfg.items()}); older pandas (pre-1.0) accepted this by creating a single row — modern versions raise.",
+  "commonSituations": "Config dicts passed directly to DataFrame expecting a one-row table (behavior changed across versions); code that works with normal dict-of-lists but breaks when all values happen to be scalars.",
+  "solutions": [
+    "Pass an index: pd.DataFrame({'a': 1}, index=[0]) or index=['row1']",
+    "Wrap scalars in lists: pd.DataFrame({'a': [1], 'b': ['x']}) to make each a one-element column",
+    "Use pd.DataFrame([scalar_dict]) — a list-of-dicts makes one row from the dict",
+    "Upgrade-note fix for pre-1.0 code: wrap the dict in a list or add index to restore the single-row behavior"
+  ],
+  "exampleFix": "// before\ndf = pd.DataFrame({'a': 1, 'b': 2})\n// after\ndf = pd.DataFrame([{'a': 1, 'b': 2}])  # or pd.DataFrame({'a': [1], 'b': [2]})",
+  "handlingStrategy": "validation",
+  "validationCode": "if index is None and all(not is_list_like(v) for v in data.values()): raise ValueError('all-scalar data needs an explicit index')",
+  "typeGuard": "def needs_explicit_index(data, index): return index is None and all(not is_list_like(v) for v in data.values())",
+  "tryCatchPattern": "try:\n    df = pd.DataFrame(scalar_dict)\nexcept ValueError as e:\n    if 'all scalar values' in str(e): df = pd.DataFrame([scalar_dict])\n    else: raise",
+  "preventionTips": [
+    "Wrap scalar dict values in lists, or pass the dict inside a list",
+    "Always pass index= when data may be all scalars",
+    "Note pandas >=1.0 behavior change vs pre-1.0 single-row results",
+    "Infer columns/rows with pd.DataFrame([d]) for record-style input"
+  ],
+  "tags": [
+    "pandas",
+    "dataframe",
+    "missing-required-argument"
+  ],
+  "backgroundTag": null,
+  "analyzedSha": "41ce818b760a90b0348859d58c7dadddc2c3f139",
+  "analyzedAt": "2026-12-22T13:36:16.203Z",
+  "contentChangedAt": "2026-12-22T13:36:16.203Z",
+  "schemaVersion": 2
+}

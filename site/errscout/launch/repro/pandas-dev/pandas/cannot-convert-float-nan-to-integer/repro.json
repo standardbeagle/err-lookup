@@ -1,0 +1,18 @@
+{
+  "image": "python:3.14-slim",
+  "install": "pip install --user pandas==3.1.2 numpy==2.5.5",
+  "versions": "python -c 'import platform; from importlib.metadata import version as v; print(\"pandas\",v(\"pandas\")); print(\"NumPy\",v(\"numpy\")); print(\"Python\",platform.python_version())'",
+  "fails": {
+    "file": "fails.py",
+    "command": "python fails.py"
+  },
+  "works": {
+    "file": "works.py",
+    "command": "python works.py"
+  },
+  "cases": {
+    "file": "cases.py",
+    "command": "python cases.py"
+  },
+  "notTested": "pandas 1 and 2, PyArrow-backed columns"
+}

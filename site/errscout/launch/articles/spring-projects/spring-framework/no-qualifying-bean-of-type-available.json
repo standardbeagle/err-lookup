@@ -1,0 +1,19 @@
+{
+  "project": "Spring",
+  "title": "NoSuchBeanDefinitionException: No qualifying bean of type available",
+  "description": "Spring has no bean of that type. Often the class has its annotation, but sits in a package that is never scanned.",
+  "observedMessage": "No qualifying bean of type 'com.example.mail.Mailer' available",
+  "match": "No qualifying bean of type",
+  "casesTitle": "What Spring needs to find a bean",
+  "lead": "diff",
+  "seen": [
+    {
+      "url": "https://stackoverflow.com/questions/41511511",
+      "title": "UnsatisfiedDependencyException: Error creating bean with name"
+    },
+    {
+      "url": "https://stackoverflow.com/questions/20333147",
+      "title": "@Autowired - No qualifying bean of type found for dependency"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "id": "4f37d30f02f23424",
+  "repo": "pandas-dev/pandas",
+  "slug": "cannot-convert-float-nan-to-integer-4f37d3",
+  "errorCode": null,
+  "errorMessage": "cannot convert float NaN to integer",
+  "messagePattern": "cannot convert float NaN to integer",
+  "errorType": "exception",
+  "errorClass": "ValueError",
+  "httpStatus": null,
+  "severity": "error",
+  "filePath": "pandas/core/arrays/period.py",
+  "lineNumber": 1697,
+  "sourceCode": "        ordinals = libperiod.period_ordinals_from_fields(\n            _field_to_int64(arrays[0]),\n            _field_to_int64(arrays[1]),\n            _field_to_int64(arrays[2]),\n            _field_to_int64(arrays[3]),\n            _field_to_int64(arrays[4]),\n            _field_to_int64(arrays[5]),\n            base,\n        )\n\n    return ordinals, freq\n\n\ndef _field_to_int64(values) -> np.ndarray:\n    values = np.asarray(values)\n    if values.dtype.kind == \"f\" and np.isnan(values).any():\n        # Match the error raised by the scalar Period constructor; casting\n        #  NaN to int64 would otherwise silently produce garbage ordinals.\n        raise ValueError(\"cannot convert float NaN to integer\")\n    return values.astype(np.int64, copy=False)\n\n\ndef _make_field_arrays(*fields) -> list[np.ndarray]:\n    length = None\n    for x in fields:\n        if isinstance(x, (list, tuple, np.ndarray, ABCSeries)):\n            if length is not None and len(x) != length:\n                raise ValueError(\"Mismatched Period array lengths\")\n            if length is None:\n                length = len(x)\n\n    # error: Argument 2 to \"repeat\" has incompatible type \"Optional[int]\"; expected\n    # \"Union[Union[int, integer[Any]], Union[bool, bool_], ndarray, Sequence[Union[int,\n    # integer[Any]]], Sequence[Union[bool, bool_]], Sequence[Sequence[Any]]]\"\n    return [\n        (\n            np.asarray(x)",
+  "sourceCodeStart": 1679,
+  "sourceCodeEnd": 1715,
+  "githubUrl": "https://github.com/pandas-dev/pandas/blob/41ce818b760a90b0348859d58c7dadddc2c3f139/pandas/core/arrays/period.py#L1679-L1715",
+  "documentation": "_field_to_int64 raises this ValueError when a float field array (e.g. year or quarter) contains NaN, before casting to int64. Casting NaN to int64 silently produces garbage ordinals, so pandas checks explicitly and reproduces the error message of the scalar Period constructor.",
+  "triggerScenarios": "pd.PeriodIndex(year=[2020, np.nan], quarter=[1, 2], freq='Q'); passing a float Series with missing values (dtype float64) from a CSV/DataFrame as year or quarter.",
+  "commonSituations": "Loading year/quarter columns from files where missing rows became NaN; groupby/rolling operations that produce NaN tails; passing pandas Series of floats rather than int arrays.",
+  "solutions": [
+    "Fill or drop NaN rows before constructing the index: df.dropna(subset=['year','quarter']).",
+    "Cast clean data to integers: year = year.astype('int64').",
+    "If NaN rows must remain, build the PeriodIndex only on non-null rows and reindex afterwards."
+  ],
+  "exampleFix": "// before\npd.PeriodIndex(year=df[\"year\"], quarter=df[\"quarter\"], freq=\"Q\")  # floats with NaN\n// after\nclean = df.dropna(subset=[\"year\", \"quarter\"])\npd.PeriodIndex(year=clean[\"year\"].astype(int), quarter=clean[\"quarter\"].astype(int), freq=\"Q\")",
+  "handlingStrategy": "validation",
+  "validationCode": "for name, arr in ((\"year\", year), (\"quarter\", quarter)):\n    a = np.asarray(arr)\n    if a.dtype.kind == \"f\" and np.isnan(a).any():\n        raise ValueError(f\"{name} contains NaN\")",
+  "typeGuard": "def no_nan_floats(values) -> bool:\n    a = np.asarray(values)\n    return a.dtype.kind != \"f\" or not np.isnan(a).any()",
+  "tryCatchPattern": "try:\n    idx = pd.PeriodIndex(year=year, quarter=quarter, freq=\"Q\")\nexcept ValueError as e:\n    if \"convert float NaN\" in str(e):\n        mask = ~(np.isnan(year) | np.isnan(quarter))\n        idx = pd.PeriodIndex(year=year[mask].astype(int), quarter=quarter[mask].astype(int), freq=\"Q\")\n    else:\n        raise",
+  "preventionTips": [
+    "Cast year/quarter columns to int after dropna().",
+    "Load these fields with explicit int64 dtypes where possible.",
+    "Never pass float Series containing NaN as period fields."
+  ],
+  "tags": [
+    "pandas",
+    "nan",
+    "type-conversion",
+    "period-index"
+  ],
+  "backgroundTag": null,
+  "analyzedSha": "41ce818b760a90b0348859d58c7dadddc2c3f139",
+  "analyzedAt": "2026-12-22T13:36:16.203Z",
+  "contentChangedAt": "2026-12-22T13:36:16.203Z",
+  "schemaVersion": 2
+}

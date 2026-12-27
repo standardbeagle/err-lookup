@@ -1,0 +1,20 @@
+{
+  "image": "node:24-slim",
+  "install": "npm install mongoose@9.13.6",
+  "versions": "node -p '\"Mongoose \"+require(\"mongoose\").version+\"\\nNode.js \"+process.version'",
+  "service": "mongo:8",
+  "servicePort": 27017,
+  "fails": {
+    "file": "fails.js",
+    "command": "node fails.js"
+  },
+  "works": {
+    "file": "works.js",
+    "command": "node works.js"
+  },
+  "cases": {
+    "file": "cases.js",
+    "command": "node cases.js"
+  },
+  "notTested": "Mongoose 8 and older, the MongoDB driver without Mongoose"
+}

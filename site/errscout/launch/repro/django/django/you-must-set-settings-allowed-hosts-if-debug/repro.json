@@ -1,0 +1,19 @@
+{
+  "image": "python:3.14-slim",
+  "install": "pip install --user django==6.1.4",
+  "versions": "python -c 'import platform; from importlib.metadata import version as v; print(\"Django\",v(\"django\")); print(\"Python\",platform.python_version())'",
+  "fails": {
+    "file": "fails.py",
+    "command": "python fails.py runserver --noreload"
+  },
+  "works": {
+    "file": "works.py",
+    "command": "(timeout 3 python -u works.py runserver --noreload 2>&1; code=$?; [ $code -eq 124 ])"
+  },
+  "cases": {
+    "file": "cases.py",
+    "command": "python cases.py"
+  },
+  "notTested": "gunicorn, nginx, Django behind a proxy that rewrites Host",
+  "note": "runserver keeps going when it works, so we stopped it after three seconds."
+}

@@ -1,0 +1,5 @@
+When you run into `Error: Too many re-renders. React limits the number of renders to prevent an infinite loop.`, the place to look in your own code is for a setter that gets called during render. In a handler, you want to pass a function: `onClick={() => setOpen(!open)}`, not `onClick={setOpen(!open)}`. If the call is in the component body instead, move it into an event handler, or put a condition on it that becomes false.
+
+In the failing case, `onClick={setOpen(!open)}` calls `setOpen` while the component is rendering, before anyone ever clicks. Setting state during a render makes React run the component again, which then calls `setOpen` all over again. Our component ran 26 times before React gave up.
+
+We also tried a few other cases to see how React behaves. Writing `onClick={set}` with nothing after it raises no error, though then the click event is what gets passed to the setter. Setting the value the state already has does not help either; when we tried `onClick={set(0)}` with the state at 0, we got the same error. A setter inside `useMemo` fails the same way, because `useMemo` runs during render.

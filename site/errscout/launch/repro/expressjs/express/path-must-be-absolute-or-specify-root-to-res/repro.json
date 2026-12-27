@@ -1,0 +1,18 @@
+{
+  "image": "node:24-slim",
+  "install": "npm install express@5.3.0 express4@npm:express@4.22.3",
+  "versions": "node -p '\"Express \"+require(\"express/package.json\").version+\" and \"+require(\"express4/package.json\").version+\"\\nNode.js \"+process.version'",
+  "fails": {
+    "file": "fails.js",
+    "command": "node fails.js"
+  },
+  "works": {
+    "file": "works.js",
+    "command": "node works.js"
+  },
+  "cases": {
+    "file": "cases.js",
+    "command": "node cases.js"
+  },
+  "notTested": "ES modules, where __dirname does not exist, Windows paths, Express 3"
+}

@@ -1,0 +1,49 @@
+{
+  "id": "d69686dda339bade",
+  "repo": "pallets/flask",
+  "slug": "object-of-type-type-o-name-is-not-json-seri",
+  "errorCode": null,
+  "errorMessage": "Object of type {type(o).__name__} is not JSON serializable",
+  "messagePattern": "Object of type (.+?) is not JSON serializable",
+  "errorType": "exception",
+  "errorClass": "TypeError",
+  "httpStatus": null,
+  "severity": "error",
+  "filePath": "src/flask/json/provider.py",
+  "lineNumber": 121,
+  "sourceCode": "        \"\"\"\n        obj = self._prepare_response_obj(args, kwargs)\n        return self._app.response_class(self.dumps(obj), mimetype=\"application/json\")\n\n\ndef _default(o: t.Any) -> t.Any:\n    if isinstance(o, date):\n        return http_date(o)\n\n    if isinstance(o, (decimal.Decimal, uuid.UUID)):\n        return str(o)\n\n    if dataclasses and dataclasses.is_dataclass(o):\n        return dataclasses.asdict(o)  # type: ignore[arg-type]\n\n    if hasattr(o, \"__html__\"):\n        return str(o.__html__())\n\n    raise TypeError(f\"Object of type {type(o).__name__} is not JSON serializable\")\n\n\nclass DefaultJSONProvider(JSONProvider):\n    \"\"\"Provide JSON operations using Python's built-in :mod:`json`\n    library. Serializes the following additional data types:\n\n    -   :class:`datetime.datetime` and :class:`datetime.date` are\n        serialized to :rfc:`822` strings. This is the same as the HTTP\n        date format.\n    -   :class:`uuid.UUID` is serialized to a string.\n    -   :class:`dataclasses.dataclass` is passed to\n        :func:`dataclasses.asdict`.\n    -   :class:`~markupsafe.Markup` (or any object with a ``__html__``\n        method) will call the ``__html__`` method to get a string.\n    \"\"\"\n\n    default: t.Callable[[t.Any], t.Any] = staticmethod(_default)\n    \"\"\"Apply this function to any object that :meth:`json.dumps` does",
+  "sourceCodeStart": 103,
+  "sourceCodeEnd": 139,
+  "githubUrl": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/json/provider.py#L103-L139",
+  "documentation": "DefaultJSONProvider._default is the fallback serializer for objects the underlying json encoder does not understand. When an object is not a dataclass, datetime, uuid, array, or has no __html__, it raises TypeError declaring the type not JSON serializable.",
+  "triggerScenarios": "Returning/flask.json.dumps any custom object (e.g. a NumPy scalar, Decimal, Enum value, custom class, bytes) that none of the default conversions handle.",
+  "commonSituations": "Returning ORM model instances directly from routes; serializing Decimal amounts from finance code; returning datetime as non-datetime-like custom wrapper objects; numpy types in API responses.",
+  "solutions": [
+    "Convert to plain types before returning: str(o), int(o), float(o), or o.__dict__",
+    "Add a JSONEncoder-style default via a JSONProvider subclass overriding default() to handle your type",
+    "Implement __html__ on the object (renders via str(o.__html__())) or make it a dataclass (handled by dataclasses.asdict)",
+    "Use app.json.dumps with a provider that registers extra types"
+  ],
+  "exampleFix": "// before\nreturn app.json.response(MyObj())  # TypeError\n// after\nreturn app.json.response(dataclasses.asdict(MyObj()))\n# or subclass DefaultJSONProvider and override default()",
+  "handlingStrategy": "type-guard",
+  "validationCode": "def jsonable(o):\n    return isinstance(o, (str,int,float,bool,type(None),list,dict,tuple)) or dataclasses.is_dataclass(o) or hasattr(o, '__html__')",
+  "typeGuard": "isinstance(o, (str, int, float, bool, type(None), list, dict)) or dataclasses.is_dataclass(o) or hasattr(o, '__html__')",
+  "tryCatchPattern": "try:\n    return app.json.response(data)\nexcept TypeError:\n    return app.json.response(str(data))",
+  "preventionTips": [
+    "Convert Decimal, datetime, uuid, enums, and numpy types to primitives before responding",
+    "Never return raw ORM model instances from routes; serialize explicitly",
+    "Subclass DefaultJSONProvider and override default() for app-wide custom types"
+  ],
+  "tags": [
+    "python",
+    "flask",
+    "json",
+    "serialization",
+    "type-error"
+  ],
+  "backgroundTag": null,
+  "analyzedSha": "49943b5a94413a530761350f04e896f76e8d620e",
+  "analyzedAt": "2026-12-21T13:17:52.115Z",
+  "contentChangedAt": "2026-12-21T13:17:52.115Z",
+  "schemaVersion": 2
+}

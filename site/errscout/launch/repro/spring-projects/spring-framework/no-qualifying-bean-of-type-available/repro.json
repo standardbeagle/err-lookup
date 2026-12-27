@@ -1,0 +1,21 @@
+{
+  "image": "maven:3-eclipse-temurin-21",
+  "install": "sh setup.sh",
+  "versions": "ls lib | sed -n 's/^spring-context-\\(.*\\)\\.jar/Spring Framework \\1/p'; java -version 2>&1 | sed -n 's/.*version \"\\([^\"]*\\)\".*/Java \\1/p'",
+  "show": [
+    "Mailer.java"
+  ],
+  "fails": {
+    "file": "Fails.java",
+    "command": "sh run.sh Fails.java"
+  },
+  "works": {
+    "file": "Works.java",
+    "command": "sh run.sh Works.java"
+  },
+  "cases": {
+    "file": "Cases.java",
+    "command": "java -cp 'lib/*' Cases.java"
+  },
+  "notTested": "Spring Boot auto-configuration, XML configuration, Kotlin"
+}

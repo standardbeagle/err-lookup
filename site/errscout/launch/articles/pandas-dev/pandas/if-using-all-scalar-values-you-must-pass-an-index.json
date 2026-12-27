@@ -1,0 +1,14 @@
+{
+  "project": "pandas",
+  "title": "ValueError: If using all scalar values, you must pass an index",
+  "description": "Every value in the dict is a single value, so pandas cannot tell how many rows you want. Put the dict in a list for one row.",
+  "observedMessage": "If using all scalar values, you must pass an index",
+  "casesTitle": "What each kind of dict gives",
+  "lead": "diff",
+  "seen": [
+    {
+      "url": "https://stackoverflow.com/questions/17839973",
+      "title": "Constructing DataFrame from values in variables yields \"ValueError: If using all scalar values, you must pass an index\""
+    }
+  ]
+}

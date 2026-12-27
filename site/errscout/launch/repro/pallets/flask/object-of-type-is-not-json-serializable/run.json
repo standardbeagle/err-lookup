@@ -1,0 +1,199 @@
+{
+  "ranAt": "2026-12-27T05:25:23.799Z",
+  "inputs": "9521efa467f48fff",
+  "versions": [
+    "Flask 3.1.3",
+    "NumPy 2.5.5",
+    "Python 3.14.11"
+  ],
+  "fails": {
+    "output": "Traceback (most recent call last):\n  File \"/work/fails.py\", line 6, in <module>\n    print(jsonify(total=np.int64(3), scores=np.array([1.5, 2.0])).get_data(as_text=True))\n          ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/.local/lib/python3.14/site-packages/flask/json/__init__.py\", line 170, in jsonify\n    return current_app.json.response(*args, **kwargs)  # type: ignore[return-value]\n           ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"/work/.local/lib/python3.14/site-packages/flask/json/provider.py\", line 214, in response\n    f\"{self.dumps(obj, **dump_args)}\\n\", mimetype=self.mimetype\n       ~~~~~~~~~~^^^^^^^^^^^^^^^^^^\n  File \"/work/.local/lib/python3.14/site-packages/flask/json/provider.py\", line 179, in dumps\n    return json.dumps(obj, **kwargs)\n           ~~~~~~~~~~^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.14/json/__init__.py\", line 242, in dumps\n    **kw).encode(obj)\n          ~~~~~~^^^^^\n  File \"/usr/local/lib/python3.14/json/encoder.py\", line 202, in encode\n    chunks = self.iterencode(o, _one_shot=True)\n  File \"/usr/local/lib/python3.14/json/encoder.py\", line 263, in iterencode\n    return _iterencode(o, 0)\n  File \"/work/.local/lib/python3.14/site-packages/flask/json/provider.py\", line 121, in _default\n    raise TypeError(f\"Object of type {type(o).__name__} is not JSON serializable\")\nTypeError: Object of type ndarray is not JSON serializable\nwhen serializing dict item 'scores'\n",
+    "exitCode": 1
+  },
+  "works": {
+    "output": "{\"scores\":[1.5,2.0],\"total\":3}\n\n",
+    "exitCode": 0
+  },
+  "cases": [
+    {
+      "on": "Flask 3.1.3",
+      "call": "datetime.datetime(2026, 1, 2)",
+      "result": "\"Fri, 02 Jan 2026 00:00:00 GMT\""
+    },
+    {
+      "on": "Python's json",
+      "call": "datetime.datetime(2026, 1, 2)",
+      "result": "TypeError: Object of type datetime is not JSON serializable"
+    },
+    {
+      "on": "Flask 3.1.3",
+      "call": "datetime.date(2026, 1, 2)",
+      "result": "\"Fri, 02 Jan 2026 00:00:00 GMT\""
+    },
+    {
+      "on": "Python's json",
+      "call": "datetime.date(2026, 1, 2)",
+      "result": "TypeError: Object of type date is not JSON serializable"
+    },
+    {
+      "on": "Flask 3.1.3",
+      "call": "datetime.time(9, 30)",
+      "result": "TypeError: Object of type time is not JSON serializable"
+    },
+    {
+      "on": "Python's json",
+      "call": "datetime.time(9, 30)",
+      "result": "TypeError: Object of type time is not JSON serializable"
+    },
+    {
+      "on": "Flask 3.1.3",
+      "call": "datetime.timedelta(1)",
+      "result": "TypeError: Object of type timedelta is not JSON serializable"
+    },
+    {
+      "on": "Python's json",
+      "call": "datetime.timedelta(1)",
+      "result": "TypeError: Object of type timedelta is not JSON serializable"
+    },
+    {
+      "on": "Flask 3.1.3",
+      "call": "decimal.Decimal('1.10')",
+      "result": "\"1.10\""
+    },
+    {
+      "on": "Python's json",
+      "call": "decimal.Decimal('1.10')",
+      "result": "TypeError: Object of type Decimal is not JSON serializable"
+    },
+    {
+      "on": "Flask 3.1.3",
+      "call": "uuid.UUID(int=1)",
+      "result": "\"00000000-0000-0000-0000-000000000001\""
+    },
+    {
+      "on": "Python's json",
+      "call": "uuid.UUID(int=1)",
+      "result": "TypeError: Object of type UUID is not JSON serializable"
+    },
+    {
+      "on": "Flask 3.1.3",
+      "call": "Point(1, 2), a dataclass",
+      "result": "{\"x\":1,\"y\":2}"
+    },
+    {
+      "on": "Python's json",
+      "call": "Point(1, 2), a dataclass",
+      "result": "TypeError: Object of type Point is not JSON serializable"
+    },
+    {
+      "on": "Flask 3.1.3",
+      "call": "User(), a plain class",
+      "result": "TypeError: Object of type User is not JSON serializable"
+    },
+    {
+      "on": "Python's json",
+      "call": "User(), a plain class",
+      "result": "TypeError: Object of type User is not JSON serializable"
+    },
+    {
+      "on": "Flask 3.1.3",
+      "call": "{1, 2}, a set",
+      "result": "TypeError: Object of type set is not JSON serializable"
+    },
+    {
+      "on": "Python's json",
+      "call": "{1, 2}, a set",
+      "result": "TypeError: Object of type set is not JSON serializable"
+    },
+    {
+      "on": "Flask 3.1.3",
+      "call": "b'abc'",
+      "result": "TypeError: Object of type bytes is not JSON serializable"
+    },
+    {
+      "on": "Python's json",
+      "call": "b'abc'",
+      "result": "TypeError: Object of type bytes is not JSON serializable"
+    },
+    {
+      "on": "Flask 3.1.3",
+      "call": "Color.RED, an Enum member",
+      "result": "TypeError: Object of type Color is not JSON serializable"
+    },
+    {
+      "on": "Python's json",
+      "call": "Color.RED, an Enum member",
+      "result": "TypeError: Object of type Color is not JSON serializable"
+    },
+    {
+      "on": "Flask 3.1.3",
+      "call": "pathlib.PurePosixPath('/tmp')",
+      "result": "TypeError: Object of type PurePosixPath is not JSON serializable"
+    },
+    {
+      "on": "Python's json",
+      "call": "pathlib.PurePosixPath('/tmp')",
+      "result": "TypeError: Object of type PurePosixPath is not JSON serializable"
+    },
+    {
+      "on": "Flask 3.1.3",
+      "call": "{'a': 1}.keys()",
+      "result": "TypeError: Object of type dict_keys is not JSON serializable"
+    },
+    {
+      "on": "Python's json",
+      "call": "{'a': 1}.keys()",
+      "result": "TypeError: Object of type dict_keys is not JSON serializable"
+    },
+    {
+      "on": "Flask 3.1.3",
+      "call": "np.int64(3)",
+      "result": "TypeError: Object of type int64 is not JSON serializable"
+    },
+    {
+      "on": "Python's json",
+      "call": "np.int64(3)",
+      "result": "TypeError: Object of type int64 is not JSON serializable"
+    },
+    {
+      "on": "Flask 3.1.3",
+      "call": "np.float64(1.5)",
+      "result": "1.5"
+    },
+    {
+      "on": "Python's json",
+      "call": "np.float64(1.5)",
+      "result": "1.5"
+    },
+    {
+      "on": "Flask 3.1.3",
+      "call": "np.float32(1.5)",
+      "result": "TypeError: Object of type float32 is not JSON serializable"
+    },
+    {
+      "on": "Python's json",
+      "call": "np.float32(1.5)",
+      "result": "TypeError: Object of type float32 is not JSON serializable"
+    },
+    {
+      "on": "Flask 3.1.3",
+      "call": "np.bool_(True)",
+      "result": "TypeError: Object of type bool is not JSON serializable"
+    },
+    {
+      "on": "Python's json",
+      "call": "np.bool_(True)",
+      "result": "TypeError: Object of type bool is not JSON serializable"
+    },
+    {
+      "on": "Flask 3.1.3",
+      "call": "np.array([1, 2])",
+      "result": "TypeError: Object of type ndarray is not JSON serializable"
+    },
+    {
+      "on": "Python's json",
+      "call": "np.array([1, 2])",
+      "result": "TypeError: Object of type ndarray is not JSON serializable"
+    }
+  ]
+}

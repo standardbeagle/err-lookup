@@ -1,0 +1,47 @@
+{
+  "id": "162784ad0679f674",
+  "repo": "pandas-dev/pandas",
+  "slug": "length-of-values-len-data-does-not-match-leng",
+  "errorCode": null,
+  "errorMessage": "Length of values ({len(data)}) does not match length of index ({len(index)})",
+  "messagePattern": "Length of values \\((.+?)\\) does not match length of index \\((.+?)\\)",
+  "errorType": "exception",
+  "errorClass": "ValueError",
+  "httpStatus": null,
+  "severity": "error",
+  "filePath": "pandas/core/common.py",
+  "lineNumber": 618,
+  "sourceCode": "    ------\n    object : obj with modified attribute.\n    \"\"\"\n    if condition:\n        old_value = getattr(obj, attr)\n        setattr(obj, attr, value)\n    try:\n        yield obj\n    finally:\n        if condition:\n            setattr(obj, attr, old_value)\n\n\ndef require_length_match(data: Any, index: Index) -> None:\n    \"\"\"\n    Check the length of data matches the length of the index.\n    \"\"\"\n    if len(data) != len(index):\n        raise ValueError(\n            \"Length of values \"\n            f\"({len(data)}) \"\n            \"does not match length of index \"\n            f\"({len(index)})\"\n        )\n\n\n_cython_table = {\n    builtins.sum: \"sum\",\n    builtins.max: \"max\",\n    builtins.min: \"min\",\n    np.all: \"all\",\n    np.any: \"any\",\n    np.sum: \"sum\",\n    np.nansum: \"sum\",\n    np.mean: \"mean\",\n    np.nanmean: \"mean\",\n    np.prod: \"prod\",",
+  "sourceCodeStart": 600,
+  "sourceCodeEnd": 636,
+  "githubUrl": "https://github.com/pandas-dev/pandas/blob/41ce818b760a90b0348859d58c7dadddc2c3f139/pandas/core/common.py#L600-L636",
+  "documentation": "ValueError raised by require_length_match when the number of values being assigned does not equal the number of rows in the target index. pandas requires a 1:1 positional correspondence when constructing a DataFrame from arrays/dicts or assigning columns, since there is no way to align a bare array-like to the index without labels.",
+  "triggerScenarios": "pd.DataFrame({'a': [1, 2, 3]}, index=pd.Index([0, 1])) ; df['col'] = np.array([...]) with a different length than len(df) ; df.loc[...] assignment via pd.DataFrame(values, index=...) where len(values) != len(index).",
+  "commonSituations": "Building a DataFrame from columns computed over different subsets; filtering rows from a Series but assigning it to the unfiltered frame; off-by-one after dropping or appending rows; constructing a frame from a dict where one list is a different length.",
+  "solutions": [
+    "Fix the length mismatch: make len(data) equal len(index), e.g. recompute or filter the values to match the target rows.",
+    "If the values have an index, convert to a Series and let pandas align by label instead of position (df['col'] = pd.Series(values, index=...)).",
+    "If you intentionally want mismatched data, wrap in a Series or list-of-lists with explicit index, or reindex the values with .reindex(df.index).",
+    "Check intermediate steps (dropna, groupby, filtering) that may have changed lengths of one operand but not the other."
+  ],
+  "exampleFix": "# before\ndf = pd.DataFrame({'a': [1, 2, 3]}, index=[0, 1])  # ValueError\n# after\ndf = pd.DataFrame({'a': [1, 2, 3]}, index=[0, 1, 2])",
+  "handlingStrategy": "validation",
+  "validationCode": "if len(data) != len(index):\n    raise ValueError(f'{len(data)} values vs {len(index)} rows; align first')\n# or align by label:\n# data = pd.Series(data).reindex(df.index)",
+  "typeGuard": null,
+  "tryCatchPattern": null,
+  "preventionTips": [
+    "Prefer assigning pd.Series with an index so pandas aligns by label rather than position.",
+    "Assert len(data) == len(df) before DataFrame construction or column assignment.",
+    "Recheck filtering/dropna/groupby steps that change one operand's length but not the other's."
+  ],
+  "tags": [
+    "pandas",
+    "dataframe",
+    "length-mismatch"
+  ],
+  "backgroundTag": null,
+  "analyzedSha": "41ce818b760a90b0348859d58c7dadddc2c3f139",
+  "analyzedAt": "2026-12-22T13:36:16.203Z",
+  "contentChangedAt": "2026-12-22T13:36:16.203Z",
+  "schemaVersion": 2
+}

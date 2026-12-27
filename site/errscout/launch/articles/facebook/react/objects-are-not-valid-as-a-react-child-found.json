@@ -1,0 +1,19 @@
+{
+  "project": "React",
+  "title": "Objects are not valid as a React child",
+  "description": "A plain object ended up between JSX tags. Render one of its fields, or map over it. The keys in the message tell you which object it was.",
+  "observedMessage": "Objects are not valid as a React child (found: object with keys {name, age})",
+  "match": "Objects are not valid as a React child",
+  "casesTitle": "What React will render between two tags",
+  "lead": "diff",
+  "seen": [
+    {
+      "url": "https://stackoverflow.com/questions/52428879",
+      "title": "Objects are not valid as a React child. If you meant to render a collection of children, use an array instead"
+    },
+    {
+      "url": "https://stackoverflow.com/questions/33117449",
+      "title": "Invariant Violation: Objects are not valid as a React child"
+    }
+  ]
+}

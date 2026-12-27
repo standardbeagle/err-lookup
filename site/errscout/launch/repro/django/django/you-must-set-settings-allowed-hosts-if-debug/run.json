@@ -1,0 +1,128 @@
+{
+  "ranAt": "2026-12-27T05:27:11.846Z",
+  "inputs": "33f63a537b8cd76e",
+  "versions": [
+    "Django 6.1.4",
+    "Python 3.14.11"
+  ],
+  "fails": {
+    "output": "CommandError: You must set settings.ALLOWED_HOSTS if DEBUG is False.\n",
+    "exitCode": 1
+  },
+  "works": {
+    "output": "Performing system checks...\n\nSystem check identified no issues (0 silenced).\nDecember 27, 2026 - 05:27:21\nDjango version 6.1.4, using settings None\nStarting WSGI development server at http://127.0.0.1:8000/\nQuit the server with CONTROL-C.\n\nWARNING: This is a development server. Do not use it in a production setting. Use a production WSGI or ASGI server instead.\nFor more information on production servers see: https://docs.djangoproject.com/en/6.1/howto/deployment/\n",
+    "exitCode": 0
+  },
+  "cases": [
+    {
+      "on": "Django 6.1.4",
+      "call": "DEBUG=False, ALLOWED_HOSTS=[], request for localhost",
+      "result": "400 Bad Request"
+    },
+    {
+      "on": "Django 6.1.4",
+      "call": "DEBUG=True, ALLOWED_HOSTS=[], request for localhost",
+      "result": "200 OK"
+    },
+    {
+      "on": "Django 6.1.4",
+      "call": "DEBUG=True, ALLOWED_HOSTS=[], request for app.localhost",
+      "result": "200 OK"
+    },
+    {
+      "on": "Django 6.1.4",
+      "call": "DEBUG=True, ALLOWED_HOSTS=[], request for 127.0.0.1:8000",
+      "result": "200 OK"
+    },
+    {
+      "on": "Django 6.1.4",
+      "call": "DEBUG=True, ALLOWED_HOSTS=[], request for 192.168.1.20",
+      "result": "400 Bad Request"
+    },
+    {
+      "on": "Django 6.1.4",
+      "call": "DEBUG=True, ALLOWED_HOSTS=['example.com'], request for localhost",
+      "result": "400 Bad Request"
+    },
+    {
+      "on": "Django 6.1.4",
+      "call": "DEBUG=False, ALLOWED_HOSTS=['example.com'], request for example.com",
+      "result": "200 OK"
+    },
+    {
+      "on": "Django 6.1.4",
+      "call": "DEBUG=False, ALLOWED_HOSTS=['example.com'], request for example.com:8000",
+      "result": "200 OK"
+    },
+    {
+      "on": "Django 6.1.4",
+      "call": "DEBUG=False, ALLOWED_HOSTS=['example.com'], request for www.example.com",
+      "result": "400 Bad Request"
+    },
+    {
+      "on": "Django 6.1.4",
+      "call": "DEBUG=False, ALLOWED_HOSTS=['.example.com'], request for www.example.com",
+      "result": "200 OK"
+    },
+    {
+      "on": "Django 6.1.4",
+      "call": "DEBUG=False, ALLOWED_HOSTS=['.example.com'], request for example.com",
+      "result": "200 OK"
+    },
+    {
+      "on": "Django 6.1.4",
+      "call": "DEBUG=False, ALLOWED_HOSTS=['*.example.com'], request for www.example.com",
+      "result": "400 Bad Request"
+    },
+    {
+      "on": "Django 6.1.4",
+      "call": "DEBUG=False, ALLOWED_HOSTS=['https://example.com'], request for example.com",
+      "result": "400 Bad Request"
+    },
+    {
+      "on": "Django 6.1.4",
+      "call": "DEBUG=False, ALLOWED_HOSTS=['example.com:8000'], request for example.com:8000",
+      "result": "400 Bad Request"
+    },
+    {
+      "on": "Django 6.1.4",
+      "call": "DEBUG=False, ALLOWED_HOSTS=['example.com '], request for example.com",
+      "result": "400 Bad Request"
+    },
+    {
+      "on": "Django 6.1.4",
+      "call": "DEBUG=False, ALLOWED_HOSTS=['*'], request for anything.test",
+      "result": "200 OK"
+    },
+    {
+      "on": "Django 6.1.4",
+      "call": "DEBUG=False, ALLOWED_HOSTS=[''], request for example.com",
+      "result": "400 Bad Request"
+    },
+    {
+      "on": "Django 6.1.4",
+      "call": "ALLOWED_HOSTS=[], manage.py runserver",
+      "result": "CommandError: You must set settings.ALLOWED_HOSTS if DEBUG is False."
+    },
+    {
+      "on": "Django 6.1.4",
+      "call": "ALLOWED_HOSTS=[], manage.py check --deploy",
+      "result": "?: (security.W020) ALLOWED_HOSTS must not be empty in deployment."
+    },
+    {
+      "on": "Django 6.1.4",
+      "call": "ALLOWED_HOSTS=[''], manage.py runserver",
+      "result": "server starts"
+    },
+    {
+      "on": "Django 6.1.4",
+      "call": "ALLOWED_HOSTS=[''], manage.py check --deploy",
+      "result": "exit 0, says nothing about ALLOWED_HOSTS"
+    },
+    {
+      "on": "Django 6.1.4",
+      "call": "''.split(',')",
+      "result": "['']"
+    }
+  ]
+}

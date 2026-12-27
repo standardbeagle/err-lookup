@@ -1,0 +1,83 @@
+{
+  "ranAt": "2026-12-27T05:27:06.544Z",
+  "inputs": "ed6a95c452c36613",
+  "versions": [
+    "React 19.3.1",
+    "Node.js v24.24.0"
+  ],
+  "fails": {
+    "output": "/work/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:4147\n        throw Error(\n              ^\n\nError: Too many re-renders. React limits the number of renders to prevent an infinite loop.\n    at dispatchAction (/work/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:4147:15)\n    at Menu (/work/fails.jsx:6:27)\n    at renderWithHooks (/work/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:5371:22)\n    at renderElement (/work/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:5796:23)\n    at retryNode (/work/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6772:31)\n    at performWork (/work/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:7919:19)\n    at startWork (/work/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:8807:7)\n    at renderToStringImpl (/work/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:8933:7)\n    at process.env.NODE_ENV.exports.renderToString (/work/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:10434:14)\n    at <anonymous> (/work/fails.jsx:8:13)\n\nNode.js v24.24.0\n",
+    "exitCode": 1
+  },
+  "works": {
+    "output": "<button>Menu</button>\n",
+    "exitCode": 0
+  },
+  "cases": [
+    {
+      "on": "React 19.3.1",
+      "call": "onClick={set(v + 1)}",
+      "result": "Error: Too many re-renders. React limits the number of renders to prevent an infinite loop."
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "how many times that component ran before the error",
+      "result": "26"
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "onClick={set(1)}, the same value every time",
+      "result": "Error: Too many re-renders. React limits the number of renders to prevent an infinite loop."
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "onClick={set(0)}, the value it already has",
+      "result": "Error: Too many re-renders. React limits the number of renders to prevent an infinite loop."
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "onClick={() => set(v + 1)}",
+      "result": "renders <button>0</button>"
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "onClick={set}",
+      "result": "renders <button>0</button>"
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "set(v + 1) in the component body",
+      "result": "Error: Too many re-renders. React limits the number of renders to prevent an infinite loop."
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "if (v < 3) set(v + 1) in the component body",
+      "result": "renders <b>3</b>"
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "if (v < 24) set(v + 1) in the component body",
+      "result": "renders <b>24</b>"
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "if (v < 25) set(v + 1) in the component body",
+      "result": "renders <b>25</b>"
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "set([]) in the component body",
+      "result": "Error: Too many re-renders. React limits the number of renders to prevent an infinite loop."
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "set(v + 1) inside useMemo",
+      "result": "Error: Too many re-renders. React limits the number of renders to prevent an infinite loop."
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "set(v + 1) inside useEffect; effects do not run on the server",
+      "result": "renders <b>0</b>"
+    }
+  ]
+}

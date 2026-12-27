@@ -1,0 +1,113 @@
+{
+  "ranAt": "2026-12-27T05:27:06.291Z",
+  "inputs": "e9e57dd15993778e",
+  "versions": [
+    "React 19.3.1",
+    "Node.js v24.24.0"
+  ],
+  "fails": {
+    "output": "/work/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6829\n          throw Error(\n                ^\n\nError: Objects are not valid as a React child (found: object with keys {name, age}). If you meant to render a collection of children, use an array instead.\n    at retryNode (/work/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6829:17)\n    at renderNodeDestructive (/work/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6717:11)\n    at renderNode (/work/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:7268:18)\n    at renderElement (/work/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:5917:18)\n    at retryNode (/work/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6772:31)\n    at performWork (/work/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:7919:19)\n    at startWork (/work/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:8807:7)\n    at renderToStringImpl (/work/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:8933:7)\n    at process.env.NODE_ENV.exports.renderToString (/work/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:10434:14)\n    at <anonymous> (/work/fails.jsx:4:13)\n\nNode.js v24.24.0\n",
+    "exitCode": 1
+  },
+  "works": {
+    "output": "<p>Ada</p>\n",
+    "exitCode": 0
+  },
+  "cases": [
+    {
+      "on": "React 19.3.1",
+      "call": "<p>{user}</p>",
+      "result": "Error: Objects are not valid as a React child (found: object with keys {name, age}). If you meant to render a collection of children, use an array instead."
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "<p>{{ name }}</p>, one pair of braces too many",
+      "result": "Error: Objects are not valid as a React child (found: object with keys {name}). If you meant to render a collection of children, use an array instead."
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "<p>{new Date(0)}</p>",
+      "result": "Error: Objects are not valid as a React child (found: [object Date]). If you meant to render a collection of children, use an array instead."
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "<p>{new Date(0).toISOString()}</p>",
+      "result": "renders <p>1970-01-01T00:00:00.000Z</p>"
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "<p>{new Error('no network')}</p>",
+      "result": "Error: Objects are not valid as a React child (found: [object Error]). If you meant to render a collection of children, use an array instead."
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "<p>{new Error('no network').message}</p>",
+      "result": "renders <p>no network</p>"
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "<p>{[user]}</p>",
+      "result": "Error: Objects are not valid as a React child (found: object with keys {name, age}). If you meant to render a collection of children, use an array instead."
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "<p>{['a', 'b']}</p>",
+      "result": "renders <p>a<!-- -->b</p>"
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "<p>{new Set(['a', 'b'])}</p>",
+      "result": "renders <p>a<!-- -->b</p>"
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "<p>{new Map([['a', 1]])}</p>",
+      "result": "renders <p>a<!-- -->1</p>"
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "<p>{JSON.stringify(user)}</p>",
+      "result": "renders <p>{&quot;name&quot;:&quot;Ada&quot;,&quot;age&quot;:36}</p>"
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "<p>{{}}</p>, an empty object",
+      "result": "Error: Objects are not valid as a React child (found: object with keys {}). If you meant to render a collection of children, use an array instead."
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "<p>{/ab/}</p>, a regular expression",
+      "result": "Error: Objects are not valid as a React child (found: [object RegExp]). If you meant to render a collection of children, use an array instead."
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "<p>{() => 1}</p>, a function",
+      "result": "renders <p></p>"
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "<p>{true}</p>",
+      "result": "renders <p></p>"
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "<p>{null}</p>",
+      "result": "renders <p></p>"
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "<p>{10n}</p>",
+      "result": "renders <p>10</p>"
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "function Greeting(name), props not taken apart, used as <Greeting name=\"Ada\" />",
+      "result": "Error: Objects are not valid as a React child (found: object with keys {name}). If you meant to render a collection of children, use an array instead."
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "an async function component",
+      "result": "Error: A component suspended while responding to synchronous input. This will cause the UI to be replaced with a loading indicator. To fix, updates that suspend should be wrapped with startTransition."
+    }
+  ]
+}

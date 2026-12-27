@@ -1,0 +1,19 @@
+{
+  "project": "pandas",
+  "title": "ValueError: Length of values does not match length of index",
+  "description": "The list or array you assigned has a different number of items than the frame has rows. Which fix is right depends on what the values are.",
+  "observedMessage": "Length of values (2) does not match length of index (3)",
+  "match": "Length of values",
+  "casesTitle": "What fits in a frame of three rows",
+  "lead": "table",
+  "seen": [
+    {
+      "url": "https://stackoverflow.com/questions/42382263",
+      "title": "ValueError: Length of values does not match length of index | Pandas DataFrame.unique()"
+    },
+    {
+      "url": "https://stackoverflow.com/questions/17091769",
+      "title": "Python pandas: fill a dataframe row by row"
+    }
+  ]
+}

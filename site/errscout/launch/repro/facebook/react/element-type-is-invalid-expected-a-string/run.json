@@ -1,0 +1,98 @@
+{
+  "ranAt": "2026-12-27T05:27:06.738Z",
+  "inputs": "21bb3d3197457143",
+  "versions": [
+    "React 19.3.1",
+    "Node.js v24.24.0"
+  ],
+  "fails": {
+    "output": "/work/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6446\n        throw Error(\n              ^\n\nError: Element type is invalid: expected a string (for built-in components) or a class/function (for composite components) but got: undefined. You likely forgot to export your component from the file it's defined in, or you might have mixed up default and named imports.\n    at renderElement (/work/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6446:15)\n    at retryNode (/work/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:6772:31)\n    at performWork (/work/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:7919:19)\n    at startWork (/work/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:8807:7)\n    at renderToStringImpl (/work/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:8933:7)\n    at process.env.NODE_ENV.exports.renderToString (/work/node_modules/react-dom/cjs/react-dom-server-legacy.node.development.js:10434:14)\n    at <anonymous> (/work/fails.jsx:5:13)\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.24.0\n",
+    "exitCode": 1
+  },
+  "works": {
+    "output": "<button>Save</button>\n",
+    "exitCode": 0
+  },
+  "cases": [
+    {
+      "on": "React 19.3.1",
+      "call": "ui.default, from a file without a default export",
+      "result": "Error: Element type is invalid: expected a string (for built-in components) or a class/function (for composite components) but got: undefined. You likely forgot to export your component from the file it's defined in, or you might have mixed up default and named imports."
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "ui.Buton, a misspelled name",
+      "result": "Error: Element type is invalid: expected a string (for built-in components) or a class/function (for composite components) but got: undefined. You likely forgot to export your component from the file it's defined in, or you might have mixed up default and named imports."
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "ui, the whole module",
+      "result": "Error: Element type is invalid: expected a string (for built-in components) or a class/function (for composite components) but got: object."
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "ui.Button",
+      "result": "renders <button>Save</button>"
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "null",
+      "result": "Error: Element type is invalid: expected a string (for built-in components) or a class/function (for composite components) but got: null."
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "{ Button }, an object holding the component",
+      "result": "Error: Element type is invalid: expected a string (for built-in components) or a class/function (for composite components) but got: object."
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "<Button />, an element and not the component",
+      "result": "Error: Element type is invalid: expected a string (for built-in components) or a class/function (for composite components) but got: object."
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "a number, 5",
+      "result": "Error: Element type is invalid: expected a string (for built-in components) or a class/function (for composite components) but got: number."
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "true",
+      "result": "Error: Element type is invalid: expected a string (for built-in components) or a class/function (for composite components) but got: boolean."
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "[Button], an array",
+      "result": "Error: Element type is invalid: expected a string (for built-in components) or a class/function (for composite components) but got: object."
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "'' , an empty string",
+      "result": "Error: Invalid tag: "
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "'button', a string",
+      "result": "renders <button></button>"
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "React.memo(Button)",
+      "result": "renders <button>Save</button>"
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "React.memo(undefined)",
+      "result": "Error: Element type is invalid: expected a string (for built-in components) or a class/function (for composite components) but got: undefined. You likely forgot to export your component from the file it's defined in, or you might have mixed up default and named imports."
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "import(\"./Button.jsx\"), a promise",
+      "result": "Error: Element type is invalid: expected a string (for built-in components) or a class/function (for composite components) but got: object. You likely forgot to export your component from the file it's defined in, or you might have mixed up default and named imports."
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "<Page />, where Page renders an undefined Icon",
+      "result": "Error: Element type is invalid: expected a string (for built-in components) or a class/function (for composite components) but got: undefined. You likely forgot to export your component from the file it's defined in, or you might have mixed up default and named imports."
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "ranAt": "2026-12-27T05:25:18.429Z",
+  "inputs": "dbab50d27bac6714",
+  "versions": [
+    "Mongoose 9.13.6",
+    "Node.js v24.24.0"
+  ],
+  "fails": {
+    "output": "CastError: Cast to ObjectId failed for value \"new\" (type string) at path \"_id\" for model \"User\"\n",
+    "exitCode": 1
+  },
+  "works": {
+    "output": "404: no such user\n",
+    "exitCode": 0
+  },
+  "cases": [
+    {
+      "on": "Mongoose 9.13.6",
+      "call": "User.findById('64b7f3a2c9e77a0012345678'), 24 hex characters, no such user",
+      "result": "no error: null"
+    },
+    {
+      "on": "Mongoose 9.13.6",
+      "call": "User.findById('64b7f3a2c9e77a0012345678 '), a space at the end",
+      "result": "CastError: Cast to ObjectId failed for value \"64b7f3a2c9e77a0012345678 \" (type string) at path \"_id\" for model \"User\""
+    },
+    {
+      "on": "Mongoose 9.13.6",
+      "call": "User.findById(':64b7f3a2c9e77a0012345678'), a colon typed into the URL",
+      "result": "CastError: Cast to ObjectId failed for value \":64b7f3a2c9e77a0012345678\" (type string) at path \"_id\" for model \"User\""
+    },
+    {
+      "on": "Mongoose 9.13.6",
+      "call": "User.findById('undefined')",
+      "result": "CastError: Cast to ObjectId failed for value \"undefined\" (type string) at path \"_id\" for model \"User\""
+    },
+    {
+      "on": "Mongoose 9.13.6",
+      "call": "User.findById(undefined)",
+      "result": "no error: null"
+    },
+    {
+      "on": "Mongoose 9.13.6",
+      "call": "User.findById(null)",
+      "result": "no error: null"
+    },
+    {
+      "on": "Mongoose 9.13.6",
+      "call": "User.findById('')",
+      "result": "CastError: Cast to ObjectId failed for value \"\" (type string) at path \"_id\" for model \"User\""
+    },
+    {
+      "on": "Mongoose 9.13.6",
+      "call": "User.findById('123')",
+      "result": "CastError: Cast to ObjectId failed for value \"123\" (type string) at path \"_id\" for model \"User\""
+    },
+    {
+      "on": "Mongoose 9.13.6",
+      "call": "User.findById(123)",
+      "result": "CastError: Cast to ObjectId failed for value \"123\" (type number) at path \"_id\" for model \"User\""
+    },
+    {
+      "on": "Mongoose 9.13.6",
+      "call": "User.findById('hello world!'), 12 characters",
+      "result": "CastError: Cast to ObjectId failed for value \"hello world!\" (type string) at path \"_id\" for model \"User\""
+    },
+    {
+      "on": "Mongoose 9.13.6",
+      "call": "User.findById({ id: '64b7f3a2c9e77a0012345678' })",
+      "result": "CastError: Cast to ObjectId failed for value \"{ id: '64b7f3a2c9e77a0012345678' }\" (type Object) at path \"_id\" for model \"User\""
+    },
+    {
+      "on": "Mongoose 9.13.6",
+      "call": "User.findById({ _id: '64b7f3a2c9e77a0012345678' })",
+      "result": "no error: null"
+    },
+    {
+      "on": "Mongoose 9.13.6",
+      "call": "User.findOne({ team: 'red' })",
+      "result": "CastError: Cast to ObjectId failed for value \"red\" (type string) at path \"team\" for model \"User\""
+    },
+    {
+      "on": "Mongoose 9.13.6",
+      "call": "new User({ team: 'red' }).save()",
+      "result": "ValidationError: User validation failed: team: Cast to ObjectId failed for value \"red\" (type string) at path \"team\" for model \"User\""
+    },
+    {
+      "on": "Mongoose 9.13.6",
+      "call": "mongoose.isValidObjectId('hello world!')",
+      "result": "no error: false"
+    },
+    {
+      "on": "Mongoose 9.13.6",
+      "call": "mongoose.isObjectIdOrHexString('hello world!')",
+      "result": "no error: false"
+    },
+    {
+      "on": "Mongoose 9.13.6",
+      "call": "mongoose.isValidObjectId('123')",
+      "result": "no error: false"
+    },
+    {
+      "on": "Mongoose 9.13.6",
+      "call": "mongoose.isObjectIdOrHexString('123')",
+      "result": "no error: false"
+    },
+    {
+      "on": "Mongoose 9.13.6",
+      "call": "mongoose.isValidObjectId('64b7f3a2c9e77a0012345678')",
+      "result": "no error: true"
+    },
+    {
+      "on": "Mongoose 9.13.6",
+      "call": "mongoose.isObjectIdOrHexString('64b7f3a2c9e77a0012345678')",
+      "result": "no error: true"
+    },
+    {
+      "on": "Mongoose 9.13.6",
+      "call": "mongoose.isValidObjectId(123)",
+      "result": "no error: false"
+    }
+  ]
+}

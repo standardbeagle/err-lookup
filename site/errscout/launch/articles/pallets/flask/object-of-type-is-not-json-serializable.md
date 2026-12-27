@@ -1,0 +1,5 @@
+You're handing `jsonify` a value it can't turn into JSON, so it quits on you. Convert the value before it reaches `jsonify`: call `.tolist()` for a NumPy array, `.item()` for a single NumPy number, `list()` for a set, `.decode()` for bytes, or build a dict of the fields you want for an object of your own. The error message itself names the type.
+
+JSON only covers text, numbers, true and false, null, lists, and objects. Flask adds dates, `Decimal`, `UUID`, and dataclasses on top of what Python's `json` can write, and anything else stops with this error. In the script we ran, the array is what actually fails, and the line right under the message says which key: `when serializing dict item 'scores'`.
+
+We also ran a few other types through it. `jsonify` writes a `Decimal` as a string, `"1.10"`, so the other side has to turn it back into a number. With NumPy numbers, `np.float64` passes right through, while `np.float32` and `np.int64` don't. A `datetime` works in `jsonify` and fails in Python's own `json.dumps` with the same message, so if a date is what fails, go look for a `json.dumps`.

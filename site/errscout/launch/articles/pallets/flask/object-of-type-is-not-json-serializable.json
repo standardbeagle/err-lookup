@@ -1,0 +1,19 @@
+{
+  "project": "Flask",
+  "title": "TypeError: Object of type is not JSON serializable",
+  "description": "jsonify was given a type it cannot write. Flask handles dates, Decimal, UUID and dataclasses; NumPy values, sets and your own classes need converting.",
+  "observedMessage": "Object of type ndarray is not JSON serializable",
+  "match": "is not JSON serializable",
+  "casesTitle": "What Flask's jsonify and Python's json can write",
+  "lead": "table",
+  "seen": [
+    {
+      "url": "https://stackoverflow.com/questions/50916422",
+      "title": "Python - TypeError: Object of type 'int64' is not JSON serializable"
+    },
+    {
+      "url": "https://stackoverflow.com/questions/44682018",
+      "title": "TypeError: Object of type 'bytes' is not JSON serializable"
+    }
+  ]
+}

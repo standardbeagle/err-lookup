@@ -1,0 +1,119 @@
+{
+  "ranAt": "2026-12-27T05:32:03.663Z",
+  "inputs": "578a014308540989",
+  "versions": [
+    "pandas 3.1.2",
+    "NumPy 2.5.5",
+    "Python 3.14.11"
+  ],
+  "fails": {
+    "output": "Traceback (most recent call last):\n  File \"/work/fails.py\", line 4, in <module>\n    df['qty'] = df['qty'].apply(int)\n                ~~~~~~~~~~~~~~~^^^^^\n  File \"/work/.local/lib/python3.14/site-packages/pandas/core/series.py\", line 5578, in apply\n    ).apply()\n      ~~~~~^^\n  File \"/work/.local/lib/python3.14/site-packages/pandas/core/apply.py\", line 1749, in apply\n    return self.apply_standard()\n           ~~~~~~~~~~~~~~~~~~~^^\n  File \"/work/.local/lib/python3.14/site-packages/pandas/core/apply.py\", line 1807, in apply_standard\n    mapped = obj._map_values(mapper=curried)\n  File \"/work/.local/lib/python3.14/site-packages/pandas/core/base.py\", line 1078, in _map_values\n    return algorithms.map_array(arr, mapper, na_action=na_action)\n           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/.local/lib/python3.14/site-packages/pandas/core/algorithms.py\", line 2007, in map_array\n    return lib.map_infer(values, mapper)\n           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^\n  File \"pandas/_libs/lib.pyx\", line 3390, in pandas._libs.lib.map_infer\nValueError: cannot convert float NaN to integer\n",
+    "exitCode": 1
+  },
+  "works": {
+    "output": "    qty\n0     3\n1  <NA>\n2     5\n",
+    "exitCode": 0
+  },
+  "cases": [
+    {
+      "on": "pandas 3.1.2",
+      "call": "pd.Series([3, None, 5]).dtype",
+      "result": "no error: 'float64'"
+    },
+    {
+      "on": "pandas 3.1.2",
+      "call": "int(float('nan'))",
+      "result": "ValueError: cannot convert float NaN to integer"
+    },
+    {
+      "on": "pandas 3.1.2",
+      "call": "round(float('nan'))",
+      "result": "ValueError: cannot convert float NaN to integer"
+    },
+    {
+      "on": "pandas 3.1.2",
+      "call": "math.floor(float('nan'))",
+      "result": "ValueError: cannot convert float NaN to integer"
+    },
+    {
+      "on": "pandas 3.1.2",
+      "call": "int(float('inf'))",
+      "result": "OverflowError: cannot convert float infinity to integer"
+    },
+    {
+      "on": "pandas 3.1.2",
+      "call": "int(pd.NA)",
+      "result": "TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NAType'"
+    },
+    {
+      "on": "pandas 3.1.2",
+      "call": "s.apply(int)",
+      "result": "ValueError: cannot convert float NaN to integer"
+    },
+    {
+      "on": "pandas 3.1.2",
+      "call": "s.map(int, na_action='ignore')",
+      "result": "no error: [3.0, nan, 5.0]"
+    },
+    {
+      "on": "pandas 3.1.2",
+      "call": "s.astype(int)",
+      "result": "IntCastingNaNError: Cannot convert non-finite values (NA or inf) to integer. Replace or remove non-finite values or cast to an integer type that supports these values (e.g. 'Int64')"
+    },
+    {
+      "on": "pandas 3.1.2",
+      "call": "s.astype('Int64')",
+      "result": "no error: [3, <NA>, 5]"
+    },
+    {
+      "on": "pandas 3.1.2",
+      "call": "s.fillna(0).astype(int)",
+      "result": "no error: [3, 0, 5]"
+    },
+    {
+      "on": "pandas 3.1.2",
+      "call": "s.dropna().astype(int)",
+      "result": "no error: [3, 5]"
+    },
+    {
+      "on": "pandas 3.1.2",
+      "call": "pd.Series([3.5, None]).astype('Int64')",
+      "result": "TypeError: cannot safely cast non-equivalent object to int64"
+    },
+    {
+      "on": "pandas 3.1.2",
+      "call": "pd.Series([3.5, None]).round().astype('Int64')",
+      "result": "no error: [4, <NA>]"
+    },
+    {
+      "on": "pandas 3.1.2",
+      "call": "pd.Series(['3', '', '5']).astype(int)",
+      "result": "ValueError: invalid literal for int() with base 10: ''"
+    },
+    {
+      "on": "pandas 3.1.2",
+      "call": "pd.to_numeric(pd.Series(['3', '', '5'])).astype('Int64')",
+      "result": "no error: [3, <NA>, 5]"
+    },
+    {
+      "on": "pandas 3.1.2",
+      "call": "dtype of qty after a left merge with one unmatched row",
+      "result": "no error: 'float64'"
+    },
+    {
+      "on": "pandas 3.1.2",
+      "call": "dtype of qty before that merge",
+      "result": "no error: 'int64'"
+    },
+    {
+      "on": "pandas 3.1.2",
+      "call": "np.array([1.0, np.nan]).astype(int)[1] == np.iinfo(int).min",
+      "result": "no error: True"
+    },
+    {
+      "on": "pandas 3.1.2",
+      "call": "the warnings that conversion prints",
+      "result": "no error: ['RuntimeWarning: invalid value encountered in cast']"
+    }
+  ]
+}

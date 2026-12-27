@@ -1,0 +1,19 @@
+{
+  "image": "node:24-slim",
+  "install": "npm install react@19.3.1 react-dom@19.3.1 tsx",
+  "versions": "node -p '\"React \"+require(\"react\").version+\"\\nNode.js \"+process.version'",
+  "fails": {
+    "file": "fails.jsx",
+    "command": "npx tsx fails.jsx"
+  },
+  "works": {
+    "file": "works.jsx",
+    "command": "npx tsx works.jsx"
+  },
+  "cases": {
+    "file": "cases.jsx",
+    "command": "npx tsx cases.jsx"
+  },
+  "note": "The scripts render to a string with react-dom/server, so no browser is needed. tsx is only there to run JSX.",
+  "notTested": "React 18, React Native, bundlers that report a missing export at build time"
+}

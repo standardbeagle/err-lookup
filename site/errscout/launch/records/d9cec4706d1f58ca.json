@@ -1,0 +1,47 @@
+{
+  "id": "d9cec4706d1f58ca",
+  "repo": "django/django",
+  "slug": "you-must-set-settings-allowed-hosts-if-debug-is-fa",
+  "errorCode": null,
+  "errorMessage": "You must set settings.ALLOWED_HOSTS if DEBUG is False.",
+  "messagePattern": "You must set settings\\.ALLOWED_HOSTS if DEBUG is False\\.",
+  "errorType": "console",
+  "errorClass": "CommandError",
+  "httpStatus": null,
+  "severity": "error",
+  "filePath": "django/core/management/commands/runserver.py",
+  "lineNumber": 81,
+  "sourceCode": "    def execute(self, *args, **options):\n        if options[\"no_color\"]:\n            # We rely on the environment because it's currently the only\n            # way to reach WSGIRequestHandler. This seems an acceptable\n            # compromise considering `runserver` runs indefinitely.\n            os.environ[\"DJANGO_COLORS\"] = \"nocolor\"\n        super().execute(*args, **options)\n\n    def get_handler(self, *args, **options):\n        \"\"\"Return the default WSGI handler for the runner.\"\"\"\n        return get_internal_wsgi_application()\n\n    def get_check_kwargs(self, options):\n        \"\"\"Validation is called explicitly each time the server reloads.\"\"\"\n        return {\"tags\": set()}\n\n    def handle(self, *args, **options):\n        if not settings.DEBUG and not settings.ALLOWED_HOSTS:\n            raise CommandError(\"You must set settings.ALLOWED_HOSTS if DEBUG is False.\")\n\n        self.use_ipv6 = options[\"use_ipv6\"]\n        if self.use_ipv6 and not socket.has_ipv6:\n            raise CommandError(\"Your Python does not support IPv6.\")\n        self._raw_ipv6 = False\n        if not options[\"addrport\"]:\n            self.addr = \"\"\n            self.port = self.default_port\n        else:\n            m = re.match(naiveip_re, options[\"addrport\"])\n            if m is None:\n                raise CommandError(\n                    '\"%s\" is not a valid port number '\n                    \"or address:port pair.\" % options[\"addrport\"]\n                )\n            self.addr, _ipv4, _ipv6, _fqdn, self.port = m.groups()\n            if not self.port.isdigit():\n                raise CommandError(\"%r is not a valid port number.\" % self.port)",
+  "sourceCodeStart": 63,
+  "sourceCodeEnd": 99,
+  "githubUrl": "https://github.com/django/django/blob/bb4be85f88aa6535bcebf2cf2f7ea5661d8b45b5/django/core/management/commands/runserver.py#L63-L99",
+  "documentation": "`runserver` refuses to start when DEBUG is False and settings.ALLOWED_HOSTS is empty. With DEBUG off, Django requires an explicit host allowlist to prevent HTTP Host-header attacks, so the command raises CommandError before binding the socket.",
+  "triggerScenarios": "Running `manage.py runserver` with settings.DEBUG = False and ALLOWED_HOSTS = [] in settings, in RunserverCommand.handle at django/core/management/commands/runserver.py:81.",
+  "commonSituations": "Deploying with DEBUG=False but testing locally with runserver; production-like settings files that never populated ALLOWED_HOSTS; splitting settings into base/local/prod modules where runserver picks the prod module.",
+  "solutions": [
+    "Add your host(s) to settings.ALLOWED_HOSTS, e.g. ALLOWED_HOSTS = ['localhost', '127.0.0.1']",
+    "If developing, set settings.DEBUG = True (and keep ALLOWED_HOSTS sane) only in local settings",
+    "For deployment, use a real WSGI/ASGI server instead of runserver, but still set ALLOWED_HOSTS"
+  ],
+  "exampleFix": "// before\nDEBUG = False\nALLOWED_HOSTS = []\n// after\nDEBUG = False\nALLOWED_HOSTS = ['localhost', '127.0.0.1', 'myhost.example.com']",
+  "handlingStrategy": "validation",
+  "validationCode": "from django.conf import settings\nif not settings.DEBUG and not settings.ALLOWED_HOSTS:\n    raise SystemExit('Set ALLOWED_HOSTS before running with DEBUG=False')",
+  "typeGuard": null,
+  "tryCatchPattern": null,
+  "preventionTips": [
+    "Always define ALLOWED_HOSTS in base settings, even locally",
+    "Include 'localhost' and '127.0.0.1' for dev environments",
+    "Never ship settings with DEBUG=False and an empty ALLOWED_HOSTS; validate in CI"
+  ],
+  "tags": [
+    "django",
+    "settings",
+    "runserver",
+    "security"
+  ],
+  "backgroundTag": null,
+  "analyzedSha": "bb4be85f88aa6535bcebf2cf2f7ea5661d8b45b5",
+  "analyzedAt": "2026-12-23T15:46:56.545Z",
+  "contentChangedAt": "2026-12-23T15:46:56.545Z",
+  "schemaVersion": 2
+}

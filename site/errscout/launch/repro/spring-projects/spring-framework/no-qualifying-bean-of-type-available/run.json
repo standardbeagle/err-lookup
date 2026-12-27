@@ -1,0 +1,88 @@
+{
+  "ranAt": "2026-12-27T05:27:30.642Z",
+  "inputs": "649d7a1febdf46bb",
+  "versions": [
+    "Spring Framework 7.1.1",
+    "Java 21.0.13.1"
+  ],
+  "fails": {
+    "output": "Exception in thread \"main\" org.springframework.beans.factory.NoSuchBeanDefinitionException: No qualifying bean of type 'com.example.mail.Mailer' available\n\tat org.springframework.beans.factory.support.DefaultListableBeanFactory.getBean(DefaultListableBeanFactory.java:375)\n\tat org.springframework.beans.factory.support.DefaultListableBeanFactory.getBean(DefaultListableBeanFactory.java:366)\n\tat org.springframework.context.support.AbstractApplicationContext.getBean(AbstractApplicationContext.java:1313)\n\tat com.example.app.App.main(App.java:13)\n",
+    "exitCode": 1
+  },
+  "works": {
+    "output": "sent\n",
+    "exitCode": 0
+  },
+  "cases": [
+    {
+      "on": "Spring 7.1.1",
+      "call": "constructor needs Mail, nothing registered",
+      "result": "NoSuchBeanDefinitionException: No qualifying bean of type 'Cases$Mail' available: expected at least 1 bean which qualifies as autowire candidate. Dependency annotations: {}"
+    },
+    {
+      "on": "Spring 7.1.1",
+      "call": "@Autowired field needs Mail, nothing registered",
+      "result": "NoSuchBeanDefinitionException: No qualifying bean of type 'Cases$Mail' available: expected at least 1 bean which qualifies as autowire candidate. Dependency annotations: {@org.springframework.beans.factory.annotation.Autowired(required=true)}"
+    },
+    {
+      "on": "Spring 7.1.1",
+      "call": "the implementation has @Component",
+      "result": "starts"
+    },
+    {
+      "on": "Spring 7.1.1",
+      "call": "a @Bean method returns it",
+      "result": "starts"
+    },
+    {
+      "on": "Spring 7.1.1",
+      "call": "a @Configuration method without @Bean returns it",
+      "result": "NoSuchBeanDefinitionException: No qualifying bean of type 'Cases$Mail' available: expected at least 1 bean which qualifies as autowire candidate. Dependency annotations: {}"
+    },
+    {
+      "on": "Spring 7.1.1",
+      "call": "the implementation has @Profile(\"prod\"), no profile active",
+      "result": "NoSuchBeanDefinitionException: No qualifying bean of type 'Cases$Mail' available: expected at least 1 bean which qualifies as autowire candidate. Dependency annotations: {}"
+    },
+    {
+      "on": "Spring 7.1.1",
+      "call": "the implementation has @Profile(\"prod\"), prod active",
+      "result": "starts"
+    },
+    {
+      "on": "Spring 7.1.1",
+      "call": "two implementations",
+      "result": "NoUniqueBeanDefinitionException: No qualifying bean of type 'Cases$Mail' available: expected single matching bean but found 2: cases.Smtp,cases.Fake"
+    },
+    {
+      "on": "Spring 7.1.1",
+      "call": "two implementations, one with @Primary",
+      "result": "starts"
+    },
+    {
+      "on": "Spring 7.1.1",
+      "call": "two implementations, @Qualifier naming one that isn't there",
+      "result": "NoSuchBeanDefinitionException: No qualifying bean of type 'Cases$Mail' available: expected at least 1 bean which qualifies as autowire candidate. Dependency annotations: {@org.springframework.beans.factory.annotation.Qualifier(\"smtp\")}"
+    },
+    {
+      "on": "Spring 7.1.1",
+      "call": "@Autowired(required = false), nothing registered",
+      "result": "starts"
+    },
+    {
+      "on": "Spring 7.1.1",
+      "call": "ObjectProvider<Mail>, nothing registered",
+      "result": "starts"
+    },
+    {
+      "on": "Spring 7.1.1",
+      "call": "List<Mail>, nothing registered",
+      "result": "starts"
+    },
+    {
+      "on": "Spring 7.1.1",
+      "call": "List<Mail>, two implementations",
+      "result": "starts"
+    }
+  ]
+}

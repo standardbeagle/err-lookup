@@ -1,0 +1,14 @@
+{
+  "project": "pandas",
+  "title": "ValueError: cannot convert float NaN to integer",
+  "description": "A missing value reached int(). Use the nullable Int64 type to keep the gap, or fill or drop the missing rows first.",
+  "observedMessage": "cannot convert float NaN to integer",
+  "casesTitle": "What each conversion does with a missing value",
+  "lead": "diff",
+  "seen": [
+    {
+      "url": "https://stackoverflow.com/questions/47333227",
+      "title": "Pandas: ValueError: cannot convert float NaN to integer"
+    }
+  ]
+}
