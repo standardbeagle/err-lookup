@@ -3,6 +3,12 @@
   "title": "ClientClosedError: The client is closed",
   "description": "The client isn't open when you use it: you never called connect(), you already closed it, or it stopped reconnecting.",
   "observedMessage": "The client is closed",
+  "means": "Your command was never sent, because the client isn't open. The error carries nothing more than those four words: not which command it was, and not whether you never connected, closed the client yourself, or it gave up.",
+  "shown": {
+    "text": "ClientClosedError: The client is closed\n    at RedisSocket.disconnect (…/@node-redis/client/dist/lib/client/socket.js:62:19)\n    at Commander.disconnect (…/@node-redis/client/dist/lib/client/index.js:279:64)\n    at stop (…/test-redis/index.js:6:16)",
+    "url": "https://github.com/redis/node-redis/issues/1756",
+    "from": "node-redis issue 1756, folders shortened"
+  },
   "seen": [
     {
       "url": "https://stackoverflow.com/questions/70185436",

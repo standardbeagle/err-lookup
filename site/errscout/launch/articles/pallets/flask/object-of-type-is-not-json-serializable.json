@@ -3,6 +3,7 @@
   "title": "TypeError: Object of type … is not JSON serializable",
   "description": "jsonify or json.dumps was given a type it cannot write, such as a NumPy array, a set or your own class. Convert the value first.",
   "observedMessage": "Object of type ndarray is not JSON serializable",
+  "means": "\"Serializable\" means it can be written as JSON, which only has text, numbers, true and false, null, lists and objects. Something you're returning is of another type. The message names the type, and Python 3.14 adds the key it was under.",
   "match": "is not JSON serializable",
   "casesTitle": "What Flask's jsonify and Python's json can write",
   "lead": "table",

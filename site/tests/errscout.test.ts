@@ -41,7 +41,7 @@ function seed(dir: string): ManifestEntry[] {
     m.updatedAt = "2026-12-26T10:00:00.000Z";
     if (status === "published") m.publishedAt = m.updatedAt;
     write(join(dir, "articles", `${slug}.json`), {
-      project: "Kit", title: slug === "solo/lib/four" ? `ToolError: fix ${slug}` : `Fix ${slug}`, description: "What to do.", observedMessage: `boom </script><b> ${slug}`,
+      project: "Kit", title: slug === "solo/lib/four" ? `ToolError: fix ${slug}` : `Fix ${slug}`, description: "What to do.", observedMessage: `boom </script><b> ${slug}`, means: "It means the flag is missing.",
       seen: [{ url: "https://github.com/acme/kit/issues/7", title: `Someone hit ${slug}` }],
       lead: (["code", "diff", "table"] as const)[i % 3],
     });
@@ -103,7 +103,7 @@ describe("built site", () => {
 
   it("shows the code and output of the run as they are", () => {
     const text = page("solo/lib/four").replace(/<[^>]*>/g, "\n");
-    for (const want of ["tool --flag", "fixture", "Tool 1.2.3", "This error", "docker run --rm -it", "install tool", "Someone hit solo/lib/four"]) expect(text).toContain(want);
+    for (const want of ["tool --flag", "fixture", "Tool 1.2.3", "This error", "docker run --rm -it", "install tool", "Someone hit solo/lib/four", "It means the flag is missing."]) expect(text).toContain(want);
   });
 
   it("says in the table what differs between two matches, and only then", () => {
@@ -205,7 +205,7 @@ describe("manifest rules", () => {
     const { dir, m, save } = fresh();
     const slug = m[5]!.slug, commit = "a".repeat(40);
     const cause = { title: "No flag", why: "It was missing.", fails: "tool", works: "tool --flag", source: { url: `https://github.com/solo/lib/blob/${commit}/src/a.ts#L3`, text: "a.ts, line 3" } };
-    const article = { project: "Kit", title: "Fix six", description: "What to do.", observedMessage: "boom", read: { version: "Kit 1", commit, at: "2026-12-27", language: "Other" }, causes: [cause, cause] };
+    const article = { project: "Kit", title: "Fix six", description: "What to do.", observedMessage: "boom", means: "No flag.", shown: { text: "Error: boom", url: "https://github.com/solo/lib/issues/1", from: "issue 1" }, read: { version: "Kit 1", commit, at: "2026-12-27", language: "Other" }, causes: [cause, cause] };
     const problems = (change: object, text = "Pass `--flag`.\n"): string => {
       write(join(dir, "articles", `${slug}.json`), { ...article, ...change });
       write(join(dir, "articles", `${slug}.md`), text);
@@ -215,6 +215,8 @@ describe("manifest rules", () => {
     expect(problems({})).toBe("");
     expect(problems({ causes: [cause] })).toMatch(/two to four causes/);
     expect(problems({ causes: [cause, { ...cause, source: { ...cause.source, url: "https://github.com/solo/lib/blob/main/src/a.ts#L3" } }] })).toMatch(/at the commit that was read/);
+    expect(problems({ shown: undefined })).toMatch(/shown needs the error/);
+    expect(problems({ means: "" })).toMatch(/no means/);
     expect(problems({}, "We ran it with `--flag`.\n")).toMatch(/says "We ran", but nothing/);
   });
   const editRun = (dir: string, m: ManifestEntry, change: (r: Run) => void): void => {
@@ -246,7 +248,7 @@ describe("manifest rules", () => {
   it("advises on shared headings and backticks in a title, and does not refuse them", () => {
     const { dir, m, save } = fresh();
     for (const i of [0, 1]) write(join(dir, "articles", `${m[i]!.slug}.md`), "Do this.\n\n## Why it happens\n\nBecause.\n");
-    write(join(dir, "articles", `${m[2]!.slug}.json`), { project: "Kit", title: "Fix `x`", description: "d", observedMessage: `boom </script><b> ${m[2]!.slug}`, seen: [{ url: "https://stackoverflow.com/questions/1", title: "q" }] });
+    write(join(dir, "articles", `${m[2]!.slug}.json`), { project: "Kit", title: "Fix `x`", description: "d", means: "m", observedMessage: `boom </script><b> ${m[2]!.slug}`, seen: [{ url: "https://stackoverflow.com/questions/1", title: "q" }] });
     for (const x of m.slice(0, 3)) x.contentHash = contentHash(dir, x);
     save();
     expect(manifestProblems(dir)).toEqual([]);

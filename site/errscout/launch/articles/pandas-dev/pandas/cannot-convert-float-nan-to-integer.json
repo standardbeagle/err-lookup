@@ -3,6 +3,7 @@
   "title": "ValueError: cannot convert float NaN to integer",
   "description": "A missing value reached int(). Use the nullable Int64 type to keep the gap, or fill or drop the missing rows first.",
   "observedMessage": "cannot convert float NaN to integer",
+  "means": "NaN is how pandas marks a missing value in a number column, and an integer has no way to hold it. So one of your values is missing. The message doesn't say which row or which column.",
   "casesTitle": "What each conversion does with a missing value",
   "lead": "diff",
   "seen": [

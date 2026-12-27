@@ -26,6 +26,22 @@ export const isException = (result: string): boolean => /^(?:HTTP \d+, )?(?:[\w$
 export const errorLine = (p: RunPage): string =>
   p.run.fails.output.split("\n").filter((l) => l.includes(p.article.observedMessage.split("\n")[0]!)).at(-1)!.trim();
 
+/** What the reader sees in the terminal: the error line and the lines around it. The page has the whole output further down. */
+export function excerpt(p: LaunchPage): { text: string; hit: boolean }[] {
+  const first = p.article.observedMessage.split("\n")[0]!;
+  const lines = (isRun(p) ? p.run.fails.output : p.article.shown!.text).trimEnd().split("\n").filter((l, i, all) => l !== all[i - 1]);
+  const at = lines.findLastIndex((l) => l.includes(first));
+  // Python's first lines show the reader's own code, which is worth keeping.
+  const keep = (i: number): boolean => !isRun(p) || Math.abs(i - at) <= 3 || (i < 3 && lines[0]!.startsWith("Traceback"));
+  const clip = (l: string): string => (l.length > 220 ? `${l.slice(0, 220)}…` : l);
+  const out: { text: string; hit: boolean }[] = [];
+  lines.forEach((l, i) => {
+    if (keep(i)) { if (out.length > 0 || l.trim()) out.push({ text: i === at ? l : clip(l), hit: i === at }); }
+    else if (out.length > 0 && out.at(-1)!.text !== "…") out.push({ text: "…", hit: false });
+  });
+  return out;
+}
+
 export const fileOf = (p: RunPage, name: string): string => p.files.find((f) => f.name === name)!.code;
 
 /** What to type in the container's shell, in order. We ran each in a shell of its own, so one that changes folder must not move the next. */
@@ -37,6 +53,8 @@ const fence = (code: string, file = ""): string => {
   const ticks = "`".repeat(Math.max(3, ...[...code.matchAll(/`+/g)].map((m) => m[0].length + 1)));
   return `${ticks}${/\.(\w+)$/.exec(file)?.[1] ?? ""}\n${code.trimEnd()}\n${ticks}`;
 };
+
+export const things = (p: CodePage): string => `${["Two", "Three", "Four"][p.causes.length - 2]} things`;
 
 /** A page's causes, each linked to the lines that show it. */
 export const sourceLinks = (p: CodePage) => p.causes.map((c) => ({ ...c, href: c.source.url, link: "See it in the source" }));
@@ -54,6 +72,7 @@ function codeMarkdown(p: CodePage): string {
   return [
     `# ${p.article.title}`,
     `${p.article.project} (${p.repo}). ${basis(p)}, commit ${p.read.commit}, ${p.read.at}. Source: ${SITE}${p.path}`,
+    "What you see:", fence(p.article.shown!.text), `What it means: ${p.article.means}`,
     answer!,
     ...p.causes.flatMap((c, i) => [`## Cause ${i + 1}: ${c.title}`, c.why, "Fails:", fence(c.fails), "Works:", fence(c.works), `Shown by [${c.source.text}](${c.source.url}).`]),
     ...text, ...seenIn(p),
@@ -68,6 +87,7 @@ function runMarkdown(p: RunPage): string {
   return [
     `# ${a.title}`,
     `${a.project} (${p.repo}). ${basis(p)}, ${run.ranAt.slice(0, 10)}. Source: ${SITE}${p.path}`,
+    "What you see:", fence(excerpt(p).map((l) => l.text).join("\n")), `What it means: ${a.means}`,
     text[0]!,
     `## The run that fails: ${repro.fails.file}`, fence(fileOf(p, repro.fails.file), repro.fails.file), "Printed:", fence(errorLine(p)),
     `## The run that works: ${repro.works.file}`, fence(fileOf(p, repro.works.file), repro.works.file), "Printed:", fence(run.works.output),

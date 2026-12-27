@@ -3,6 +3,12 @@
   "title": "EmptyDataError: No columns to parse from file",
   "description": "read_csv found no line to read. The file is empty, it was already read to the end, or skiprows skipped all of it.",
   "observedMessage": "No columns to parse from file",
+  "means": "pandas went looking for the header line and there was no text to read. So it isn't about your columns, whatever it says. The message leaves out which file it was and why there was nothing in it.",
+  "shown": {
+    "text": "Traceback (most recent call last):\n  File \"feature_drebin.py\", line 18, in <module>\n    df = pd.read_csv(os.path.join(root, name))\n…\n  File \"pandas/_libs/parsers.pyx\", line 565, in pandas._libs.parsers.TextReader.__cinit__\npandas.errors.EmptyDataError: No columns to parse from file",
+    "url": "https://stackoverflow.com/questions/50333067",
+    "from": "a Stack Overflow question, shortened"
+  },
   "seen": [
     {
       "url": "https://stackoverflow.com/questions/40193452",

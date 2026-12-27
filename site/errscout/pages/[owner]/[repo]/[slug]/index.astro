@@ -7,10 +7,11 @@ import Code from "../../../../components/Code.astro";
 import Runs from "../../../../components/Runs.astro";
 import Copy from "../../../../components/Copy.astro";
 import PageList from "../../../../components/PageList.astro";
+import Shown from "../../../../components/Shown.astro";
 import Causes from "../../../../components/Causes.astro";
 import Rerun from "../../../../components/Rerun.astro";
 import { getPages, isRun, pagesByRepo, type LaunchPage } from "../../../../launch.js";
-import { basis, sourceLinks } from "../../../../kit.js";
+import { basis, sourceLinks, things } from "../../../../kit.js";
 import { SITE, SITE_NAME, REPO_PAGE_MIN, ISSUES_URL, articleUrl, reproUrl } from "../../../../site.js";
 
 export function getStaticPaths() {
@@ -54,14 +55,14 @@ const report = `${ISSUES_URL}?title=${encodeURIComponent(`ErrScout: ${p.slug}`)}
       <a href="/">{SITE_NAME}</a> / {hasRepoPage ? <a href={`/${p.repo}/`}>{p.repo}</a> : p.repo}
     </nav>
     <h1 class="message"><Code text={a.title} /></h1>
-    <p class="lead">{a.description}</p>
+    <Shown page={p} />
     <p class="on">{basis(p)}</p>
   </div>
 
   {ran && <div class="wrap"><Runs page={ran} /></div>}
   {code && (
     <section class="wrap conditions" aria-labelledby="causes">
-      <h2 id="causes">{["Two", "Three", "Four"][code.causes.length - 2]} things give this message</h2>
+      <h2 id="causes">{things(code)} give this message</h2>
       <Causes causes={sourceLinks(code)} />
     </section>
   )}

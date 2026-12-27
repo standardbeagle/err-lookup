@@ -3,6 +3,7 @@
   "title": "ValueError: Length of values (…) does not match length of index (…)",
   "description": "The list or array you assigned has a different number of items than the frame has rows. Which fix is right depends on what the values are.",
   "observedMessage": "Length of values (2) does not match length of index (3)",
+  "means": "You're filling a column, which takes one value per row, and the counts differ. The first number is how many values you gave and the second is how many rows there are. It can't tell you which values are missing.",
   "match": "Length of values",
   "casesTitle": "What fits in a frame of three rows",
   "lead": "table",

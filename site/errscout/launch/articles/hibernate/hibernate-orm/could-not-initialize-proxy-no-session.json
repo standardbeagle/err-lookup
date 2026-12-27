@@ -3,6 +3,7 @@
   "title": "LazyInitializationException: Could not initialize proxy - no session",
   "description": "A lazy association was read after the session closed. Load it in the query with join fetch, or read it while the session is open.",
   "observedMessage": "Could not initialize proxy [Library$Author#1] - no session",
+  "means": "Hibernate loads some linked objects only when you first use them, and hands you a placeholder, the proxy, until then. You used one after the session that could load it was closed. The brackets name the object and its id.",
   "match": "Could not initialize proxy",
   "casesTitle": "What still works after the session closes",
   "lead": "diff",

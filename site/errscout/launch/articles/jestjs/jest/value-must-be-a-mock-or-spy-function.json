@@ -3,6 +3,7 @@
   "title": "Matcher error: received value must be a mock or spy function",
   "description": "expect() was given a real function, or the result of a call. Wrap it with jest.spyOn or jest.fn first.",
   "observedMessage": "received value must be a mock or spy function",
+  "means": "Jest can only check the calls of a function it made or wrapped itself: a mock or a spy. You gave `expect()` something else, and what it got is printed under \"Received\".",
   "casesTitle": "What toHaveBeenCalled accepts",
   "lead": "diff",
   "seen": [

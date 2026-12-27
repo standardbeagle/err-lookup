@@ -3,6 +3,7 @@
   "title": "error: externally-managed-environment",
   "description": "Your system owns this Python, so pip will not install into it. Make a virtual environment and install there.",
   "observedMessage": "error: externally-managed-environment",
+  "means": "This Python belongs to your operating system, which has told pip not to install anything into it. Nothing is wrong with the package you asked for.",
   "casesTitle": "What pip refuses on Debian 13",
   "lead": "code",
   "seen": [

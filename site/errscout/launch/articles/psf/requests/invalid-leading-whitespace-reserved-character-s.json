@@ -3,6 +3,7 @@
   "title": "InvalidHeader: Invalid leading whitespace, reserved character(s), or return character(s)",
   "description": "A newline at the end of a token is enough. Strip the value before it goes in the header, and look at the end of the message to see what is in it.",
   "observedMessage": "Invalid leading whitespace, reserved character(s), or return character(s) in header value: 'Bearer abc123\\n'",
+  "means": "A header value has to be one line with no whitespace in front, and yours isn't. The value is printed at the end of the message, so look there for `\\n`. That the newline usually comes from the file the token was read from, it doesn't say.",
   "match": "Invalid leading whitespace, reserved character(s), or return character(s) in header",
   "casesTitle": "Which header values Requests refuses",
   "lead": "table",

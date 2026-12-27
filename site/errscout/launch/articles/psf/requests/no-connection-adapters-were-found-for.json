@@ -3,6 +3,7 @@
   "title": "InvalidSchema: No connection adapters were found",
   "description": "Requests has no adapter for the way this URL starts. A port without a scheme, as in localhost:8080, or stray quote marks are enough.",
   "observedMessage": "No connection adapters were found for 'localhost:8080/health'",
+  "means": "An adapter is the part of Requests that speaks one protocol. It has one for `http://` and one for `https://`, and your URL starts with neither. The message shows the URL but never says that its start is the problem.",
   "match": "No connection adapters were found for",
   "casesTitle": "Which URLs get past the adapter check",
   "lead": "table",

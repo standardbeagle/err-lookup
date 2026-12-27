@@ -3,6 +3,7 @@
   "title": "IndexError: single positional indexer is out-of-bounds",
   "description": "iloc counts from 0, and there is no row or column at that position. Often a filter matched nothing and iloc[0] had nothing to take.",
   "observedMessage": "single positional indexer is out-of-bounds",
+  "means": "You asked for a row or column by its number, and there is none at that number. The message doesn't say which number you asked for or how many rows there are, and often there are none at all.",
   "casesTitle": "What iloc finds in a frame of three rows, labelled 10, 11 and 12",
   "lead": "diff",
   "seen": [

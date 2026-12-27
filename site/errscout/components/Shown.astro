@@ -1,0 +1,20 @@
+---
+/** The error as the terminal shows it, beside what it means. Every page opens with this. */
+import Inline from "./Inline.astro";
+import { excerpt } from "../kit.js";
+import type { LaunchPage } from "../launch.js";
+const { page } = Astro.props as { page: LaunchPage };
+const { means, shown } = page.article;
+const lines = excerpt(page);
+---
+<div class="shown">
+  <figure>
+    <figcaption>What you see</figcaption>
+    <pre tabindex="0">{lines.map((l, i) => <>{l.hit ? <mark>{l.text}</mark> : l.text}{i < lines.length - 1 && "\n"}</>)}</pre>
+    {shown && <p class="from">From <a href={shown.url} rel="noopener">{shown.from}</a></p>}
+  </figure>
+  <div class="means">
+    <h2>What it means</h2>
+    <p><Inline text={means} /></p>
+  </div>
+</div>

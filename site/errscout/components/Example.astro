@@ -1,19 +1,18 @@
 ---
 /** One vague message, explained: what it means, and each thing that gives it with its fix. */
 import Causes from "./Causes.astro";
-import Code from "./Code.astro";
-import Inline from "./Inline.astro";
-import { basis, sourceLinks } from "../kit.js";
+import Shown from "./Shown.astro";
+import { basis, sourceLinks, things } from "../kit.js";
 import type { CodePage } from "../launch.js";
 const { page } = Astro.props as { page: CodePage };
 ---
 <section class="wrap example" aria-labelledby="example">
   <div class="example-head">
-    <p>For example, {page.article.project} says:</p>
-    <h2 id="example"><Code text={page.article.title} /></h2>
-    <p class="says"><Inline text={page.article.description} /></p>
+    <h2 id="example">For example, an error from {page.article.project}</h2>
+    <Shown page={page} />
     <p class="on">{basis(page)}</p>
   </div>
+  <h3 class="count">{things(page)} give this message</h3>
   <Causes causes={sourceLinks(page)} />
   <a class="example-foot" href={page.path}>How to tell which one you have</a>
 </section>

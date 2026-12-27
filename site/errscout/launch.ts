@@ -52,6 +52,10 @@ export interface Article {
   description: string;
   /** The message exactly as the failing run printed it. */
   observedMessage: string;
+  /** What those words mean, in plain ones, and what they leave out. */
+  means: string;
+  /** What people see, for a page without a run: copied from a public report. */
+  shown?: { text: string; url: string; from: string };
   /** The part of the message every variant shares, when values in it differ. */
   match?: string;
   /** Heading of the table of calls: what this page's table answers. */
@@ -173,7 +177,7 @@ export function manifestProblems(dir = launchDir()): string[] {
     }
     const page = loadPage(dir, m);
     const { article: a, body } = page;
-    for (const k of ["project", "title", "description", "observedMessage"] as const) {
+    for (const k of ["project", "title", "description", "observedMessage", "means"] as const) {
       if (!filled(a[k])) bad(`article has no ${k}`);
     }
     if (body[0]?.type !== "p") bad("the text must open with a paragraph that gives the fix");
@@ -195,6 +199,7 @@ function codeProblems({ article: a, read, causes, body, repo }: CodePage, bad: (
   if (!/^[0-9a-f]{40}$/.test(read.commit)) bad("read.commit must be a full commit hash");
   if (!isDate(read.at)) bad("read.at must be a date");
   if (!LANGUAGES.includes(read.language)) bad(`unknown language "${read.language}"`);
+  if (!a.shown?.text.includes(a.observedMessage) || !SEEN.test(a.shown.url) || !filled(a.shown.from)) bad("shown needs the error as someone reported it, with a link to the report");
   if (causes.length < 2 || causes.length > 4) bad(`a page read from the code lists two to four causes, not ${causes.length}`);
   for (const c of causes) {
     for (const k of ["title", "why", "fails", "works"] as const) if (!filled(c[k])) bad(`a cause has no ${k}`);
@@ -202,7 +207,7 @@ function codeProblems({ article: a, read, causes, body, repo }: CodePage, bad: (
       bad(`cause "${c.title}" needs a line of ${repo} at the commit that was read`);
     }
   }
-  const text = [a.title, a.description, ...causes.map((c) => c.why), ...body.map((b) => b.text)].join("\n");
+  const text = [a.title, a.description, a.means, ...causes.map((c) => c.why), ...body.map((b) => b.text)].join("\n");
   const claim = CLAIMS_RUN.exec(text)?.[0];
   if (claim) bad(`says "${claim}", but nothing on this page was run`);
 }

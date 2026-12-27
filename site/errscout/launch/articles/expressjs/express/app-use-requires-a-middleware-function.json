@@ -3,6 +3,7 @@
   "title": "TypeError: app.use() requires a middleware function",
   "description": "app.use() was given something that is not a function, often an object that holds one or a file that never sets module.exports.",
   "observedMessage": "app.use() requires a middleware function",
+  "means": "Express went through everything you passed to `app.use()` and found no function. It doesn't tell you what it got instead, or that it threw away an object you passed first because it took it for the path.",
   "casesTitle": "What app.use() accepts in Express 4 and 5",
   "lead": "code",
   "seen": [

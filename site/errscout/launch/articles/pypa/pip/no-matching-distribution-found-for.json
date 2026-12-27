@@ -3,6 +3,7 @@
   "title": "ERROR: No matching distribution found for …",
   "description": "pip found no file of that package that fits your Python, your system and the version you asked for. The lines above the error say which.",
   "observedMessage": "No matching distribution found for numpy==1.21.6",
+  "means": "A distribution is a file pip can install. pip found none that fits your Python, your machine and the version you asked for. The package may well exist, and the lines above this one say what was left out.",
   "match": "No matching distribution found for",
   "casesTitle": "What pip says for each request",
   "lead": "table",

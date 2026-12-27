@@ -3,6 +3,7 @@
   "title": "Objects are not valid as a React child",
   "description": "A plain object ended up between JSX tags. Render one of its fields; for a list of objects, return an element for each. The keys in the message tell you which object it was.",
   "observedMessage": "Objects are not valid as a React child (found: object with keys {name, age})",
+  "means": "\"Child\" means anything between JSX tags. React can draw text, numbers and elements there, but not a plain object. The keys in the message are your only clue to which object it was.",
   "match": "Objects are not valid as a React child",
   "casesTitle": "What React will render between two tags",
   "lead": "diff",

@@ -3,6 +3,7 @@
   "title": "ValueError: If using all scalar values, you must pass an index",
   "description": "Every value in the dict is a single value, so pandas cannot tell how many rows you want. Put the dict in a list for one row.",
   "observedMessage": "If using all scalar values, you must pass an index",
+  "means": "\"Scalar\" means a single value, not a list. Every value you gave is one, so pandas can't tell how many rows the table should have. The index it asks for is the list of row labels, and passing one is only one of the ways out.",
   "casesTitle": "What each kind of dict gives",
   "lead": "diff",
   "seen": [

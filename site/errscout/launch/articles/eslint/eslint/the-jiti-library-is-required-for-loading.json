@@ -3,6 +3,7 @@
   "title": "The 'jiti' library is required for loading TypeScript configuration files",
   "description": "ESLint reads eslint.config.ts through jiti and doesn't install it for you. Add jiti 2 to devDependencies, or use a JavaScript config file.",
   "observedMessage": "The 'jiti' library is required for loading TypeScript configuration files. Make sure to install it.",
+  "means": "ESLint found your TypeScript config but couldn't load `jiti`, the package that reads it. Nothing is wrong inside the config: ESLint never got as far as opening it.",
   "casesTitle": "Which config files ESLint loads",
   "lead": "diff",
   "seen": [
