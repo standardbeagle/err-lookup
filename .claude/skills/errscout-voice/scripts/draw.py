@@ -72,13 +72,13 @@ def draw(facts, ledger, tags, asides_on=False):
     asides = [a for a in json.loads((HERE / "bank/asides.json").read_text())["asides"] if {"any", *tags} & set(a["tags"])]
     names = sorted(p.stem for p in (HERE / "samples").glob("*.txt"))
     pool = stories(facts)
-    told = RNG.sample(range(len(pool)), min(len(pool), RNG.choices([1, 2], [3, 2])[0]))
+    told = RNG.sample(range(len(pool)), min(len(pool), RNG.choice([2, 3])))
     return {
         "frame": pick(FRAMES, recent(ledger, "frame")),
         "opening": pick(OPENINGS, recent(ledger, "opening")),
         "stories": told,
         "story_first": RNG.random() < 0.3,
-        "words": RNG.randrange(60, 100) + 45 * (len(told) - 1),
+        "words": RNG.randrange(70, 110) + 35 * len(told),
         "aside": pick([a["id"] for a in asides], recent(ledger, "aside", 12)) if asides_on and asides and RNG.random() < 0.3 else None,
         "samples": sample(names, 4, recent(ledger, "samples", 4)),
     }

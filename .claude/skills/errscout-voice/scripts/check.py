@@ -116,7 +116,7 @@ def problems(md, facts, drawn=None, others=()):
     for h in re.findall(r"(?m)^#+ (.*)$", md):
         if re.match(GENERIC_HEADING, h.strip(" .?").lower()):
             tip.append(f'the heading "{h}" could sit on any page; name what is particular here')
-    if re.search(r"(?m)^#", md):
+    if re.search(r"(?m)^#", md) and words < 200:
         tip.append("no headings on a page this short")
     if drawn and not 0.6 * drawn["words"] <= words <= 1.6 * drawn["words"]:
         tip.append(f"{words} words, the plan asks for about {drawn['words']}")

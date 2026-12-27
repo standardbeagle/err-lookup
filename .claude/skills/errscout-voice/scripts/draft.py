@@ -63,7 +63,7 @@ def prompt(model, facts, w):
 
 Now they are writing {d.FRAMES[w['frame']]}. Somebody hit the error below. The failing script and the working one are printed right under the first paragraph, so the text doesn't have to show code.
 
-Below are their notes. Turn them into about {w['words']} words of plain prose, in their voice. Put full sentences where the notes have scraps, and say it your own way, but keep every fact, name, number and quoted message as it is and add none.
+Below are their notes. Turn them into about {w['words']} words of plain prose, in their voice. They like this stuff and it shows: they have opinions, they find a strange result funny, and they'd sooner say what a thing does than what it is. It shouldn't read like documentation. Put full sentences where the notes have scraps, and say it your own way, but keep every fact, name, number and quoted message as it is and add none.
 
 {d.OPENINGS[w['opening']]} Give the whole fix in the first paragraph. After that the notes are roughly in order, but tell it the way that makes sense.
 
@@ -77,7 +77,7 @@ FIX
 
 {own}
 
-Say "we" about the tests and not "I", because no one person ran them. Plain paragraphs with backticks around code suit a page like this, and the site uses US spelling. Output only the text, use no tools."""
+Say "we" about the tests and not "I", because no one person ran them. If the notes under CAUSE warn about something, the warning goes in. Plain paragraphs with backticks around code suit a page like this, and the site uses US spelling. Output only the text, use no tools."""
 
 
 VERIFY = """NOTES are true and complete. TEXT was written from them. Look for sentences in TEXT that say something the notes and code don't: a cause that isn't given as one, an event that isn't there, a result put on the wrong input, a rule made out of one result, a fix that wouldn't work. Different wording is fine. General knowledge a programmer has is fine.
