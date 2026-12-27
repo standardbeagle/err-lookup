@@ -50,7 +50,7 @@ ins::before { content: "+ "; color: var(--pass); }
 del::before { content: "- "; color: var(--fail); }
 .out .mute { color: inherit; opacity: .7; }
 .meta { margin: 0 0 1rem; font-size: .95rem; }
-.meta a { margin-left: .5rem; }
+.meta a { margin-left: .5rem; white-space: nowrap; }
 .runs { margin: 1.75rem 0 2.25rem; }
 figure { margin: 0 0 1.25rem; }
 figcaption { font: .9rem var(--mono); color: var(--mute); }

@@ -28,6 +28,8 @@ export interface Repro {
   notTested?: string;
   /** Image of a server the runs talk to on localhost. */
   service?: string;
+  /** The port it listens on, for the command that starts it on a reader's machine. */
+  servicePort?: number;
   fails: Step;
   works: Step;
   /** Prints one JSON Case per line. */

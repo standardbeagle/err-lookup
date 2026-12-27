@@ -22,11 +22,12 @@ const related = siblings.filter((s) => s.slug !== p.slug).slice(0, 5);
 const url = `${SITE}${p.path}`;
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "America/Chicago" });
 
-const shown = new Set([repro.fails.file, repro.works.file, ...(repro.show ?? [])]);
+// The page has these in full already. A diff is neither script in full.
+const shown = new Set([...(a.lead === "diff" || a.lead === "table" ? [] : [repro.fails.file, repro.works.file]), ...(repro.show ?? [])]);
 const calls = [...new Set(run.cases.map((c) => c.call))];
 const order = {
   code: ["code", "text", "table"], diff: ["diff", "text", "table"],
-  table: ["table", "code", "text"], text: ["text", "code", "table"],
+  table: ["diff", "table", "text"],
 }[a.lead ?? "code"];
 
 const [answer, ...body] = p.body;
@@ -67,7 +68,7 @@ const report = `${ISSUES_URL}?title=${encodeURIComponent(`ErrScout: ${p.slug}`)}
 
   <details class="repeat" id="rerun">
     <summary>Run it yourself</summary>
-    <p>Put the files in an empty folder. We used the <code>{repro.image}</code> container image{repro.service && <> with a <code>{repro.service}</code> server on localhost</>}.</p>
+    <p>Put the files in an empty folder. We used the <code>{repro.image}</code> container image{repro.service && <> with a <code>{repro.service}</code> server on localhost{repro.servicePort && <>, which <code>{`docker run --rm -p 127.0.0.1:${repro.servicePort}:${repro.servicePort} ${repro.service}`}</code> starts</>}</>}.</p>
     <pre>{[repro.install, repro.fails.command, repro.works.command, repro.cases?.command].filter(Boolean).join("\n")}</pre>
     <p>Everything the failing script printed (exit code {run.fails.exitCode}):</p>
     <pre class="out">{run.fails.output.trimEnd()}</pre>

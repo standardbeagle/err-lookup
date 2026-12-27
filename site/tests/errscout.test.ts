@@ -41,7 +41,7 @@ function seed(dir: string): ManifestEntry[] {
     if (status === "published") m.publishedAt = m.updatedAt;
     write(join(dir, "articles", `${slug}.json`), {
       project: "Kit", title: `Fix ${slug}`, description: "What to do.", observedMessage: `boom </script><b> ${slug}`,
-      lead: (["code", "diff", "table", "text"] as const)[i % 4],
+      lead: (["code", "diff", "table"] as const)[i % 3],
     });
     write(join(dir, "articles", `${slug}.md`), `Pass \`--flag\`.\n\n## Only ${slug} does this\n\nIt was missing.\n`);
     const repro = join(dir, "repro", slug);
@@ -108,8 +108,9 @@ describe("built site", () => {
     const [text, fix, table] = ["It was missing.", "<b>Works</b>", 'id="calls"'];
     expect(at("acme/kit/one", fix)).toBeLessThan(at("acme/kit/one", text));
     expect(page("acme/kit/two")).toMatch(/<del>tool<\/del>\s*<ins>tool --flag<\/ins>/);
-    expect(at("acme/kit/three", table)).toBeLessThan(at("acme/kit/three", fix));
-    expect(at("solo/lib/four", text)).toBeLessThan(at("solo/lib/four", fix));
+    expect(at("acme/kit/three", table)).toBeLessThan(at("acme/kit/three", text));
+    // A diff is no script to run, so those pages list both files as well.
+    for (const p of ["acme/kit/two", "acme/kit/three"]) expect(page(p)).toContain("<pre>tool --flag</pre>");
   });
 
   it("says on every page that AI wrote it", () => {

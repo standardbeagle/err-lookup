@@ -36,8 +36,8 @@ export interface ManifestEntry {
   contentHash: string | null;
 }
 
-/** What the page opens with, after the fix: picked by what this error needs, see the writing skill. */
-export type Lead = "code" | "diff" | "table" | "text";
+/** What follows the fix: both scripts, their diff, or the diff and then the table. Picked by what this error needs, see the writing skill. */
+export type Lead = "code" | "diff" | "table";
 
 /** Plain text: these reach titles, search results and feeds, where backticks would show. */
 export interface Article {
@@ -126,7 +126,7 @@ export function manifestProblems(dir = launchDir()): string[] {
       if (!filled(a[k])) bad(`article has no ${k}`);
     }
     if (body[0]?.type !== "p") bad("the text must open with a paragraph that gives the fix");
-    if (a.lead && !["code", "diff", "table", "text"].includes(a.lead)) bad(`unknown lead "${a.lead}"`);
+    if (a.lead && !["code", "diff", "table"].includes(a.lead)) bad(`unknown lead "${a.lead}"`);
     if (a.lead === "table" && run.cases.length === 0) bad("lead is table, but the run made no other calls");
     // The claim "tested" rests on these lines.
     if (run.inputs !== inputsHash(reproDir(dir, m))) bad(`the code changed since it was run; run: pnpm errscout run ${m.slug}`);
