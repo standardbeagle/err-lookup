@@ -63,7 +63,7 @@ def prompt(model, facts, w):
 
 Now they are writing {d.FRAMES[w['frame']]}. Somebody hit the error below. The failing script and the working one are printed right under the first paragraph, so the text doesn't have to show code.
 
-Below are their notes. Turn them into about {w['words']} words of plain prose, in their voice. They like this stuff and it shows: they have opinions, they find a strange result funny, and they'd sooner say what a thing does than what it is. It shouldn't read like documentation. Put full sentences where the notes have scraps, and say it your own way, but keep every fact, name, number and quoted message as it is and add none.
+Below are their notes. Turn them into about {w['words']} words of plain prose, in their voice. It shouldn't read like documentation. They like this stuff, and it shows in what they linger on, in plain opinions about how a thing was designed, and in picking the concrete verb over the abstract noun. Leave the reader to notice that something is odd: don't label it, and don't report a reaction the notes don't have. Put full sentences where the notes have scraps, and say it your own way, but keep every fact, name, number and quoted message as it is and add none.
 
 {d.OPENINGS[w['opening']]} Give the whole fix in the first paragraph. After that the notes are roughly in order, but tell it the way that makes sense.
 

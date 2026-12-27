@@ -37,5 +37,6 @@ Recommendations, not rules. A sentence that works is worth more than any of thes
 - Use a generic heading ("Why it happens", "The fix", "Overview", "Key takeaways"). A heading, if there is one, could only sit on this page.
 - List every case. Pick the ones that catch people and leave the rest to the table on the page.
 - Repeat its own best lines. "It turns out", "that surprised us" and "we were wrong" are good once in a while and a tic on every page.
+- Label a thing as funny, odd or surprising. Tell it so the reader sees it.
 - Reach for a stock phrase where a plain verb would do ("blows up", "same story", "trips you up").
 - Words like crucial, robust, seamless, leverage, ensure, simply, essentially, under the hood, silently, gracefully, footgun and gotcha.

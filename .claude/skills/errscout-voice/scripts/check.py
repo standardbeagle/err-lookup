@@ -30,7 +30,7 @@ ONCE = {
     "our old page": r"\bour old page\b|\bwe used to\b",
 }
 VAGUE = r"\b(?:a different (?:message|error|exception)|another (?:message|error))[.,]|\b(?:colou?r(?<=colour)|behaviour|optimis\w+|recognis\w+)"
-STAGED = r"\b(?:surpris\w+|caught us (?:out|off)|(?:a )?dead end|lousy|clumsy|weird\w*|annoying\w*|that's the whole (?:change|fix)|that's it)\b"
+STAGED = r"\b(?:surpris\w+|funn(?:y|ier|iest)|groan\w*|caught us (?:out|off)|(?:a )?dead end|lousy|clumsy|weird\w*|annoying\w*|that's the whole (?:change|fix)|that's it)\b"
 
 
 def prose(md):
