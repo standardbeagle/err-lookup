@@ -5,7 +5,7 @@
  *   refresh           update saved records from the dataset; never drops one
  *   run <slug>...     run a page's reproduction in containers, save run.json
  *   stamp <slug>...   record that a page's content changed now
- *   check             validate the manifest
+ *   check             validate the manifest, and print advice on style
  *   audit [--previous-sitemap <file>]   check a finished build
  *
  * add and refresh read ERRSCOUT_DATA (default: the public dataset), one
@@ -15,7 +15,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { ErrorEntry } from "@errlookup/schema";
 import { auditDist } from "../errscout/audit.js";
-import { contentHash, isPreview, launchDir, manifestProblems, readManifest, type ManifestEntry } from "../errscout/launch.js";
+import { contentHash, isPreview, launchDir, manifestAdvice, manifestProblems, readManifest, type ManifestEntry } from "../errscout/launch.js";
 import { reproduce } from "../errscout/reproduce.js";
 import { DATA_ORIGIN, launchSlug } from "../errscout/site.js";
 
@@ -113,7 +113,10 @@ if (command === "add") await add();
 else if (command === "refresh") await refresh();
 else if (command === "run") run(args);
 else if (command === "stamp") stamp(args);
-else if (command === "check") report(manifestProblems(dir), `${readManifest(dir).length} manifest entries are valid`);
+else if (command === "check") {
+  for (const a of manifestAdvice(dir)) console.log(`advice: ${a}`);
+  report(manifestProblems(dir), `${readManifest(dir).length} manifest entries are valid`);
+}
 else if (command === "audit") {
   const at = args.indexOf("--previous-sitemap");
   if (at !== -1 && !args[at + 1]) throw new Error("--previous-sitemap needs a file");

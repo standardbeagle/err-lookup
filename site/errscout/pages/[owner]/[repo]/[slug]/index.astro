@@ -1,6 +1,9 @@
 ---
 import Layout from "../../../../layouts/Layout.astro";
 import Inline from "../../../../components/Inline.astro";
+import Body from "../../../../components/Body.astro";
+import Cases from "../../../../components/Cases.astro";
+import Runs from "../../../../components/Runs.astro";
 import PageList from "../../../../components/PageList.astro";
 import { getPages, pagesByRepo, type LaunchPage } from "../../../../launch.js";
 import { SITE, SITE_NAME, REPO_PAGE_MIN, ISSUES_URL, reproUrl } from "../../../../site.js";
@@ -17,21 +20,14 @@ const { article: a, record: r, run, repro } = p;
 const hasRepoPage = siblings.length >= REPO_PAGE_MIN;
 const related = siblings.filter((s) => s.slug !== p.slug).slice(0, 5);
 const url = `${SITE}${p.path}`;
-const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "America/Chicago" });
 
-const code = (name: string) => p.files.find((f) => f.name === name)!.code.trimEnd();
 const shown = new Set([repro.fails.file, repro.works.file, ...(repro.show ?? [])]);
-// Node prints the throwing source line first; the error itself is the last line that has the message.
-const errorLine = run.fails.output.split("\n").filter((l) => l.includes(a.observedMessage.split("\n")[0]!)).at(-1)!.trim();
-const same = a.match ?? a.observedMessage;
-const on = [...new Set(run.cases.map((c) => c.on))];
 const calls = [...new Set(run.cases.map((c) => c.call))];
-const result = (call: string, version: string) => run.cases.find((c) => c.call === call && c.on === version)?.result ?? "not run";
-
-// Lines of the working script the failing one doesn't have: the fix.
-const bare = (l: string) => l.replace(/\s+(\/\/|#) .*$/, "").trim();
-const before = new Set(code(repro.fails.file).split("\n").map(bare));
-const fixed = code(repro.works.file).split("\n").map((l) => ({ line: l, changed: bare(l) !== "" && !before.has(bare(l)) }));
+const order = {
+  code: ["code", "text", "table"], diff: ["diff", "text", "table"],
+  table: ["table", "code", "text"], text: ["text", "code", "table"],
+}[a.lead ?? "code"];
 
 const [answer, ...body] = p.body;
 const org = { "@type": "Organization", "@id": `${SITE}/#org`, name: SITE_NAME, url: `${SITE}/` };
@@ -58,44 +54,16 @@ const report = `${ISSUES_URL}?title=${encodeURIComponent(`ErrScout: ${p.slug}`)}
   </nav>
   <h1>{a.title}</h1>
   <p class="mute meta">
-    Tested on {run.versions.join(", ")}, <time datetime={run.ranAt.slice(0, 10)}>{day(run.ranAt)}</time>.
+    Tested on {run.versions.join(", ")}, <time datetime={run.ranAt}>{day(run.ranAt)}</time>.
     {calls.length > 0 && <a href="#calls">Compare {calls.length} calls</a>} <a href="#rerun">Run it yourself</a>
   </p>
   <p class="answer"><Inline text={answer!.text} /></p>
 
-  <div class="runs">
-    {(repro.show ?? []).map((f) => <figure><figcaption>{f}</figcaption><pre>{code(f)}</pre></figure>)}
-    <figure class="fail">
-      <figcaption><b>Fails</b> {repro.fails.file}</figcaption>
-      <pre tabindex="0">{code(repro.fails.file)}</pre>
-      <pre class="out">{errorLine}</pre>
-    </figure>
-    <figure class="pass">
-      <figcaption><b>Works</b> {repro.works.file}</figcaption>
-      <pre tabindex="0">{fixed.map(({ line, changed }, i) => <>{i > 0 && "\n"}{changed ? <mark>{line}</mark> : line}</>)}</pre>
-      <pre class="out">{run.works.output.trimEnd()}</pre>
-    </figure>
-    {repro.note && <p class="mute">{repro.note}</p>}
-  </div>
-
-  {body.map((b) =>
-    b.type === "h2" ? <h2><Inline text={b.text} /></h2> : b.type === "pre" ? <pre>{b.text}</pre> : <p><Inline text={b.text} /></p>
-  )}
-
-  {calls.length > 0 && (
-    <table class="cases" id="calls">
-      <caption>{a.casesTitle ?? `${calls.length} calls from the same run`}</caption>
-      <thead><tr><th scope="col">Call</th>{on.map((v) => <th scope="col">{v}</th>)}</tr></thead>
-      <tbody>
-        {calls.map((call) => (
-          <tr>
-            <th scope="row"><code>{call}</code></th>
-            {on.map((v) => result(call, v).includes(same) ? <td class="same" data-on={v}>This error</td> : <td data-on={v}>{result(call, v)}</td>)}
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  )}
+  {order.map((part) => {
+    if (part === "text") return <Body blocks={body} />;
+    if (part === "table") return calls.length > 0 && <Cases title={a.casesTitle} cases={run.cases} same={a.match ?? a.observedMessage} />;
+    return <Runs page={p} diff={part === "diff"} />;
+  })}
 
   <details class="repeat" id="rerun">
     <summary>Run it yourself</summary>
@@ -109,14 +77,14 @@ const report = `${ISSUES_URL}?title=${encodeURIComponent(`ErrScout: ${p.slug}`)}
   <dl class="tested">
     <dt>Message in the source</dt><dd><a href={r.githubUrl} rel="noopener"><code>{r.filePath}</code></a> in {p.repo}</dd>
     <dt>Files and history</dt><dd><a href={reproUrl(p.slug)} rel="noopener">Scripts and saved output on GitHub</a></dd>
-    {p.publishedAt && <><dt>First published</dt><dd><time datetime={p.publishedAt.slice(0, 10)}>{day(p.publishedAt)}</time></dd></>}
+    {p.publishedAt && <><dt>First published</dt><dd><time datetime={p.publishedAt}>{day(p.publishedAt)}</time></dd></>}
     {repro.notTested && <><dt>Not tested</dt><dd>{repro.notTested}</dd></>}
-    <dt>Last run</dt><dd><time datetime={run.ranAt.slice(0, 10)}>{day(run.ranAt)}</time></dd>
+    <dt>Last run</dt><dd><time datetime={run.ranAt}>{day(run.ranAt)}</time></dd>
   </dl>
 
   {related.length > 0 && <><h2>Other {p.repo} errors</h2><PageList pages={related} /></>}
 
   <p class="mute">
-    Published by <a href="/about/">Standard Beagle</a>. Written with AI assistance from the runs on this page. Something wrong? <a href={report} rel="noopener">Report it on GitHub</a> and we'll run it again.
+    Written by AI from the runs on this page. Published by <a href="/about/">Standard Beagle</a>. Something wrong? <a href={report} rel="noopener">Report it on GitHub</a> and we'll run it again.
   </p>
 </Layout>

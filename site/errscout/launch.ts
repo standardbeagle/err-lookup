@@ -36,6 +36,9 @@ export interface ManifestEntry {
   contentHash: string | null;
 }
 
+/** What the page opens with, after the fix: picked by what this error needs, see the writing skill. */
+export type Lead = "code" | "diff" | "table" | "text";
+
 /** Plain text: these reach titles, search results and feeds, where backticks would show. */
 export interface Article {
   /** The project as people say it: "Express", not "expressjs/express". */
@@ -48,6 +51,8 @@ export interface Article {
   match?: string;
   /** Heading of the table of calls: what this page's table answers. */
   casesTitle?: string;
+  /** Default "code". */
+  lead?: Lead;
 }
 
 export interface LaunchPage extends ManifestEntry {
@@ -94,7 +99,6 @@ const filled = (v: unknown): boolean => typeof v === "string" && v.trim() !== ""
 export function manifestProblems(dir = launchDir()): string[] {
   const out: string[] = [];
   const seen = new Map<string, string>();
-  const headings = new Map<string, string>();
   for (const m of readManifest(dir)) {
     const bad = (why: string): void => void out.push(`${m.slug}: ${why}`);
     if (!SLUG.test(m.slug)) bad("slug must be owner/repo/lowercase-words");
@@ -120,15 +124,10 @@ export function manifestProblems(dir = launchDir()): string[] {
     const { article: a, body, run } = loadPage(dir, m);
     for (const k of ["project", "title", "description", "observedMessage"] as const) {
       if (!filled(a[k])) bad(`article has no ${k}`);
-      else if (k !== "observedMessage" && a[k].includes("`")) bad(`${k} contains a backtick, which shows in titles and search results`);
     }
     if (body[0]?.type !== "p") bad("the text must open with a paragraph that gives the fix");
-    // A heading that fits two errors says nothing about either.
-    for (const b of body.filter((x) => x.type === "h2")) {
-      const key = b.text.toLowerCase();
-      if (headings.has(key)) bad(`heading "${b.text}" is also on ${headings.get(key)}`);
-      headings.set(key, m.slug);
-    }
+    if (a.lead && !["code", "diff", "table", "text"].includes(a.lead)) bad(`unknown lead "${a.lead}"`);
+    if (a.lead === "table" && run.cases.length === 0) bad("lead is table, but the run made no other calls");
     // The claim "tested" rests on these lines.
     if (run.inputs !== inputsHash(reproDir(dir, m))) bad(`the code changed since it was run; run: pnpm errscout run ${m.slug}`);
     if (filled(a.observedMessage)) {
@@ -140,6 +139,25 @@ export function manifestProblems(dir = launchDir()): string[] {
     if (m.status === "published" && !isDate(m.publishedAt)) bad("publishedAt is missing; stamp the page");
     if (!isDate(m.updatedAt) || m.contentHash !== contentHash(dir, m)) {
       bad(`content changed since it was stamped; run: pnpm errscout stamp ${m.slug}`);
+    }
+  }
+  return out;
+}
+
+/** Style, for whoever edits the page. Never stops a build. */
+export function manifestAdvice(dir = launchDir()): string[] {
+  const out: string[] = [];
+  const headings = new Map<string, string>();
+  for (const m of readManifest(dir)) {
+    if (m.status === "candidate" || contentFiles(dir, m).some((f) => !existsSync(f))) continue;
+    const { article: a, body } = loadPage(dir, m);
+    for (const k of ["project", "title", "description"] as const) {
+      if (a[k]?.includes("`")) out.push(`${m.slug}: ${k} has a backtick, which shows as is in search results`);
+    }
+    for (const b of body.filter((x) => x.type === "h2")) {
+      const first = headings.get(b.text.toLowerCase());
+      if (first) out.push(`${m.slug}: heading "${b.text}" is also on ${first}; one that fits only this error says more`);
+      else headings.set(b.text.toLowerCase(), m.slug);
     }
   }
   return out;

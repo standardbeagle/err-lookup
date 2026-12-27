@@ -1,0 +1,8 @@
+---
+import Inline from "./Inline.astro";
+import type { Block } from "../markdown.js";
+const { blocks } = Astro.props as { blocks: Block[] };
+---
+{blocks.map((b) =>
+  b.type === "h2" ? <h2><Inline text={b.text} /></h2> : b.type === "pre" ? <pre tabindex="0">{b.text}</pre> : <p><Inline text={b.text} /></p>
+)}

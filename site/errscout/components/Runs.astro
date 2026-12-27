@@ -1,0 +1,36 @@
+---
+/** The failing and the working script with what they printed: one after the other, or as one diff. */
+import { diffLines } from "../diff.js";
+import type { LaunchPage } from "../launch.js";
+const { page, diff } = Astro.props as { page: LaunchPage; diff: boolean };
+const { repro, run, article } = page;
+const code = (name: string) => page.files.find((f) => f.name === name)!.code.trimEnd();
+// Node prints the throwing source line first; the error itself is the last line that has the message.
+const errorLine = run.fails.output.split("\n").filter((l) => l.includes(article.observedMessage.split("\n")[0]!)).at(-1)!.trim();
+const works = run.works.output.trimEnd();
+const lines = diffLines(code(repro.fails.file), code(repro.works.file));
+const fixed = lines.filter((l) => l.op !== "-");
+---
+<div class="runs">
+  {(repro.show ?? []).map((f) => <figure><figcaption>{f}</figcaption><pre tabindex="0">{code(f)}</pre></figure>)}
+  {diff && (
+    <figure class="pass">
+      <figcaption><b>The change</b> {repro.fails.file} to {repro.works.file}</figcaption>
+      <pre tabindex="0">{lines.map(({ op, line }, i) => <>{i > 0 && "\n"}{op === "-" ? <del>{line}</del> : op === "+" ? <ins>{line}</ins> : line}</>)}</pre>
+      <pre class="out"><span class="mute">Before</span>{`\n${errorLine}\n\n`}<span class="mute">After</span>{`\n${works}`}</pre>
+    </figure>
+  )}
+  {!diff && (<>
+    <figure class="fail">
+      <figcaption><b>Fails</b> {repro.fails.file}</figcaption>
+      <pre tabindex="0">{code(repro.fails.file)}</pre>
+      <pre class="out">{errorLine}</pre>
+    </figure>
+    <figure class="pass">
+      <figcaption><b>Works</b> {repro.works.file}</figcaption>
+      <pre tabindex="0">{fixed.map(({ op, line }, i) => <>{i > 0 && "\n"}{op === "+" && line.trim() ? <mark>{line}</mark> : line}</>)}</pre>
+      <pre class="out">{works}</pre>
+    </figure>
+  </>)}
+  {repro.note && <p class="mute">{repro.note}</p>}
+</div>

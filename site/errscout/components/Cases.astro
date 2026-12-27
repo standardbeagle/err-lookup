@@ -1,0 +1,20 @@
+---
+/** The other calls from the run, one column per version. */
+import type { Run } from "../reproduce.js";
+const { title, cases, same } = Astro.props as { title?: string; cases: Run["cases"]; same: string };
+const on = [...new Set(cases.map((c) => c.on))];
+const calls = [...new Set(cases.map((c) => c.call))];
+const result = (call: string, version: string) => cases.find((c) => c.call === call && c.on === version)?.result ?? "not run";
+---
+<table class="cases" id="calls">
+  <caption><h2>{title ?? `${calls.length} calls from the same run`}</h2></caption>
+  <thead><tr><th scope="col">Call</th>{on.map((v) => <th scope="col">{v}</th>)}</tr></thead>
+  <tbody>
+    {calls.map((call) => (
+      <tr>
+        <th scope="row"><code>{call}</code></th>
+        {on.map((v) => result(call, v).includes(same) ? <td class="same" data-on={v}>This error</td> : <td data-on={v}>{result(call, v)}</td>)}
+      </tr>
+    ))}
+  </tbody>
+</table>

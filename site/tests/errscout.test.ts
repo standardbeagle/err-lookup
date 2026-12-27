@@ -6,7 +6,8 @@ import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { auditDist } from "../errscout/audit.js";
 import { matchPages } from "../errscout/client/match.js";
-import { contentHash, manifestProblems, type ManifestEntry } from "../errscout/launch.js";
+import { diffLines } from "../errscout/diff.js";
+import { contentHash, manifestAdvice, manifestProblems, type ManifestEntry } from "../errscout/launch.js";
 import { parseBody } from "../errscout/markdown.js";
 import { inputsHash, type Run } from "../errscout/reproduce.js";
 import { launchSlug } from "../errscout/site.js";
@@ -40,6 +41,7 @@ function seed(dir: string): ManifestEntry[] {
     if (status === "published") m.publishedAt = m.updatedAt;
     write(join(dir, "articles", `${slug}.json`), {
       project: "Kit", title: `Fix ${slug}`, description: "What to do.", observedMessage: `boom </script><b> ${slug}`,
+      lead: (["code", "diff", "table", "text"] as const)[i % 4],
     });
     write(join(dir, "articles", `${slug}.md`), `Pass \`--flag\`.\n\n## Only ${slug} does this\n\nIt was missing.\n`);
     const repro = join(dir, "repro", slug);
@@ -99,6 +101,19 @@ describe("built site", () => {
   it("shows the code and output of the run as they are", () => {
     const text = page("solo/lib/four").replace(/<[^>]*>/g, "\n");
     for (const want of ["tool --flag", "fixture", "Tool 1.2.3", "This error", "install tool"]) expect(text).toContain(want);
+  });
+
+  it("puts first what each page says it leads with", () => {
+    const at = (path: string, what: string): number => { const i = page(path).indexOf(what); expect(i, `${path} ${what}`).toBeGreaterThan(0); return i; };
+    const [text, fix, table] = ["It was missing.", "<b>Works</b>", 'id="calls"'];
+    expect(at("acme/kit/one", fix)).toBeLessThan(at("acme/kit/one", text));
+    expect(page("acme/kit/two")).toMatch(/<del>tool<\/del>\s*<ins>tool --flag<\/ins>/);
+    expect(at("acme/kit/three", table)).toBeLessThan(at("acme/kit/three", fix));
+    expect(at("solo/lib/four", text)).toBeLessThan(at("solo/lib/four", fix));
+  });
+
+  it("says on every page that AI wrote it", () => {
+    for (const p of ["acme/kit/one", "solo/lib/four"]) expect(page(p)).toContain("Written by AI");
   });
 
   it("sends nothing to the older dataset except from the search page's button", () => {
@@ -183,13 +198,21 @@ describe("manifest rules", () => {
     write(join(dir, "articles", `${m[0]!.slug}.md`), "Pass nothing.\n");
     expect(manifestProblems(dir).join()).toMatch(/run: pnpm errscout stamp acme\/kit\/one/);
   });
-  it("refuses a heading used on two pages, and backticks in a title", () => {
-    const { dir, m } = fresh();
+  it("advises on shared headings and backticks in a title, and does not refuse them", () => {
+    const { dir, m, save } = fresh();
     for (const i of [0, 1]) write(join(dir, "articles", `${m[i]!.slug}.md`), "Do this.\n\n## Why it happens\n\nBecause.\n");
     write(join(dir, "articles", `${m[2]!.slug}.json`), { project: "Kit", title: "Fix `x`", description: "d", observedMessage: `boom </script><b> ${m[2]!.slug}` });
-    const all = manifestProblems(dir).join("\n");
+    for (const x of m.slice(0, 3)) x.contentHash = contentHash(dir, x);
+    save();
+    expect(manifestProblems(dir)).toEqual([]);
+    const all = manifestAdvice(dir).join("\n");
     expect(all).toMatch(/two: heading "Why it happens" is also on acme\/kit\/one/);
-    expect(all).toMatch(/three: title contains a backtick/);
+    expect(all).toMatch(/three: title has a backtick/);
+  });
+  it("refuses a lead it can't build", () => {
+    const { dir, m } = fresh();
+    write(join(dir, "articles", `${m[0]!.slug}.json`), { project: "Kit", title: "t", description: "d", observedMessage: `boom </script><b> ${m[0]!.slug}`, lead: "video" });
+    expect(manifestProblems(dir).join()).toMatch(/unknown lead "video"/);
   });
   it("says how to restore a lost record", () => {
     const { dir, m } = fresh();
@@ -200,6 +223,11 @@ describe("manifest rules", () => {
 });
 
 describe("helpers", () => {
+  it("diffs two scripts line by line, ignoring a comment added or dropped at the end of a line", () =>
+    expect(diffLines("a\nb // why\nc", "a\nb\nd\ne")).toEqual([
+      { op: " ", line: "a" }, { op: " ", line: "b" }, { op: "-", line: "c" }, { op: "+", line: "d" }, { op: "+", line: "e" },
+    ]));
+
   it("reads paragraphs, headings and code from a page's text", () =>
     expect(parseBody("One\nline.\n\n## Head\nTwo.\n\n```js\na\n\nb\n```\nThree.")).toEqual([
       { type: "p", text: "One line." }, { type: "h2", text: "Head" }, { type: "p", text: "Two." },

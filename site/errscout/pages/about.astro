@@ -16,9 +16,15 @@ import { SITE_NAME, DATA_ORIGIN, ISSUES_URL } from "../site.js";
   </p>
   <h2>What AI does</h2>
   <p>
-    AI finds candidate errors in each project's source code, and helps write the scripts and the
-    text. It doesn't decide what passes. The runs do that. Statements about how a project's code
-    works come from reading its source, not from a run.
+    Nearly all of it. AI finds the errors in each project's source code, writes the scripts and
+    writes the page. Working through one error message this closely, version by version, is tedious
+    enough that hardly anybody does it by hand, and that's why this site exists.
+  </p>
+  <p>
+    AI doesn't decide what passes. The runs do that, and a second AI model compares the text with
+    them before a page goes up. No person reads every page first, so an explanation can still be
+    wrong where the code is right. Statements about how a project's code works come from reading
+    its source, not from a run.
   </p>
   <h2>When a page is wrong</h2>
   <p>
@@ -34,7 +40,7 @@ import { SITE_NAME, DATA_ORIGIN, ISSUES_URL } from "../site.js";
   <p>
     <a href={`${DATA_ORIGIN}/about/`}>ErrLookup</a> is our much larger collection of errors that AI
     analysed from source code. Nobody ran those fixes, and when we tested some of them, several were
-    wrong. That's why this site exists. The search page can look there too, but only if you press
+    wrong, so here nothing goes up without a run. The search page can look there too, but only if you press
     the button, and what you typed is sent to that site when you do.
   </p>
   <h2>Who runs it</h2>
