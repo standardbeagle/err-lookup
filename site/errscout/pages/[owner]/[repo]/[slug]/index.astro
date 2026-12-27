@@ -5,8 +5,10 @@ import Body from "../../../../components/Body.astro";
 import Cases from "../../../../components/Cases.astro";
 import Code from "../../../../components/Code.astro";
 import Runs from "../../../../components/Runs.astro";
+import Copy from "../../../../components/Copy.astro";
 import PageList from "../../../../components/PageList.astro";
 import { getPages, pagesByRepo, type LaunchPage } from "../../../../launch.js";
+import { steps } from "../../../../kit.js";
 import { SITE, SITE_NAME, REPO_PAGE_MIN, ISSUES_URL, reproUrl } from "../../../../site.js";
 
 export function getStaticPaths() {
@@ -23,14 +25,9 @@ const related = siblings.filter((s) => s.slug !== p.slug).slice(0, 5);
 const url = `${SITE}${p.path}`;
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
-// The page has these in full already. A diff is neither script in full.
-const shown = new Set([...(a.lead === "diff" || a.lead === "table" ? [] : [repro.fails.file, repro.works.file]), ...(repro.show ?? [])]);
+// The page has these in full already.
+const shown = new Set([repro.fails.file, repro.works.file, ...(repro.show ?? [])]);
 const calls = [...new Set(run.cases.map((c) => c.call))];
-const order = {
-  code: ["code", "text", "table"], diff: ["diff", "text", "table"],
-  table: ["diff", "table", "text"],
-}[a.lead ?? "code"];
-
 const shell = [
   repro.image === "Dockerfile" && "docker build -t errscout .",
   repro.service && `docker run -d --rm -p 127.0.0.1:${repro.servicePort}:${repro.servicePort} ${repro.service}`,
@@ -55,47 +52,69 @@ const jsonLd = {
 };
 const report = `${ISSUES_URL}?title=${encodeURIComponent(`ErrScout: ${p.slug}`)}&body=${encodeURIComponent(`Page: ${url}\n\nWhat is wrong:\n`)}`;
 ---
-<Layout title={`${a.title} (${a.project})`} description={a.description} ogType="article" jsonLd={jsonLd}>
-  <nav class="crumbs" aria-label="Breadcrumb">
-    <a href="/">{SITE_NAME}</a> / {hasRepoPage ? <a href={`/${p.repo}/`}>{p.repo}</a> : p.repo}
-  </nav>
-  <h1>{a.title}</h1>
-  <p class="mute meta">
-    <span>Tested on {run.versions.join(", ")}, <time datetime={run.ranAt}>{day(run.ranAt)}</time>.</span>
-    {calls.length > 0 && <a href="#calls">Compare {calls.length} calls</a>} <a href="#rerun">Run it yourself</a>
-  </p>
-  <p class="answer"><Inline text={answer!.text} /></p>
+<Layout title={`${a.title} (${a.project})`} description={a.description} ogType="article" jsonLd={jsonLd} tone="error" markdown={`${p.path}index.md`}>
+  <div slot="hero">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="/">{SITE_NAME}</a> / {hasRepoPage ? <a href={`/${p.repo}/`}>{p.repo}</a> : p.repo}
+    </nav>
+    <h1 class="message"><Code text={a.title} /></h1>
+    <p class="lead">{a.description}</p>
+    <p class="on">Tested on {run.versions.join(", ")}</p>
+  </div>
 
-  {order.map((part) => {
-    if (part === "text") return <Body blocks={body} />;
-    if (part === "table") return calls.length > 0 && <Cases title={a.casesTitle} cases={run.cases} same={a.match ?? a.observedMessage} page={a.title} />;
-    return <Runs page={p} diff={part === "diff"} />;
-  })}
+  <div class="wrap"><Runs page={p} /></div>
 
-  <details class="repeat" id="rerun">
-    <summary>Run it yourself</summary>
-    <p>Put the files in an empty folder and start a shell in the container image we used. It keeps the installs out of your own setup:</p>
-    <pre>{shell}</pre>
-    <p>Then, in that shell:</p>
-    <pre>{[repro.install, repro.fails.command, repro.works.command, repro.cases?.command].filter(Boolean).join("\n")}</pre>
-    {repro.service && <p>The first command leaves a <code>{repro.service}</code> container running. Stop it with <code>docker stop</code> and the id it printed.</p>}
-    <p>Everything the failing script printed (exit code {run.fails.exitCode}):</p>
-    <pre class="out">{run.fails.output.trimEnd()}</pre>
-    {p.files.filter((f) => !shown.has(f.name)).map((f) => <><p>{f.name}{f.name === repro.cases?.file && ", which made the calls in the table"}:</p><pre><Code text={f.code.trimEnd()} /></pre></>)}
-  </details>
+  <div class="wrap fix">
+    <div class="text">
+      <h2>The fix</h2>
+      <p class="answer"><Inline text={answer!.text} /></p>
+      {a.lead !== "table" && <Body blocks={body} />}
+    </div>
+    <aside aria-label="About this page">
+      <h2>Tested</h2>
+      <p><time datetime={run.ranAt}>{day(run.ranAt)}</time>, on the versions above</p>
+      {repro.notTested && <><h2>Not tested</h2><p>{repro.notTested}</p></>}
+      <div class="tools">
+        <Copy from={`${p.path}index.md`} label="Copy page for an AI agent" />
+        <a href="#rerun">Run it yourself</a>
+        {calls.length > 0 && <a href="#calls">Compare {calls.length} calls</a>}
+      </div>
+    </aside>
+  </div>
 
-  <dl class="tested">
-    {a.seen?.length && <><dt>Seen in</dt><dd>{a.seen.map((s, i) => <>{i > 0 && <br />}<a href={s.url} rel="noopener">{s.title}</a></>)}</dd></>}
-    <dt>Message in the source</dt><dd>{a.source ? <a href={a.source.url} rel="noopener">{a.source.text}</a> : <><a href={r.githubUrl} rel="noopener"><code>{r.filePath}</code></a> in {p.repo}</>}</dd>
-    <dt>Files and history</dt><dd><a href={reproUrl(p.slug)} rel="noopener">Scripts and saved output on GitHub</a></dd>
-    {p.publishedAt && <><dt>First published</dt><dd><time datetime={p.publishedAt}>{day(p.publishedAt)}</time></dd></>}
-    {repro.notTested && <><dt>Not tested</dt><dd>{repro.notTested}</dd></>}
-    <dt>Last run</dt><dd><time datetime={run.ranAt}>{day(run.ranAt)}</time></dd>
-  </dl>
+  {calls.length > 0 && <div class="wrap"><Cases page={p} /></div>}
+  {a.lead === "table" && body.length > 0 && <div class="wrap text"><Body blocks={body} /></div>}
 
-  {related.length > 0 && <><h2>Other {p.repo} errors</h2><PageList pages={related} /></>}
+  <section class="wrap" id="rerun">
+    <h2>Run it yourself</h2>
+    <p>This script makes a new folder, writes the page's files into it and runs both versions in the container image we used. It needs Docker. Read it first. The image may have newer patch versions by the time you run it.</p>
+    <div class="command"><pre id="get" tabindex="0">{`curl -O ${url}rerun.sh\nless rerun.sh\nsh rerun.sh`}</pre><Copy id="get" what="the commands" /></div>
+    <p><a href={`${p.path}rerun.sh`} download>Download rerun.sh</a></p>
+    <details>
+      <summary>Do it by hand, and see everything it printed</summary>
+      <p>Put the files in an empty folder and start a shell in the container image. It keeps the installs out of your own setup:</p>
+      <pre tabindex="0">{shell}</pre>
+      <p>Then, in that shell:</p>
+      <pre tabindex="0">{steps(p).join("\n")}</pre>
+      {repro.service && <p>The first command leaves a <code>{repro.service}</code> container running. Stop it with <code>docker stop</code> and the id it printed.</p>}
+      <p>To see the versions you have:</p>
+      <pre tabindex="0">{repro.versions}</pre>
+      <p>Everything the failing script printed (exit code {run.fails.exitCode}):</p>
+      <pre class="term" tabindex="0">{run.fails.output.trimEnd()}</pre>
+      {p.files.filter((f) => !shown.has(f.name)).map((f) => <><p>{f.name}{f.name === repro.cases?.file && ", which made the calls in the table"}:</p><pre tabindex="0"><Code text={f.code.trimEnd()} file={f.name} /></pre></>)}
+    </details>
+  </section>
 
-  <p class="mute">
-    Written by AI from the runs on this page. Published by <a href="/about/">Standard Beagle</a>. Something wrong? <a href={report} rel="noopener">Report it on GitHub</a> and we'll run it again.
-  </p>
+  <section class="wrap">
+    <h2>Sources</h2>
+    <dl class="tested">
+      {a.seen?.length && <><dt>Seen in</dt><dd>{a.seen.map((s, i) => <>{i > 0 && <br />}<a href={s.url} rel="noopener">{s.title}</a></>)}</dd></>}
+      <dt>Message in the source</dt><dd>{a.source ? <a href={a.source.url} rel="noopener">{a.source.text}</a> : <><a href={r.githubUrl} rel="noopener"><code>{r.filePath}</code></a> in {p.repo}</>}</dd>
+      <dt>Files and history</dt><dd><a href={reproUrl(p.slug)} rel="noopener">Scripts and saved output on GitHub</a></dd>
+      {p.publishedAt && <><dt>First published</dt><dd><time datetime={p.publishedAt}>{day(p.publishedAt)}</time></dd></>}
+    </dl>
+    <p class="mute">Written by AI from the runs on this page. Something wrong? <a href={report} rel="noopener">Report it on GitHub</a> and we'll run it again.</p>
+  </section>
+
+  {related.length > 0 && <section class="wrap"><h2>Other {a.project} errors</h2><PageList pages={related} /></section>}
 </Layout>

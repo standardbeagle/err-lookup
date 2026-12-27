@@ -10,8 +10,14 @@ interface Props {
   /** Pages with no address of their own to index: search results and the 404. */
   unindexed?: boolean;
   jsonLd?: object;
+  /** The colour of the band at the top: orange for an error, green for everything else. */
+  tone?: "error" | "green";
+  /** The page has the big paste box, so the header needs no search. */
+  bigSearch?: boolean;
+  /** The same page as Markdown. */
+  markdown?: string;
 }
-const { title, description, ogType = "website", unindexed = false, jsonLd } = Astro.props;
+const { title, description, ogType = "website", unindexed = false, jsonLd, tone = "green", bigSearch = false, markdown } = Astro.props;
 const url = new URL(Astro.url.pathname, SITE).href;
 const hidden = unindexed || isPreview();
 // "<" is escaped so no message text can close the script element.
@@ -36,6 +42,9 @@ const ld = jsonLd && JSON.stringify(jsonLd).replace(/</g, "\\u003c");
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="search" type="application/opensearchdescription+xml" title={SITE_NAME} href="/opensearch.xml" />
+    {markdown && <link rel="alternate" type="text/markdown" href={markdown} />}
+    <meta name="theme-color" content={tone === "error" ? "#f76a0c" : "#08312a"} />
     <link rel="alternate" type="application/rss+xml" title={`${SITE_NAME}: new and updated pages`} href="/rss.xml" />
     {ld && <script type="application/ld+json" is:inline set:html={ld} />}
     {ANALYTICS_TOKEN && (
@@ -45,19 +54,31 @@ const ld = jsonLd && JSON.stringify(jsonLd).replace(/</g, "\\u003c");
   <body>
     <a class="skip" href="#main">Skip to content</a>
     {isPreview() && <p class="preview">Preview build. Not published, not indexed.</p>}
-    <header>
-      <a class="brand" href="/"><img src="/favicon.svg" alt="" width="28" height="28" />{SITE_NAME}</a>
-      <form role="search" method="get" action="/search/">
-        <label class="sr-only" for="nav-q">Error message</label>
-        <input id="nav-q" type="search" name="q" placeholder="Paste an error message" autocomplete="off" spellcheck="false" />
-        <button type="submit">Search</button>
-      </form>
+    <header class={`band ${tone}`}>
+      <div class="wrap bar">
+        <a class="brand" href="/"><img src="/favicon.svg" alt="" width="32" height="32" />{SITE_NAME}</a>
+        {!bigSearch && (
+          <form class="nav-search" role="search" method="get" action="/search/" data-scout>
+            <label class="sr-only" for="nav-q">Error message</label>
+            <input id="nav-q" type="search" name="q" placeholder="Paste another error" autocomplete="off" spellcheck="false" />
+            <kbd aria-hidden="true">/</kbd>
+            <div class="drop"><p class="status" role="status"></p><div class="results"></div></div>
+          </form>
+        )}
+        <nav aria-label="Site"><a href="/#errors">All errors</a><a href="/about/">About</a></nav>
+      </div>
     </header>
-    <main id="main"><slot /></main>
+    <main id="main">
+      <div class={`band hero ${tone}`}><div class="wrap"><slot name="hero" /></div></div>
+      <slot />
+    </main>
     <footer>
-      <a href="/about/">About</a>
-      <a href="/rss.xml">RSS</a>
-      <a href="/llms.txt">llms.txt</a>
+      <div class="wrap">
+        <p><b>{SITE_NAME}</b> is written by AI, tested by running the code, and <a href="/about/">published by Standard Beagle</a>.</p>
+        <nav aria-label="For programs"><a href="/errors.json">errors.json</a><a href="/llms.txt">llms.txt</a><a href="/rss.xml">RSS</a></nav>
+      </div>
     </footer>
+    <p class="sr-only" id="said" role="status"></p>
+    <script>import "../client/scout.js"; import "../client/page.js";</script>
   </body>
 </html>

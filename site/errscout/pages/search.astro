@@ -1,17 +1,22 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import Catalog from "../components/Catalog.astro";
+import Scout from "../components/Scout.astro";
+import { getPages } from "../launch.js";
+const pages = getPages();
 ---
-<Layout title="Search errors" description="Search the errors we have reproduced." unindexed>
-  <h1>Search errors</h1>
-  <p id="status" role="status">Paste an error message into the search box above.</p>
-  <section id="tested" hidden><ul class="pages"></ul></section>
-  <section id="wider" hidden>
-    <h2>Look further</h2>
-    <p>ErrLookup, our older dataset, covers far more errors. AI wrote it from source code and nobody ran the fixes. Searching it sends your text to errors.standardbeagle.com.</p>
-    <p><button type="button">Search ErrLookup too</button></p>
-    <p id="wider-status" role="status"></p>
-    <div></div>
-  </section>
-  <noscript><p>Search needs JavaScript. <a href="/">Browse the tested errors</a> instead.</p></noscript>
-  <script>import "../client/search.js";</script>
+<Layout title="Search errors" description="Search the errors we have reproduced." unindexed bigSearch>
+  <div slot="hero"><h1>Search errors</h1><Scout rows={4} autofocus /></div>
+  <div class="wrap text wider">
+    <section id="wider" hidden>
+      <h2>Search the untested ones too</h2>
+      <p>ErrLookup, our older dataset, covers far more errors. AI wrote it from source code and nobody ran the fixes. Searching it sends your text to errors.standardbeagle.com.</p>
+      <p><button type="button">Search ErrLookup too</button></p>
+      <p id="wider-status" role="status"></p>
+      <div id="wider-list"></div>
+    </section>
+    <noscript><p>Search needs JavaScript. The tested errors are all listed here.</p></noscript>
+  </div>
+  <Catalog pages={pages} title={`Or browse all ${pages.length}`} />
+  <script>import "../client/search.ts";</script>
 </Layout>

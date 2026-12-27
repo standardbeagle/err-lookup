@@ -1,0 +1,27 @@
+---
+/** Every tested error, with a language filter that needs no script. */
+import PageList from "./PageList.astro";
+import type { LaunchPage } from "../launch.js";
+import { LANGUAGES, language } from "../kit.js";
+const { pages: all, title } = Astro.props as { pages: LaunchPage[]; title: string };
+const pages = [...all].sort((a, b) => a.article.project.localeCompare(b.article.project) || a.article.title.localeCompare(b.article.title));
+const languages = LANGUAGES.map((name) => [name, pages.filter((p) => language(p) === name).length] as const).filter(([, n]) => n > 0);
+---
+<section class="catalog" id="errors">
+  <div class="wrap">
+    <h2>{title}</h2>
+    <slot />
+    {pages.length > 0 ? (
+      <div class="browse">
+        {languages.length > 1 && (
+          <fieldset class="chips">
+            <legend class="sr-only">Language</legend>
+            <label><input type="radio" name="language" value="all" checked />All</label>
+            {languages.map(([name, n]) => <label><input type="radio" name="language" value={name} />{name} <span>{n}</span></label>)}
+          </fieldset>
+        )}
+        <PageList pages={pages} />
+      </div>
+    ) : <p>No pages are published yet.</p>}
+  </div>
+</section>

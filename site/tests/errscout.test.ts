@@ -5,8 +5,9 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { auditDist } from "../errscout/audit.js";
-import { matchPages } from "../errscout/client/match.js";
-import { diffLines } from "../errscout/diff.js";
+import { errorLine, matchPages, searchTerms } from "../errscout/client/match.js";
+import { diffLines, sides } from "../errscout/diff.js";
+import { highlight } from "../errscout/highlight.js";
 import { contentHash, manifestAdvice, manifestProblems, type ManifestEntry } from "../errscout/launch.js";
 import { parseBody } from "../errscout/markdown.js";
 import { inputsHash, type Run } from "../errscout/reproduce.js";
@@ -111,16 +112,33 @@ describe("built site", () => {
     expect(page("acme/kit/one")).not.toMatch(detail);
   });
 
-  it("does not call another exception with the same words this error", () => expect(page("solo/lib/four")).toMatch(/<td[^>]*>OtherError: boom/));
+  it("does not call another exception with the same words this error", () => expect(page("solo/lib/four")).toMatch(/<tr[^>]*data-raises="other"[^>]*>[\s\S]{0,300}?<td[^>]*>OtherError: boom/));
 
-  it("puts first what each page says it leads with", () => {
+  it("shows both runs before the text, and the calls before it only where the page leads with them", () => {
     const at = (path: string, what: string): number => { const i = page(path).indexOf(what); expect(i, `${path} ${what}`).toBeGreaterThan(0); return i; };
     const [text, fix, table] = ["It was missing.", "<b>Works</b>", 'id="calls"'];
-    expect(at("acme/kit/one", fix)).toBeLessThan(at("acme/kit/one", text));
-    expect(page("acme/kit/two")).toMatch(/<del>tool<\/del>\s*<ins>tool --flag<\/ins>/);
+    for (const p of ["acme/kit/one", "acme/kit/two", "acme/kit/three"]) {
+      expect(at(p, fix)).toBeLessThan(at(p, text));
+      expect(page(p)).toContain("<del>tool</del>");
+      expect(page(p)).toContain("<ins>tool --flag</ins>");
+    }
+    expect(at("acme/kit/one", text)).toBeLessThan(at("acme/kit/one", table));
     expect(at("acme/kit/three", table)).toBeLessThan(at("acme/kit/three", text));
-    // A diff is no script to run, so those pages list both files as well.
-    for (const p of ["acme/kit/two", "acme/kit/three"]) expect(page(p)).toContain("<pre>tool --flag</pre>");
+  });
+
+  it("offers each page as Markdown and as a script, with the files as they were run", () => {
+    const md = readFileSync(join(dist, "solo/lib/four/index.md"), "utf8");
+    for (const want of ["# ToolError: fix solo/lib/four", "Pass `--flag`.", "```sh\ntool --flag\n```", "| Tool 1.2.3 | tool -y | fine |", "Written by AI"]) expect(md).toContain(want);
+    const sh = join(dist, "solo/lib/four/rerun.sh");
+    execFileSync("sh", ["-n", sh]);
+    const script = readFileSync(sh, "utf8");
+    for (const want of ["cat > 'works.sh' <<'ERRSCOUT_END'\ntool --flag\nERRSCOUT_END", "install tool", "mkdir 'errscout-four'"]) expect(script).toContain(want);
+  });
+
+  it("lists every published page for programs", () => {
+    const { errors } = JSON.parse(readFileSync(join(dist, "errors.json"), "utf8"));
+    expect(errors.map((e: { url: string }) => e.url)).toHaveLength(4);
+    for (const e of errors) for (const url of [e.url + "index.html", e.markdown, e.rerun]) expect(existsSync(join(dist, new URL(url).pathname)), url).toBe(true);
   });
 
   it("says on every page that AI wrote it", () => {
@@ -258,6 +276,35 @@ describe("helpers", () => {
     expect(diffLines("a\nb // why\nc", "a\nb\nd\ne")).toEqual([
       { op: " ", line: "a" }, { op: " ", line: "b" }, { op: "-", line: "c" }, { op: "+", line: "d" }, { op: "+", line: "e" },
     ]));
+
+  it("splits a diff into two scripts, each exactly as it was run", () => {
+    const before = "a\nb // why\nc", after = "a\nb\n\nd";
+    const { fails, works } = sides(before, after);
+    expect(fails.map((l) => l.line).join("\n")).toBe(before);
+    expect(works.map((l) => l.line).join("\n")).toBe(after);
+    expect(works.filter((l) => l.changed).map((l) => l.line)).toEqual(["d"]);
+  });
+
+  it("colours code without changing a character", () => {
+    const line = 'const x = await get("http://a//b", 24); // why';
+    expect(highlight(line, "a.mjs").map((t) => t[1]).join("")).toBe(line);
+    expect(highlight(line, "a.mjs").at(-1)).toEqual(["c", "// why"]);
+    expect(highlight("x = {'a#b': 1}  # note", "a.py").filter((t) => t[0] === "c")).toEqual([["c", "# note"]]);
+    expect(highlight(line, "a.txt")).toEqual([["", line]]);
+  });
+
+  it.each([
+    ['Traceback (most recent call last):\n  File "/home/me/app.py", line 22, in <module>\n    int(x)\nValueError: cannot convert float NaN to integer', "ValueError: cannot convert float NaN to integer"],
+    ["org.a.BeanCreationException: Error creating bean\n\tat a.b(C.java:1)\nCaused by: org.a.NoSuchBeanException: No bean\n\tat q", "Caused by: org.a.NoSuchBeanException: No bean"],
+    ["/srv/cast.js:22\n    throw e;\n    ^\n\nCastError: Cast failed: x\n    at Query.exec (/srv/q.js:4:18)", "CastError: Cast failed: x"],
+    ["docker stdin tty", "docker stdin tty"],
+  ])("finds the error in a pasted trace %#", (trace, want) => expect(errorLine(trace)).toBe(want));
+
+  it("takes a reader's own paths, ids and values out of a search", () => {
+    expect(searchTerms('CastError: Cast to ObjectId failed for value "abc 123" (type string) at path "_id" for model "Order"'))
+      .toBe('CastError: Cast to ObjectId failed for value (type string) at path "_id" for model "Order"');
+    expect(searchTerms("Error: ENOENT, open '/home/me/secret/app.json' https://x.test/a?token=1")).toBe("Error: ENOENT, open");
+  });
 
   it("reads paragraphs, headings and code from a page's text", () =>
     expect(parseBody("One\nline.\n\n## Head\nTwo.\n\n```js\na\n\nb\n```\nThree.")).toEqual([

@@ -1,0 +1,7 @@
+---
+/** One line of a script. It keeps its newline, so the text copies as it was run, and hangs its indent when it wraps. */
+import Code from "./Code.astro";
+const { as: Tag, text, file, last } = Astro.props as { as: "del" | "ins" | "span"; text: string; file: string; last: boolean };
+const indent = Math.min(8, /^ */.exec(text)![0].length);
+---
+<Tag data-in={indent || undefined}><Code text={text} file={file} />{last ? "" : "\n"}</Tag>

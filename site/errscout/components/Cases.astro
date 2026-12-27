@@ -1,16 +1,17 @@
 ---
 /** The other calls from the run, one column per version. */
 import Code from "./Code.astro";
-import type { Run } from "../reproduce.js";
-/** `same` is the text that makes a result this page's error, `title` names its class if it has one. */
-const { title, cases, same, page } = Astro.props as { title?: string; cases: Run["cases"]; same: string; page: string };
+import { isException, isSame as raises } from "../kit.js";
+import type { LaunchPage } from "../launch.js";
+const { page } = Astro.props as { page: LaunchPage };
+const { casesTitle: title, match, observedMessage } = page.article;
+const { cases } = page.run;
+const same = match ?? observedMessage;
 const on = [...new Set(cases.map((c) => c.on))];
 const calls = [...new Set(cases.map((c) => c.call))];
 const result = (call: string, version: string) => cases.find((c) => c.call === call && c.on === version)?.result ?? "not run";
 
-// Another exception with the same words is another error: show it as it is.
-const kind = (s: string) => /^(?:[\w$]+\.)*(\w+(?:Exception|Error)):/.exec(s)?.[1];
-const isSame = (r: string) => r.includes(same) && (!kind(page) || !kind(r) || kind(r) === kind(page));
+const isSame = (r: string) => raises(r, page);
 
 /** What each match says after the shared message. Shown only when it differs between calls: that difference is why the calls are listed. */
 const after = (r: string) => r.slice(r.indexOf(same) + same.length).replace(/^[\s.:;,]+/, "").trim();
@@ -26,16 +27,33 @@ const flip = (s: string) => [...s].reverse().join("");
 const cut = shared(tails), sentence = tails[0]?.lastIndexOf(". ", cut - 1) ?? -1;
 const start = cut && sentence > 0 && sentence < cut ? sentence + 2 : cut, end = shared(tails.map((t) => flip(t.slice(start))));
 const detail = (r: string) => (tails.length < 2 ? "" : after(r).slice(start, after(r).length - end).replace(/[\s,]+$/, "").trim());
+/** Orange for this error, yellow for another exception, nothing for the rest. */
+const kinds = calls.map((call) => (on.some((v) => isSame(result(call, v))) ? "this" : on.some((v) => isException(result(call, v))) ? "other" : "rest"));
+const count = (k: string) => kinds.filter((x) => x === k).length;
 ---
-<table class="cases" id="calls">
-  <caption><h2>{title ?? `${calls.length} calls from the same run`}</h2></caption>
-  <thead><tr><th scope="col">Call</th>{on.map((v) => <th scope="col">{v}</th>)}</tr></thead>
-  <tbody>
-    {calls.map((call) => (
-      <tr>
-        <th scope="row"><code><Code text={call} /></code></th>
-        {on.map((v) => isSame(result(call, v)) ? <td data-on={v}><span class="same">This error</span>{detail(result(call, v)) && <>{" "}<span class="detail">{detail(result(call, v))}</span></>}</td> : <td data-on={v}>{result(call, v)}</td>)}
-      </tr>
-    ))}
-  </tbody>
-</table>
+<section class="calls" id="calls">
+  <h2>{title ?? `${calls.length} calls from the same run`}</h2>
+  <p class="tally">We ran {calls.length} calls. <b class="key this">{count("this")}</b> {count("this") === 1 ? "gives" : "give"} this error{count("other") > 0 && <>{" "}and <b class="key other">{count("other")}</b> {count("other") === 1 ? "gives" : "give"} another exception</>}.</p>
+  <div class="calls-filter" hidden>
+    <label class="find">Find yours <input type="search" autocomplete="off" spellcheck="false" /></label>
+    <fieldset>
+      <legend class="sr-only">Show</legend>
+      <label><input type="radio" name="show" value="all" checked /> All <span>{calls.length}</span></label>
+      <label><input type="radio" name="show" value="this" /> This error <span>{count("this")}</span></label>
+      {count("other") > 0 && <label><input type="radio" name="show" value="other" /> Another exception <span>{count("other")}</span></label>}
+      <label><input type="radio" name="show" value="rest" /> The rest <span>{count("rest")}</span></label>
+    </fieldset>
+    <output></output>
+  </div>
+  <table class="cases">
+    <thead><tr><th scope="col">Call</th>{on.map((v) => <th scope="col">{v}</th>)}</tr></thead>
+    <tbody>
+      {calls.map((call, i) => (
+        <tr id={`call-${i + 1}`} data-raises={kinds[i]}>
+          <th scope="row"><code><Code text={call} /></code> <a class="anchor" href={`#call-${i + 1}`} aria-label="Link to this call">#</a></th>
+          {on.map((v) => isSame(result(call, v)) ? <td class="hit" data-on={v}><span class="same">This error</span>{detail(result(call, v)) && <>{" "}<span class="detail">{detail(result(call, v))}</span></>}</td> : <td data-on={v}><Code text={result(call, v)} /></td>)}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</section>

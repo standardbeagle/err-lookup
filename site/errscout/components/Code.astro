@@ -1,6 +1,11 @@
 ---
-/** Code that may wrap: a narrow screen breaks a long call at a dot, bracket, comma or slash, not inside a name. */
-const { text } = Astro.props as { text: string };
-const parts = text.split(/(?<=[\w)\]])(?=\.[A-Za-z_])|(?<=[(,/{=])(?=[^\s)}=/>])/);
+/** Code with syntax colour that may wrap: a narrow screen breaks a long call at a dot, bracket, comma or slash, not inside a name. */
+import { highlight } from "../highlight.js";
+const { text, file } = Astro.props as { text: string; file?: string };
+const parts = (s: string) => s.split(/(?<=[\w)\]])(?=\.[A-Za-z_])|(?<=[(,/{=])(?=[^\s)}=/>])/);
+const tokens = text.split("\n").flatMap((line, i) => [...(i > 0 ? [["", "\n"] as const] : []), ...highlight(line, file)]);
 ---
-{parts.map((p, i) => <>{i > 0 && <wbr />}{p}</>)}
+{tokens.map(([kind, s]) => {
+  const body = parts(s).map((p, i) => <>{i > 0 && <wbr />}{p}</>);
+  return kind ? <span class={`t-${kind}`}>{body}</span> : body;
+})}

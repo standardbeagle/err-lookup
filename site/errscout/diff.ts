@@ -23,3 +23,16 @@ export function diffLines(before: string, after: string): DiffLine[] {
   }
   return out;
 }
+
+export interface SideLine { changed: boolean; line: string }
+
+/** The same diff as two whole scripts, each exactly as it was run, with its own changed lines marked. */
+export function sides(before: string, after: string): { fails: SideLine[]; works: SideLine[] } {
+  const a = before.split("\n"), b = after.split("\n");
+  const fails: SideLine[] = [], works: SideLine[] = [];
+  for (const { op, line } of diffLines(before, after)) {
+    if (op !== "+") fails.push({ changed: op === "-" && line.trim() !== "", line: a[fails.length]! });
+    if (op !== "-") works.push({ changed: op === "+" && line.trim() !== "", line: b[works.length]! });
+  }
+  return { fails, works };
+}

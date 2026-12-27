@@ -1,0 +1,5 @@
+---
+/** Hidden until page.ts runs: without JavaScript it could do nothing. `id` names the element whose text it copies, `from` a file. */
+const { id, from, label = "Copy", what } = Astro.props as { id?: string; from?: string; label?: string; what?: string };
+---
+<button type="button" class="copy" data-copy={id} data-copy-from={from} hidden>{label}{what && <span class="sr-only"> {what}</span>}</button>

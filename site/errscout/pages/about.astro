@@ -3,7 +3,8 @@ import Layout from "../layouts/Layout.astro";
 import { SITE_NAME, DATA_ORIGIN, ISSUES_URL } from "../site.js";
 ---
 <Layout title={`About ${SITE_NAME}`} description="How ErrScout tests an error before publishing it, what AI does, how mistakes get fixed, and who runs the site.">
-  <h1>About {SITE_NAME}</h1>
+  <h1 slot="hero">About {SITE_NAME}</h1>
+  <div class="wrap text">
   <h2>What gets a page</h2>
   <p>
     We write a script that produces the error, change it until it works, and run both in a clean
@@ -45,4 +46,11 @@ import { SITE_NAME, DATA_ORIGIN, ISSUES_URL } from "../site.js";
   </p>
   <h2>Who runs it</h2>
   <p>{SITE_NAME} is built and owned by <a href="https://standardbeagle.com/">Standard Beagle</a>, a software company in Austin, Texas.</p>
+  <h2>For programs and AI agents</h2>
+  <p>
+    Add <code>index.md</code> to a page's address for the same content as Markdown, or <code>rerun.sh</code> for a script that
+    reproduces the error in a container. <a href="/errors.json">errors.json</a> lists every page with its exact
+    message, and <a href="/llms.txt">llms.txt</a> is the index for language models.
+  </p>
+  </div>
 </Layout>

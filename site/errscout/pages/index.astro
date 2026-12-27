@@ -1,26 +1,43 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import PageList from "../components/PageList.astro";
+import Catalog from "../components/Catalog.astro";
+import Runs from "../components/Runs.astro";
+import Scout from "../components/Scout.astro";
 import { getPages } from "../launch.js";
+import { errorLine, fileOf } from "../kit.js";
 import { SITE, SITE_NAME } from "../site.js";
-const pages = [...getPages()].sort((a, b) => (b.updatedAt ?? "").localeCompare(a.updatedAt ?? ""));
-/** The language is the program the run asks for its version. */
-const LANGUAGES: [RegExp, string][] = [[/^python/, "Python"], [/^node/, "JavaScript"], [/java|mvn|gradle/, "Java"], [/php/, "PHP"]];
-const language = (p: (typeof pages)[number]) => LANGUAGES.find(([re]) => re.test(p.repro.versions))?.[1] ?? "Other";
-const groups = [...LANGUAGES.map(([, name]) => name), "Other"]
-  .map((name) => [name, pages.filter((p) => language(p) === name)] as const).filter(([, list]) => list.length > 0);
-const jsonLd = { "@context": "https://schema.org", "@type": "WebSite", name: SITE_NAME, url: `${SITE}/` };
+const pages = getPages();
+/** The example is the page with the fewest lines to read, code and output together. */
+const lines = (p: (typeof pages)[number]) =>
+  [fileOf(p, p.repro.fails.file), fileOf(p, p.repro.works.file), errorLine(p), p.run.works.output].reduce((n, s) => n + s.trimEnd().split("\n").reduce((m, l) => m + Math.ceil((l.length + 1) / 60), 0), 0);
+const example = [...pages].sort((a, b) => lines(a) - lines(b)).find((p) => /\.(py|m?js|jsx)$/.test(p.repro.fails.file)) ?? pages[0];
+const calls = pages.reduce((n, p) => n + p.run.cases.length, 0);
+const jsonLd = {
+  "@context": "https://schema.org", "@type": "WebSite", name: SITE_NAME, url: `${SITE}/`,
+  potentialAction: { "@type": "SearchAction", target: `${SITE}/search/?q={query}`, "query-input": "required name=query" },
+};
 ---
 <Layout
   title={`${SITE_NAME}: open-source errors, reproduced and fixed`}
   description="Fixes for open-source error messages. Each page shows the run that failed, the fix, and the run that worked."
-  jsonLd={jsonLd}
+  jsonLd={jsonLd} bigSearch
 >
-  <h1>We break it, fix it and show you both runs.</h1>
-  <p class="lead">
-    Each page takes one error message from an open-source project, reproduces it on a named version,
-    and shows the output before and after the fix.
-  </p>
-  <h2>Tested errors</h2>
-  {pages.length > 0 ? groups.map(([name, list]) => <><h3>{name}</h3><PageList pages={list} showRepo /></>) : <p>No pages are published yet.</p>}
+  <div slot="hero" class="home-hero">
+    <div>
+      <h1>We break it, fix it and show you both runs.</h1>
+      <p class="lead">Paste what your terminal said. If we've tested it, you get the script that fails, the script that works and what each one printed.</p>
+    </div>
+    <Scout />
+  </div>
+
+  {example && (
+    <section class="wrap example">
+      <div class="between"><h2>For example, from {example.article.project}</h2><a href={example.path}>Read this fix</a></div>
+      <Runs page={example} id="example" link />
+    </section>
+  )}
+
+  <Catalog pages={pages} title={`${pages.length} errors tested`}>
+    <p>We also ran {calls} other calls, to see which ones give the same error and which don't. Each page lists its own.</p>
+  </Catalog>
 </Layout>

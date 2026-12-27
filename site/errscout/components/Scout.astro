@@ -1,0 +1,12 @@
+---
+/** The paste box. A plain form that goes to the search page, and with JavaScript an answer while you type. */
+const { rows = 5, autofocus = false } = Astro.props as { rows?: number; autofocus?: boolean };
+---
+<form class="scout" role="search" method="get" action="/search/" data-scout>
+  <label for="q">Paste an error or a whole stack trace</label>
+  <textarea id="q" name="q" rows={rows} autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q-private" autofocus={autofocus}
+    placeholder={"Traceback (most recent call last):\n  File \"app.py\", line 12, in <module>\nValueError: cannot convert float NaN to integer"}></textarea>
+  <div class="scout-foot"><p id="q-private">Your trace is matched in this browser. It isn't sent anywhere.</p><button type="submit">Find the fix</button></div>
+  <p class="status" role="status"></p>
+  <div class="results"></div>
+</form>

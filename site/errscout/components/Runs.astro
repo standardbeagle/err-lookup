@@ -1,37 +1,33 @@
 ---
-/** The failing and the working script with what they printed: one after the other, or as one diff. */
+/** The failing and the working script side by side, each ending in what it printed. The page's one loud object. */
 import Code from "./Code.astro";
-import { diffLines } from "../diff.js";
+import Line from "./Line.astro";
+import Copy from "./Copy.astro";
+import { sides } from "../diff.js";
+import { errorLine, fileOf } from "../kit.js";
 import type { LaunchPage } from "../launch.js";
-const { page, diff } = Astro.props as { page: LaunchPage; diff: boolean };
-const { repro, run, article } = page;
-const code = (name: string) => page.files.find((f) => f.name === name)!.code.trimEnd();
-// Node prints the throwing source line first; the error itself is the last line that has the message.
-const errorLine = run.fails.output.split("\n").filter((l) => l.includes(article.observedMessage.split("\n")[0]!)).at(-1)!.trim();
-const works = run.works.output.trimEnd();
-const lines = diffLines(code(repro.fails.file), code(repro.works.file));
-const fixed = lines.filter((l) => l.op !== "-");
+const { page, id = "run", link } = Astro.props as { page: LaunchPage; id?: string; link?: boolean };
+const { repro, run } = page;
+const both = sides(fileOf(page, repro.fails.file).trimEnd(), fileOf(page, repro.works.file).trimEnd());
 ---
 <div class="runs">
-  {(repro.show ?? []).map((f) => <figure><figcaption>{f}</figcaption><pre tabindex="0"><Code text={code(f)} /></pre></figure>)}
-  {diff && (
-    <figure class="pass">
-      <figcaption><b>The change</b> {repro.fails.file} to {repro.works.file}</figcaption>
-      <pre tabindex="0">{lines.map(({ op, line }, i) => <>{i > 0 && "\n"}{op === "-" ? <del><Code text={line} /></del> : op === "+" ? <ins><Code text={line} /></ins> : <span class="kept"><Code text={line} /></span>}</>)}</pre>
-      <pre class="out"><span class="mute">Before</span>{`\n${errorLine}\n\n`}<span class="mute">After</span>{`\n${works}`}</pre>
-    </figure>
-  )}
-  {!diff && (<>
+  <div class="seam">
     <figure class="fail">
-      <figcaption><b>Fails</b> {repro.fails.file}</figcaption>
-      <pre tabindex="0"><Code text={code(repro.fails.file)} /></pre>
-      <pre class="out">{errorLine}</pre>
+      <figcaption><b>Fails</b> <span>{repro.fails.file}</span> {!link && <Copy id={`${id}-fails`} what="the failing script" />}</figcaption>
+      <pre tabindex="0" id={`${id}-fails`}>{both.fails.map(({ changed, line }, i, all) => <Line as={changed ? "del" : "span"} text={line} file={repro.fails.file} last={i === all.length - 1} />)}</pre>
+      <pre class="out" tabindex="0" aria-label="What the failing script printed">{errorLine(page)}</pre>
     </figure>
     <figure class="pass">
-      <figcaption><b>Works</b> {repro.works.file}</figcaption>
-      <pre tabindex="0">{fixed.map(({ op, line }, i) => <>{i > 0 && "\n"}{op === "+" && line.trim() ? <mark><Code text={line} /></mark> : <Code text={line} />}</>)}</pre>
-      <pre class="out">{works}</pre>
+      <figcaption><b>Works</b> <span>{repro.works.file}</span> {!link && <Copy id={`${id}-works`} label="Copy the fix" />}</figcaption>
+      <pre tabindex="0" id={`${id}-works`}>{both.works.map(({ changed, line }, i, all) => <Line as={changed ? "ins" : "span"} text={line} file={repro.works.file} last={i === all.length - 1} />)}</pre>
+      <pre class="out" tabindex="0" aria-label="What the working script printed">{run.works.output.trimEnd()}</pre>
     </figure>
-  </>)}
+  </div>
+  {!link && (repro.show ?? []).map((f, i) => (
+    <figure class="shared">
+      <figcaption>Both use {f} <Copy id={`${id}-show-${i}`} what={f} /></figcaption>
+      <pre tabindex="0" id={`${id}-show-${i}`}><Code text={fileOf(page, f).trimEnd()} file={f} /></pre>
+    </figure>
+  ))}
   {repro.note && <p class="mute">{repro.note}</p>}
 </div>
