@@ -3,33 +3,34 @@ import Layout from "../layouts/Layout.astro";
 import Catalog from "../components/Catalog.astro";
 import Example from "../components/Example.astro";
 import Scout from "../components/Scout.astro";
-import { getPages } from "../launch.js";
-import { EXAMPLE } from "../example.js";
+import { getPages, isRun, type CodePage } from "../launch.js";
 import { SITE, SITE_NAME } from "../site.js";
 const pages = getPages();
-const example = pages.find((p) => p.slug === EXAMPLE.slug);
-const calls = pages.reduce((n, p) => n + p.run.cases.length, 0);
+/** A message that says little and has several causes: what this site is for. */
+const example = pages.find((p): p is CodePage => !isRun(p) && p.slug === "redis/node-redis/the-client-is-closed");
+const calls = pages.filter(isRun).reduce((n, p) => n + p.run.cases.length, 0);
+const read = pages.filter((p) => !isRun(p)).length;
 const jsonLd = {
   "@context": "https://schema.org", "@type": "WebSite", name: SITE_NAME, url: `${SITE}/`,
   potentialAction: { "@type": "SearchAction", target: `${SITE}/search/?q={query}`, "query-input": "required name=query" },
 };
 ---
 <Layout
-  title={`${SITE_NAME}: open-source errors, reproduced and fixed`}
-  description="Fixes for open-source error messages. Each page shows the run that failed, the fix, and the run that worked."
+  title={`${SITE_NAME}: what an error message really means`}
+  description="Open-source error messages explained: what gives each one, the code that fails and the code that works."
   jsonLd={jsonLd} bigSearch
 >
   <div slot="hero" class="home-hero">
     <div>
-      <h1>We break it, fix it and show you both runs.</h1>
-      <p class="lead">Paste what your terminal said. If we've tested it, you get the script that fails, the script that works and what each one printed.</p>
+      <h1>What the error really means, and what to change.</h1>
+      <p class="lead">Paste what your terminal said. If we have it, you get each mistake that gives that message, with the code that fails and the code that works.</p>
     </div>
     <Scout />
   </div>
 
   {example && <Example page={example} />}
 
-  <Catalog pages={pages} title={`${pages.length} errors tested`}>
-    <p>We also ran {calls} other calls, to see which ones give the same error and which don't. Each page lists its own.</p>
+  <Catalog pages={pages} title={`${pages.length} errors explained`}>
+    <p>{pages.length - read} were run: we broke it, fixed it, and tried {calls} other calls to see which give the same error.{read > 0 && ` The other ${read} come from reading the project's source, and say so.`}</p>
   </Catalog>
 </Layout>

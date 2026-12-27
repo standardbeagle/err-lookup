@@ -5,8 +5,8 @@ import Line from "./Line.astro";
 import Copy from "./Copy.astro";
 import { sides } from "../diff.js";
 import { errorLine, fileOf } from "../kit.js";
-import type { LaunchPage } from "../launch.js";
-const { page } = Astro.props as { page: LaunchPage };
+import type { RunPage } from "../launch.js";
+const { page } = Astro.props as { page: RunPage };
 const { repro, run } = page;
 const both = sides(fileOf(page, repro.fails.file).trimEnd(), fileOf(page, repro.works.file).trimEnd());
 ---

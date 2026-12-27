@@ -8,6 +8,11 @@
  *   launch/repro/<slug>/              the code, how to run it, what it printed
  *                                     (see reproduce.ts)
  *
+ * A page rests on one of two things. Most have a run in launch/repro. A page
+ * whose article has "read" was worked out from the project's source instead:
+ * it lists the conditions that give the message, each with the line that shows
+ * it, and may never claim to be tested.
+ *
  * Records are committed copies, so a re-analysis that drops or rewrites a
  * record upstream cannot remove a page here.
  *
@@ -57,18 +62,55 @@ export interface Article {
   source?: { url: string; text: string };
   /** Default "code". */
   lead?: Lead;
+  /** Set on a page that rests on reading the source, not on a run. */
+  read?: Read;
+  /** What gives this message. Only with read. */
+  causes?: Cause[];
 }
 
-export interface LaunchPage extends ManifestEntry {
+/** The source a page was worked out from. */
+export interface Read {
+  /** As people say it: "node-redis 6.4.0". */
+  version: string;
+  commit: string;
+  /** Day it was read, YYYY-MM-DD. */
+  at: string;
+  language: Language;
+}
+
+/** One condition that gives the message, and what to write instead. */
+export interface Cause {
+  title: string;
+  why: string;
+  fails: string;
+  works: string;
+  /** The lines that show it, at the commit that was read. */
+  source: { url: string; text: string };
+}
+
+export const LANGUAGES = ["JavaScript", "Python", "Java", "PHP", "Other"] as const;
+export type Language = (typeof LANGUAGES)[number];
+
+interface Page extends ManifestEntry {
   path: string;
   repo: string;
   record: ErrorEntry;
   article: Article;
   body: Block[];
+}
+export interface RunPage extends Page {
+  basis: "run";
   repro: Repro;
   files: { name: string; code: string }[];
   run: Run;
 }
+export interface CodePage extends Page {
+  basis: "code";
+  read: Read;
+  causes: Cause[];
+}
+export type LaunchPage = RunPage | CodePage;
+export const isRun = (p: LaunchPage): p is RunPage => p.basis === "run";
 
 export const launchDir = (): string => resolve(process.env.ERRSCOUT_LAUNCH_DIR || "errscout/launch");
 /** Preview builds also show verified pages, all of them marked noindex. */
@@ -82,12 +124,12 @@ export function readManifest(dir = launchDir()): ManifestEntry[] {
 
 const reproDir = (dir: string, m: ManifestEntry): string => resolve(dir, "repro", m.slug);
 /** The files whose content the page shows, in hash order. */
-const contentFiles = (dir: string, m: ManifestEntry): string[] => [
-  resolve(dir, "articles", `${m.slug}.json`),
-  resolve(dir, "articles", `${m.slug}.md`),
-  resolve(reproDir(dir, m), "repro.json"),
-  resolve(reproDir(dir, m), "run.json"),
-];
+function contentFiles(dir: string, m: ManifestEntry): string[] {
+  const article = resolve(dir, "articles", `${m.slug}.json`);
+  const text = [article, resolve(dir, "articles", `${m.slug}.md`)];
+  if (existsSync(article) && (JSON.parse(readFileSync(article, "utf8")) as Article).read) return text;
+  return [...text, resolve(reproDir(dir, m), "repro.json"), resolve(reproDir(dir, m), "run.json")];
+}
 
 /** run.json holds the hash of the code it ran, so hashing it covers the code too. */
 export function contentHash(dir: string, m: ManifestEntry): string {
@@ -98,6 +140,8 @@ export function contentHash(dir: string, m: ManifestEntry): string {
 
 const SEEN = /^https:\/\/(github\.com\/[^/]+\/[^/]+\/(issues|discussions)|stackoverflow\.com\/questions)\/\d+$/;
 const SOURCE = /^https:\/\/github\.com\/[^/]+\/[^/]+\/blob\/[^/]+\/.+#L\d+(-L\d+)?$/;
+/** What a page that was never run may not say about itself. */
+const CLAIMS_RUN = /\b(?:we|I) (?:ran|tested|reproduced|tried)\b|\b(?:tested|reproduced) (?:on|with|against)\b/i;
 const isDate = (v: unknown): boolean => typeof v === "string" && !Number.isNaN(Date.parse(v));
 const filled = (v: unknown): boolean => typeof v === "string" && v.trim() !== "";
 
@@ -127,29 +171,53 @@ export function manifestProblems(dir = launchDir()): string[] {
       for (const f of absent) bad(`missing ${f.slice(dir.length + 1)}`);
       continue;
     }
-    const { article: a, body, run } = loadPage(dir, m);
+    const page = loadPage(dir, m);
+    const { article: a, body } = page;
     for (const k of ["project", "title", "description", "observedMessage"] as const) {
       if (!filled(a[k])) bad(`article has no ${k}`);
     }
     if (body[0]?.type !== "p") bad("the text must open with a paragraph that gives the fix");
     for (const s of a.seen ?? []) if (!SEEN.test(s.url) || !filled(s.title)) bad(`seen needs a GitHub issue or Stack Overflow question with its title, not ${s.url}`);
     if (a.source && (!SOURCE.test(a.source.url) || !filled(a.source.text))) bad(`source needs a line in a file on GitHub, not ${a.source.url}`);
-    if (a.lead && !["code", "diff", "table"].includes(a.lead)) bad(`unknown lead "${a.lead}"`);
-    if (a.lead === "table" && run.cases.length === 0) bad("lead is table, but the run made no other calls");
-    // The claim "tested" rests on these lines.
-    if (run.inputs !== inputsHash(reproDir(dir, m))) bad(`the code changed since it was run; run: pnpm errscout run ${m.slug}`);
-    if (filled(a.observedMessage)) {
-      if (!run.fails.output.includes(a.observedMessage)) bad("the failing run did not print the error message");
-      if (run.works.output.includes(a.observedMessage)) bad("the working run still prints the error message");
-    }
+    if (isRun(page)) runProblems(dir, page, bad);
+    else codeProblems(page, bad);
     if (a.match && !a.observedMessage.includes(a.match)) bad("match is not part of observedMessage");
-    if (run.works.exitCode !== 0) bad(`the working run exited with ${run.works.exitCode}`);
     if (m.status === "published" && !isDate(m.publishedAt)) bad("publishedAt is missing; stamp the page");
     if (!isDate(m.updatedAt) || m.contentHash !== contentHash(dir, m)) {
       bad(`content changed since it was stamped; run: pnpm errscout stamp ${m.slug}`);
     }
   }
   return out;
+}
+
+function codeProblems({ article: a, read, causes, body, repo }: CodePage, bad: (why: string) => void): void {
+  for (const k of ["version", "at"] as const) if (!filled(read[k])) bad(`read has no ${k}`);
+  if (!/^[0-9a-f]{40}$/.test(read.commit)) bad("read.commit must be a full commit hash");
+  if (!isDate(read.at)) bad("read.at must be a date");
+  if (!LANGUAGES.includes(read.language)) bad(`unknown language "${read.language}"`);
+  if (causes.length < 2 || causes.length > 4) bad(`a page read from the code lists two to four causes, not ${causes.length}`);
+  for (const c of causes) {
+    for (const k of ["title", "why", "fails", "works"] as const) if (!filled(c[k])) bad(`a cause has no ${k}`);
+    if (!SOURCE.test(c.source?.url) || !c.source.url.startsWith(`https://github.com/${repo}/blob/${read.commit}/`) || !filled(c.source.text)) {
+      bad(`cause "${c.title}" needs a line of ${repo} at the commit that was read`);
+    }
+  }
+  const text = [a.title, a.description, ...causes.map((c) => c.why), ...body.map((b) => b.text)].join("\n");
+  const claim = CLAIMS_RUN.exec(text)?.[0];
+  if (claim) bad(`says "${claim}", but nothing on this page was run`);
+}
+
+function runProblems(dir: string, { article: a, run, ...m }: RunPage, bad: (why: string) => void): void {
+  if (a.causes) bad("causes are for pages read from the code");
+  if (a.lead && !["code", "diff", "table"].includes(a.lead)) bad(`unknown lead "${a.lead}"`);
+  if (a.lead === "table" && run.cases.length === 0) bad("lead is table, but the run made no other calls");
+  // The claim "tested" rests on these lines.
+  if (run.inputs !== inputsHash(reproDir(dir, m))) bad(`the code changed since it was run; run: pnpm errscout run ${m.slug}`);
+  if (filled(a.observedMessage)) {
+    if (!run.fails.output.includes(a.observedMessage)) bad("the failing run did not print the error message");
+    if (run.works.output.includes(a.observedMessage)) bad("the working run still prints the error message");
+  }
+  if (run.works.exitCode !== 0) bad(`the working run exited with ${run.works.exitCode}`);
 }
 
 /** Style, for whoever edits the page. Never stops a build. */
@@ -174,14 +242,19 @@ export function manifestAdvice(dir = launchDir()): string[] {
 
 function loadPage(dir: string, m: ManifestEntry): LaunchPage {
   const [article, body, repro, run] = contentFiles(dir, m).map((f) => readFileSync(f, "utf8"));
-  const files = resolve(reproDir(dir, m), "files");
-  return {
+  const page = {
     ...m,
     path: `/${m.slug}/`,
     repo: m.slug.split("/").slice(0, 2).join("/"),
     record: JSON.parse(readFileSync(resolve(dir, "records", `${m.recordId}.json`), "utf8")) as ErrorEntry,
     article: JSON.parse(article!) as Article,
     body: parseBody(body!),
+  };
+  if (page.article.read) return { ...page, basis: "code", read: page.article.read, causes: page.article.causes ?? [] };
+  const files = resolve(reproDir(dir, m), "files");
+  return {
+    ...page,
+    basis: "run",
     repro: JSON.parse(repro!) as Repro,
     files: reproFiles(reproDir(dir, m)).map((name) => ({ name, code: readFileSync(resolve(files, name), "utf8") })),
     run: JSON.parse(run!) as Run,

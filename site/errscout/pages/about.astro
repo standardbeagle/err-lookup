@@ -2,18 +2,28 @@
 import Layout from "../layouts/Layout.astro";
 import { SITE_NAME, DATA_ORIGIN, ISSUES_URL } from "../site.js";
 ---
-<Layout title={`About ${SITE_NAME}`} description="How ErrScout tests an error before publishing it, what AI does, how mistakes get fixed, and who runs the site.">
+<Layout title={`About ${SITE_NAME}`} description="What an ErrScout page rests on, what AI does, how mistakes get fixed, and who runs the site.">
   <h1 slot="hero">About {SITE_NAME}</h1>
   <div class="wrap text">
   <h2>What gets a page</h2>
   <p>
-    We write a script that produces the error, change it until it works, and run both in a clean
-    container. If we can't reproduce an error, it doesn't get a page. The code and output you see
-    are copied from the saved run by the build. The tables shorten long results.
+    Messages that don't tell you what to change, above all the ones that several different
+    mistakes can give. A page lists those mistakes and what to do about each. It rests on one of
+    two things, and says which at the top.
+  </p>
+  <p>
+    <b>Tested.</b> We write a script that produces the error, change it until it works, and run
+    both in a clean container. The code and output you see are copied from the saved run by the
+    build. The tables shorten long results.
+  </p>
+  <p>
+    <b>Read from the source, not run.</b> We follow the project's code back from the line that
+    throws to the conditions that lead there. Each one links to the lines that show it, at the
+    commit we read. We haven't run those examples, so try the fix before you rely on it.
   </p>
   <p>
     A fix that works on the versions listed may not work on yours. Compare the versions first, then
-    use "Run it yourself" at the bottom of the page.
+    use "Run it yourself" at the bottom of a tested page.
   </p>
   <h2>What AI does</h2>
   <p>
@@ -22,16 +32,15 @@ import { SITE_NAME, DATA_ORIGIN, ISSUES_URL } from "../site.js";
     enough that hardly anybody does it by hand, and that's why this site exists.
   </p>
   <p>
-    AI doesn't decide what passes. The runs do that, and a second AI model compares the text with
-    them before a page goes up. No person reads every page first, so an explanation can still be
-    wrong where the code is right. Statements about how a project's code works come from reading
-    its source, not from a run.
+    On a tested page the runs decide what passes, not the AI. No person reads every page before it
+    goes up, so an explanation can still be wrong where the code is right. On any page, statements
+    about how a project's code works come from reading its source, not from a run.
   </p>
   <h2>When a page is wrong</h2>
   <p>
     Every error page has a report link, or you can <a href={ISSUES_URL} rel="noopener">open an issue on GitHub</a>.
-    We run the script again and correct the page, or take the claim out if it doesn't hold up. The
-    scripts and saved output are public, so every change to them is on record.
+    We run the script or read the code again and correct the page, or take the claim out if it
+    doesn't hold up. The pages, scripts and saved output are public, so every change to them is on record.
   </p>
   <p>
     A page keeps its address. When a new version changes the answer, the page is updated where it
@@ -40,16 +49,16 @@ import { SITE_NAME, DATA_ORIGIN, ISSUES_URL } from "../site.js";
   <h2>The older dataset</h2>
   <p>
     <a href={`${DATA_ORIGIN}/about/`}>ErrLookup</a> is our much larger collection of errors that AI
-    analysed from source code. Nobody ran those fixes, and when we tested some of them, several were
-    wrong, so here nothing goes up without a run. The search page can look there too, but only if you press
+    analysed from source code, one place in the code at a time. When we tested some of its fixes,
+    several were wrong, so nothing is copied from it to here unchecked. The search page can look there too, but only if you press
     the button, and what you typed is sent to that site when you do.
   </p>
   <h2>Who runs it</h2>
   <p>{SITE_NAME} is built and owned by <a href="https://standardbeagle.com/">Standard Beagle</a>, a software company in Austin, Texas.</p>
   <h2>For programs and AI agents</h2>
   <p>
-    Add <code>index.md</code> to a page's address for the same content as Markdown, or <code>rerun.sh</code> for a script that
-    reproduces the error in a container. <a href="/errors.json">errors.json</a> lists every page with its exact
+    Add <code>index.md</code> to a page's address for the same content as Markdown, or <code>rerun.sh</code> on a tested
+    page for a script that reproduces the error in a container. <a href="/errors.json">errors.json</a> lists every page with its exact
     message, and <a href="/llms.txt">llms.txt</a> is the index for language models.
   </p>
   </div>

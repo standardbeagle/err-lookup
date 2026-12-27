@@ -7,6 +7,7 @@ const REPO_URL = "https://github.com/standardbeagle/err-lookup";
 export const ISSUES_URL = `${REPO_URL}/issues/new`;
 /** Where a page's scripts, saved output and their history can be read. */
 export const reproUrl = (slug: string): string => `${REPO_URL}/tree/main/site/errscout/launch/repro/${slug}`;
+export const articleUrl = (slug: string): string => `${REPO_URL}/blob/main/site/errscout/launch/articles/${slug}.md`;
 /** Cloudflare Web Analytics token for errscout.com; null until the site has one. Setting it also needs
  *  static.cloudflareinsights.com (script-src) and cloudflareinsights.com (connect-src) in public/_headers. */
 export const ANALYTICS_TOKEN: string | null = null;

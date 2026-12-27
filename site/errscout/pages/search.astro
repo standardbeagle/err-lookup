@@ -5,17 +5,17 @@ import Scout from "../components/Scout.astro";
 import { getPages } from "../launch.js";
 const pages = getPages();
 ---
-<Layout title="Search errors" description="Search the errors we have reproduced." unindexed bigSearch>
+<Layout title="Search errors" description="Search the errors we explain." unindexed bigSearch>
   <div slot="hero"><h1>Search errors</h1><Scout rows={4} autofocus /></div>
   <div class="wrap text wider">
     <section id="wider" hidden>
-      <h2>Search the untested ones too</h2>
-      <p>ErrLookup, our older dataset, covers far more errors. AI wrote it from source code and nobody ran the fixes. Searching it sends your text to errors.standardbeagle.com.</p>
+      <h2>Search the older dataset too</h2>
+      <p>ErrLookup, our older dataset, covers far more errors. AI wrote it from source code, one place at a time, and nobody checked the fixes. Searching it sends your text to errors.standardbeagle.com.</p>
       <p><button type="button">Search ErrLookup too</button></p>
       <p id="wider-status" role="status"></p>
       <div id="wider-list"></div>
     </section>
-    <noscript><p>Search needs JavaScript. The tested errors are all listed here.</p></noscript>
+    <noscript><p>Search needs JavaScript. The errors are all listed here.</p></noscript>
   </div>
   <Catalog pages={pages} title={`Or browse all ${pages.length}`} />
   <script>import "../client/search.ts";</script>

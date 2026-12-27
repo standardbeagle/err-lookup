@@ -2,14 +2,12 @@
  * What a page offers besides itself: the same content as Markdown, for an AI
  * agent or a ticket, and one script that reproduces the error in a container.
  */
-import type { LaunchPage } from "./launch.js";
+import { isRun, type CodePage, type Language, type LaunchPage, type RunPage } from "./launch.js";
 import { SITE } from "./site.js";
 
-export const LANGUAGES = ["JavaScript", "Python", "Java", "PHP", "Other"] as const;
-export type Language = (typeof LANGUAGES)[number];
-
-/** The language is the program the run asks for its version. */
+/** For a page with a run, the language is the program the run asks for its version. */
 export function language(p: LaunchPage): Language {
+  if (!isRun(p)) return p.read.language;
   const by: [RegExp, Language][] = [[/^python/, "Python"], [/^node/, "JavaScript"], [/java|mvn|gradle/, "Java"], [/php/, "PHP"]];
   return by.find(([re]) => re.test(p.repro.versions))?.[1] ?? "Other";
 }
@@ -25,13 +23,13 @@ export function isSame(result: string, page: LaunchPage): boolean {
 export const isException = (result: string): boolean => /^(?:HTTP \d+, )?(?:[\w$]+\.)*(?:[A-Z]\w*: |\w*(?:Error|Exception)\b)/.test(result);
 
 /** Node prints the throwing source line first; the error itself is the last line that has the message. */
-export const errorLine = (p: LaunchPage): string =>
+export const errorLine = (p: RunPage): string =>
   p.run.fails.output.split("\n").filter((l) => l.includes(p.article.observedMessage.split("\n")[0]!)).at(-1)!.trim();
 
-export const fileOf = (p: LaunchPage, name: string): string => p.files.find((f) => f.name === name)!.code;
+export const fileOf = (p: RunPage, name: string): string => p.files.find((f) => f.name === name)!.code;
 
 /** What to type in the container's shell, in order. We ran each in a shell of its own, so one that changes folder must not move the next. */
-export const steps = (p: LaunchPage): string[] =>
+export const steps = (p: RunPage): string[] =>
   [p.repro.install, p.repro.fails.command, p.repro.works.command, p.repro.cases?.command]
     .filter((c): c is string => Boolean(c)).map((c) => (/\bcd /.test(c) ? `(${c})` : c));
 
@@ -40,13 +38,36 @@ const fence = (code: string, file = ""): string => {
   return `${ticks}${/\.(\w+)$/.exec(file)?.[1] ?? ""}\n${code.trimEnd()}\n${ticks}`;
 };
 
-export function markdown(p: LaunchPage): string {
+/** A page's causes, each linked to the lines that show it. */
+export const sourceLinks = (p: CodePage) => p.causes.map((c) => ({ ...c, href: c.source.url, link: "See it in the source" }));
+
+/** What a page rests on, in the words shown to readers. */
+export const basis = (p: LaunchPage): string => (isRun(p) ? `Tested on ${p.run.versions.join(", ")}` : `Read from the source of ${p.read.version}, not run`);
+
+const blocks = (p: LaunchPage): string[] => p.body.map((b) => (b.type === "h2" ? `## ${b.text}` : b.type === "pre" ? fence(b.text) : b.text));
+const seenIn = ({ article: a }: LaunchPage): string[] => (a.seen?.length ? ["## Seen in", a.seen.map((s) => `- [${s.title}](${s.url})`).join("\n")] : []);
+
+export const markdown = (p: LaunchPage): string => (isRun(p) ? runMarkdown(p) : codeMarkdown(p));
+
+function codeMarkdown(p: CodePage): string {
+  const [answer, ...text] = blocks(p);
+  return [
+    `# ${p.article.title}`,
+    `${p.article.project} (${p.repo}). ${basis(p)}, commit ${p.read.commit}, ${p.read.at}. Source: ${SITE}${p.path}`,
+    answer!,
+    ...p.causes.flatMap((c, i) => [`## Cause ${i + 1}: ${c.title}`, c.why, "Fails:", fence(c.fails), "Works:", fence(c.works), `Shown by [${c.source.text}](${c.source.url}).`]),
+    ...text, ...seenIn(p),
+    "Written by AI from the source code. Nothing here was run, so check the fix in your own project.",
+  ].join("\n\n") + "\n";
+}
+
+function runMarkdown(p: RunPage): string {
   const { article: a, repro, run } = p;
   const cell = (s: string): string => s.replace(/\s*\n\s*/g, " ").replace(/\|/g, "\\|");
-  const text = p.body.map((b) => (b.type === "h2" ? `## ${b.text}` : b.type === "pre" ? fence(b.text) : b.text));
+  const text = blocks(p);
   return [
     `# ${a.title}`,
-    `${a.project} (${p.repo}). Tested on ${run.versions.join(", ")}, ${run.ranAt.slice(0, 10)}. Source: ${SITE}${p.path}`,
+    `${a.project} (${p.repo}). ${basis(p)}, ${run.ranAt.slice(0, 10)}. Source: ${SITE}${p.path}`,
     text[0]!,
     `## The run that fails: ${repro.fails.file}`, fence(fileOf(p, repro.fails.file), repro.fails.file), "Printed:", fence(errorLine(p)),
     `## The run that works: ${repro.works.file}`, fence(fileOf(p, repro.works.file), repro.works.file), "Printed:", fence(run.works.output),
@@ -57,7 +78,7 @@ export function markdown(p: LaunchPage): string {
       ? [`## ${a.casesTitle ?? "Other calls from the same run"}`, ["| On | Call | Result |", "|---|---|---|", ...run.cases.map((c) => `| ${cell(c.on)} | ${cell(c.call)} | ${cell(c.result)} |`)].join("\n")]
       : []),
     ...(repro.notTested ? [`Not tested: ${repro.notTested}.`] : []),
-    ...(a.seen?.length ? ["## Seen in", a.seen.map((s) => `- [${s.title}](${s.url})`).join("\n")] : []),
+    ...seenIn(p),
     "Written by AI from these runs. Compare the versions with your own before you apply the fix.",
   ].join("\n\n") + "\n";
 }
@@ -65,7 +86,7 @@ export function markdown(p: LaunchPage): string {
 const quote = (s: string): string => `'${s.replace(/'/g, `'\\''`)}'`;
 
 /** One readable file that writes the page's files into a new folder and runs them in the image we used. */
-export function rerunScript(p: LaunchPage): string {
+export function rerunScript(p: RunPage): string {
   const { repro } = p;
   const slug = p.slug.split("/").pop()!;
   const end = "ERRSCOUT_END";

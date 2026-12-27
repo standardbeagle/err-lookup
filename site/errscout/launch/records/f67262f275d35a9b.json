@@ -1,0 +1,47 @@
+{
+  "id": "f67262f275d35a9b",
+  "repo": "pandas-dev/pandas",
+  "slug": "no-columns-to-parse-from-file",
+  "errorCode": null,
+  "errorMessage": "No columns to parse from file",
+  "messagePattern": "No columns to parse from file",
+  "errorType": "exception",
+  "errorClass": "EmptyDataError",
+  "httpStatus": null,
+  "severity": "error",
+  "filePath": "pandas/_libs/parsers.pyx",
+  "lineNumber": 753,
+  "sourceCode": "                self.parser.header_start = header\n                self.parser.header_end = header\n                self.parser_start = header + 1\n                self.parser.header = header\n                prelim_header = [header]\n\n        self.names = names\n        header, table_width, unnamed_cols = self._get_header(prelim_header)\n        # The header rows and the first data row have been tokenized, so the\n        # table width is now pinned down.  Everything tokenized from here on is\n        # a data row, whichever buffer slot it lands in (GH#40587).\n        self.parser.header_done = 1\n        # header, table_width, and unnamed_cols are set here, never changed\n        self.header = header\n        self.table_width = table_width\n        self.unnamed_cols = unnamed_cols\n\n        if not self.table_width:\n            raise EmptyDataError(\"No columns to parse from file\")\n\n        # Compute buffer_lines as function of table width.\n        heuristic = DEFAULT_BUFFER_HEURISTIC // self.table_width\n        self.buffer_lines = 1\n        while self.buffer_lines * 2 < heuristic:\n            self.buffer_lines *= 2\n\n    def __init__(self, *args, **kwargs):\n        pass\n\n    def __dealloc__(self):\n        _close(self)\n        parser_del(self.parser)\n\n    def close(self):\n        _close(self)\n\n    cdef _check_not_closed(self):",
+  "sourceCodeStart": 735,
+  "sourceCodeEnd": 771,
+  "githubUrl": "https://github.com/pandas-dev/pandas/blob/41ce818b760a90b0348859d58c7dadddc2c3f139/pandas/_libs/parsers.pyx#L735-L771",
+  "documentation": "Raised during parser setup after the header is tokenized: the source contained no columns at all (empty file, or a file with no header/data rows), so there is nothing to parse. Hard input-validation error, not recoverable.",
+  "triggerScenarios": "Reading a 0-byte file, a file with only whitespace/newlines, or a wrong separator so no columns are detected.",
+  "commonSituations": "Placeholder/empty files created by other jobs; SFTP or download leaving empty files; a file that is actually binary or uses an unexpected delimiter; skiprows/footer stripping away all rows.",
+  "solutions": [
+    "Check the file is non-empty: os.path.getsize(path) > 0 before parsing",
+    "Verify the separator and header args match the real file",
+    "Catch pandas.errors.EmptyDataError and treat as empty input",
+    "If reading bytes/strings, ensure the buffer passed contains data"
+  ],
+  "exampleFix": "// before\ndf = pd.read_csv(path)\n// after\ntry:\n    df = pd.read_csv(path)\nexcept pd.errors.EmptyDataError:\n    df = pd.DataFrame()",
+  "handlingStrategy": "try-catch",
+  "validationCode": "import os\nif not os.path.exists(path) or os.path.getsize(path) == 0:\n    raise FileNotFoundError(f\"{path} is empty or missing\")",
+  "typeGuard": null,
+  "tryCatchPattern": "try:\n    df = pd.read_csv(path)\nexcept pd.errors.EmptyDataError:\n    df = pd.DataFrame()  # or skip/log",
+  "preventionTips": [
+    "Check file size and sniff the first line before parsing",
+    "Confirm sep/header options match the file",
+    "Treat empty inputs explicitly in pipelines"
+  ],
+  "tags": [
+    "pandas",
+    "empty-data",
+    "io"
+  ],
+  "backgroundTag": null,
+  "analyzedSha": "41ce818b760a90b0348859d58c7dadddc2c3f139",
+  "analyzedAt": "2026-12-22T13:36:16.203Z",
+  "contentChangedAt": "2026-12-22T13:36:16.203Z",
+  "schemaVersion": 2
+}

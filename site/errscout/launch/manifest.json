@@ -583,5 +583,32 @@
     "publishedAt": "2026-12-27T18:42:42.062Z",
     "updatedAt": "2026-12-27T18:42:42.062Z",
     "contentHash": "ad0c4994c2d46015"
+  },
+  {
+    "slug": "redis/node-redis/the-client-is-closed",
+    "recordId": "0a3aab2cbaed2dbd",
+    "oldPath": "/redis/node-redis/the-client-is-closed-0a3aab/",
+    "status": "verified",
+    "publishedAt": null,
+    "updatedAt": "2026-12-27T22:08:20.588Z",
+    "contentHash": "92cf4ee3ddb3a98d"
+  },
+  {
+    "slug": "nestjs/nest/forbidden-resource",
+    "recordId": "52910f3225e201db",
+    "oldPath": "/nestjs/nest/forbidden-resource-52910f/",
+    "status": "verified",
+    "publishedAt": null,
+    "updatedAt": "2026-12-27T22:08:05.769Z",
+    "contentHash": "574c206141202024"
+  },
+  {
+    "slug": "pandas-dev/pandas/no-columns-to-parse-from-file",
+    "recordId": "f67262f275d35a9b",
+    "oldPath": "/pandas-dev/pandas/no-columns-to-parse-from-file/",
+    "status": "verified",
+    "publishedAt": null,
+    "updatedAt": "2026-12-27T22:08:20.589Z",
+    "contentHash": "f029432bfb7e2b6f"
   }
 ]

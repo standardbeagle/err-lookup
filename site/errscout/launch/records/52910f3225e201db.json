@@ -1,0 +1,48 @@
+{
+  "id": "52910f3225e201db",
+  "repo": "nestjs/nest",
+  "slug": "forbidden-resource-52910f",
+  "errorCode": null,
+  "errorMessage": "Forbidden resource",
+  "messagePattern": "Forbidden resource",
+  "errorType": "http",
+  "errorClass": "ForbiddenException",
+  "httpStatus": 403,
+  "severity": "error",
+  "filePath": "packages/core/router/router-execution-context.ts",
+  "lineNumber": 544,
+  "sourceCode": "    );\n  }\n\n  public createGuardsFn<TContext extends string = ContextType>(\n    guards: CanActivate[],\n    instance: Controller,\n    callback: (...args: any[]) => any,\n    contextType?: TContext,\n  ): ((args: any[]) => Promise<void>) | null {\n    const canActivateFn = async (args: any[]) => {\n      const canActivate = await this.guardsConsumer.tryActivate<TContext>(\n        guards,\n        args,\n        instance,\n        callback,\n        contextType,\n      );\n      if (!canActivate) {\n        throw new ForbiddenException(FORBIDDEN_MESSAGE);\n      }\n    };\n    return guards.length ? canActivateFn : null;\n  }\n\n  public createPipesFn(\n    pipes: PipeTransform[],\n    paramsOptions: (ParamProperties & { metatype?: any })[],\n  ):\n    | (<TRequest, TResponse>(\n        args: any[],\n        req: TRequest,\n        res: TResponse,\n        next: Function,\n      ) => Promise<unknown> | undefined)\n    | null {\n    if (!paramsOptions.length) {\n      return null;",
+  "sourceCodeStart": 526,
+  "sourceCodeEnd": 562,
+  "githubUrl": "https://github.com/nestjs/nest/blob/4f555bf9f80a5ca229f84780bdea7d0196f8d514/packages/core/router/router-execution-context.ts#L526-L562",
+  "documentation": "router-execution-context builds a combined canActivate chain from all registered guards (global, controller, route). canActivateFn invokes each guard; if any returns false (or a rejected observable), Nest throws ForbiddenException with the standard FORBIDDEN_MESSAGE 'Forbidden resource'. This is the framework's canonical authorization failure for HTTP requests.",
+  "triggerScenarios": "Any guard's canActivate() returns false; a guard rejects its observable/promise; AuthGuard/Throttler/custom RBAC guard denies the request based on user, token, rate limits, or roles.",
+  "commonSituations": "Expired/missing JWT handled by an auth guard; role-based guard blocking a non-admin user; @UseGuards misapplied to a route; misconfigured rule sets that deny everything.",
+  "solutions": [
+    "Inspect which guard returns false and fix the underlying authorization data (token, roles, session).",
+    "Return a specific HttpException (e.g. UnauthorizedException) from your guard to give a precise status instead of the generic 403.",
+    "Verify guard ordering and conditions — ensure @UseGuards and global guards don't both deny for the same request.",
+    "Check logs/reflect metadata to confirm the guard's expectations (metadata set by @SetMetadata decorators)."
+  ],
+  "exampleFix": "// before\ncanActivate(context: ExecutionContext): boolean {\n  return this.user?.role === 'admin'; // always false when user missing\n}\n// after\ncanActivate(context: ExecutionContext): boolean | Observable<boolean> {\n  if (!this.user) throw new UnauthorizedException('Missing authenticated user');\n  return this.user.role === 'admin';\n}",
+  "handlingStrategy": "try-catch",
+  "validationCode": "// client-side preflight\nconst token = getAccessToken();\nif (!token) throw new Error('Request will be forbidden: no access token');\nif (!hasRequiredRole(user, requiredRole)) throw new Error('Insufficient role for this endpoint');",
+  "typeGuard": "function isForbiddenResponse(res: Response): boolean {\n  return res.status === 403 && (res as any).message === 'Forbidden resource';\n}",
+  "tryCatchPattern": "try {\n  await axios.get('/admin/users');\n} catch (err) {\n  if (err.response?.status === 403) {\n    console.error('Forbidden resource: check guards, token validity, and required roles');\n  }\n  throw err;\n}",
+  "preventionTips": [
+    "Refresh/validate tokens before calling guarded endpoints.",
+    "Ensure @SetMetadata roles decorators match what your guard checks.",
+    "Test guards in isolation for both allow and deny paths.",
+    "Distinguish 401 vs 403 in client error handling to react correctly."
+  ],
+  "tags": [
+    "authorization",
+    "guards",
+    "http"
+  ],
+  "backgroundTag": "permission-denied",
+  "analyzedSha": "4f555bf9f80a5ca229f84780bdea7d0196f8d514",
+  "analyzedAt": "2026-12-23T17:22:16.329Z",
+  "contentChangedAt": "2026-12-23T17:22:16.329Z",
+  "schemaVersion": 2
+}

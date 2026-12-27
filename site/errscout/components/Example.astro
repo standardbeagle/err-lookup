@@ -1,29 +1,19 @@
 ---
-/** One vague message, explained: what it means, and each mistake that gave it with its fix. */
+/** One vague message, explained: what it means, and each thing that gives it with its fix. */
+import Causes from "./Causes.astro";
 import Code from "./Code.astro";
 import Inline from "./Inline.astro";
-import { EXAMPLE, exampleCauses } from "../example.js";
-import type { LaunchPage } from "../launch.js";
-const { page } = Astro.props as { page: LaunchPage };
+import { basis, sourceLinks } from "../kit.js";
+import type { CodePage } from "../launch.js";
+const { page } = Astro.props as { page: CodePage };
 ---
 <section class="wrap example" aria-labelledby="example">
   <div class="example-head">
     <p>For example, {page.article.project} says:</p>
     <h2 id="example"><Code text={page.article.title} /></h2>
-    <p class="says"><Inline text={EXAMPLE.says} /></p>
+    <p class="says"><Inline text={page.article.description} /></p>
+    <p class="on">{basis(page)}</p>
   </div>
-  <ul class="causes">
-    {exampleCauses(page).map((c) => (
-      <li>
-        <h3>{c.cause}</h3>
-        <p><Inline text={c.why} /></p>
-        <div class="swap">
-          <p><b class="fail">Fails</b><code><Code text={c.fails} file="a.js" /></code></p>
-          <p><b class="pass">Works</b><code><Code text={c.works} file="a.js" /></code></p>
-        </div>
-        <a href={c.href}>See the run<span class="sr-only">: {c.cause}</span></a>
-      </li>
-    ))}
-  </ul>
-  <a class="example-foot" href={page.path}>Read the full fix, with every call we tried</a>
+  <Causes causes={sourceLinks(page)} />
+  <a class="example-foot" href={page.path}>How to tell which one you have</a>
 </section>

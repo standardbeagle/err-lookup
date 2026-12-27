@@ -1,0 +1,58 @@
+{
+  "project": "node-redis",
+  "title": "ClientClosedError: The client is closed",
+  "description": "The client isn't open when you use it: you never called connect(), you already closed it, or it stopped reconnecting.",
+  "observedMessage": "The client is closed",
+  "seen": [
+    {
+      "url": "https://stackoverflow.com/questions/70185436",
+      "title": "Redis NodeJs server error,client is closed"
+    },
+    {
+      "url": "https://github.com/redis/node-redis/issues/1756",
+      "title": "Getting the ClientClosedError when using quit() / disconnect() methods"
+    }
+  ],
+  "source": {
+    "url": "https://github.com/redis/node-redis/blob/79e270c2c1a89116bc18ecf4c54fbc316d998afa/packages/client/lib/errors.ts#L25-L29",
+    "text": "errors.ts, lines 25 to 29"
+  },
+  "read": {
+    "version": "node-redis 6.4.0",
+    "commit": "79e270c2c1a89116bc18ecf4c54fbc316d998afa",
+    "at": "2026-12-27",
+    "language": "JavaScript"
+  },
+  "causes": [
+    {
+      "title": "You never connected",
+      "why": "`createClient()` only builds the client. It counts as closed until you call `connect()`.",
+      "fails": "const client = createClient();\nawait client.get('key');",
+      "works": "const client = createClient();\nawait client.connect();\nawait client.get('key');",
+      "source": {
+        "url": "https://github.com/redis/node-redis/blob/79e270c2c1a89116bc18ecf4c54fbc316d998afa/packages/client/lib/client/index.ts#L1800-L1801",
+        "text": "index.ts, lines 1800 to 1801"
+      }
+    },
+    {
+      "title": "You already closed it",
+      "why": "`close()` and `quit()` mark the client closed at once, before the last replies are in. Any later command fails, and so does closing it twice.",
+      "fails": "await client.close();\nawait client.get('key');",
+      "works": "await client.get('key');\nawait client.close();",
+      "source": {
+        "url": "https://github.com/redis/node-redis/blob/79e270c2c1a89116bc18ecf4c54fbc316d998afa/packages/client/lib/client/socket.ts#L646-L663",
+        "text": "socket.ts, lines 646 to 663"
+      }
+    },
+    {
+      "title": "It gave up reconnecting",
+      "why": "When `reconnectStrategy` returns `false` or an `Error`, the client closes for good. With `socketTimeout` set and no strategy of your own, one timeout is enough.",
+      "fails": "createClient({\n  socket: { socketTimeout: 5000 }\n});",
+      "works": "createClient({\n  socket: {\n    socketTimeout: 5000,\n    reconnectStrategy: (n) =>\n      Math.min(n * 100, 3000)\n  }\n});",
+      "source": {
+        "url": "https://github.com/redis/node-redis/blob/79e270c2c1a89116bc18ecf4c54fbc316d998afa/packages/client/lib/client/socket.ts#L712-L716",
+        "text": "socket.ts, lines 712 to 716"
+      }
+    }
+  ]
+}

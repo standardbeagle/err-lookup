@@ -1,4 +1,4 @@
-export interface IndexedPage { id: string; path: string; repo: string; title: string; message: string; project?: string; key?: string; description?: string }
+export interface IndexedPage { id: string; path: string; repo: string; title: string; message: string; project?: string; key?: string; description?: string; ran?: boolean }
 
 const words = (s: string): string[] => s.toLowerCase().match(/[a-z0-9]+/g) ?? [];
 

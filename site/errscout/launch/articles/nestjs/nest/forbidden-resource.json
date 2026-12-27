@@ -1,0 +1,58 @@
+{
+  "project": "NestJS",
+  "title": "ForbiddenException: Forbidden resource",
+  "description": "One of your guards didn't answer true. It said no, forgot to return its answer, or returned an Observable that never gave one.",
+  "observedMessage": "Forbidden resource",
+  "seen": [
+    {
+      "url": "https://stackoverflow.com/questions/72236986",
+      "title": "get Forbidden resource even when the requested user is admin"
+    },
+    {
+      "url": "https://github.com/nestjs/nest/issues/4552",
+      "title": "Forbidden exception message in guards not the same as in ForbiddenException/HttpStatus Enum Key"
+    }
+  ],
+  "source": {
+    "url": "https://github.com/nestjs/nest/blob/ae947f4d266fce1cc198a70fb145b73a69748d55/packages/core/router/router-execution-context.ts#L539-L541",
+    "text": "router-execution-context.ts, lines 539 to 541"
+  },
+  "read": {
+    "version": "NestJS 12.7.6",
+    "commit": "ae947f4d266fce1cc198a70fb145b73a69748d55",
+    "at": "2026-12-27",
+    "language": "JavaScript"
+  },
+  "causes": [
+    {
+      "title": "The guard said no",
+      "why": "Nest turns every `false` into the same 403 and doesn't name the guard. Throw your own exception and the reply gives the reason.",
+      "fails": "return user.role === 'admin';",
+      "works": "if (user.role !== 'admin') {\n  throw new ForbiddenException(\n    'Admins only');\n}\nreturn true;",
+      "source": {
+        "url": "https://github.com/nestjs/nest/blob/ae947f4d266fce1cc198a70fb145b73a69748d55/packages/core/guards/guards-consumer.ts#L22-L34",
+        "text": "guards-consumer.ts, lines 22 to 34"
+      }
+    },
+    {
+      "title": "The guard forgot to return",
+      "why": "A guard that returns nothing is refused like one that returns `false`, even if its check passed.",
+      "fails": "async canActivate(ctx) {\n  await this.check(ctx);\n}",
+      "works": "async canActivate(ctx) {\n  return this.check(ctx);\n}",
+      "source": {
+        "url": "https://github.com/nestjs/nest/blob/ae947f4d266fce1cc198a70fb145b73a69748d55/packages/core/guards/guards-consumer.ts#L30-L33",
+        "text": "guards-consumer.ts, lines 30 to 33"
+      }
+    },
+    {
+      "title": "The Observable was empty",
+      "why": "If the guard returns an Observable that ends without a value, Nest takes that as `false`. A `filter()` that drops the only value does it.",
+      "fails": "return user$.pipe(\n  filter((u) => u.isAdmin),\n  map(() => true)\n);",
+      "works": "return user$.pipe(\n  map((u) => u.isAdmin)\n);",
+      "source": {
+        "url": "https://github.com/nestjs/nest/blob/ae947f4d266fce1cc198a70fb145b73a69748d55/packages/core/guards/guards-consumer.ts#L55-L60",
+        "text": "guards-consumer.ts, lines 55 to 60"
+      }
+    }
+  ]
+}

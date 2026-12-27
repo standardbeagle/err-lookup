@@ -1,8 +1,8 @@
 ---
-/** Every tested error, with a language filter that needs no script. */
+/** Every error, with a language filter that needs no script. */
 import PageList from "./PageList.astro";
-import type { LaunchPage } from "../launch.js";
-import { LANGUAGES, language } from "../kit.js";
+import { LANGUAGES, type LaunchPage } from "../launch.js";
+import { language } from "../kit.js";
 const { pages: all, title } = Astro.props as { pages: LaunchPage[]; title: string };
 const pages = [...all].sort((a, b) => a.article.project.localeCompare(b.article.project) || a.article.title.localeCompare(b.article.title));
 const languages = LANGUAGES.map((name) => [name, pages.filter((p) => language(p) === name).length] as const).filter(([, n]) => n > 0);

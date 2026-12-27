@@ -2,8 +2,8 @@
 /** The other calls from the run, one column per version. */
 import Code from "./Code.astro";
 import { isException, isSame as raises } from "../kit.js";
-import type { LaunchPage } from "../launch.js";
-const { page } = Astro.props as { page: LaunchPage };
+import type { RunPage } from "../launch.js";
+const { page } = Astro.props as { page: RunPage };
 const { casesTitle: title, match, observedMessage } = page.article;
 const { cases } = page.run;
 const same = match ?? observedMessage;

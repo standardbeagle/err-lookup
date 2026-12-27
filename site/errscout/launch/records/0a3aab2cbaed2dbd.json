@@ -1,0 +1,49 @@
+{
+  "id": "0a3aab2cbaed2dbd",
+  "repo": "redis/node-redis",
+  "slug": "the-client-is-closed-0a3aab",
+  "errorCode": null,
+  "errorMessage": "The client is closed",
+  "messagePattern": "The client is closed",
+  "errorType": "exception",
+  "errorClass": "ClientClosedError",
+  "httpStatus": null,
+  "severity": "info",
+  "filePath": "packages/client/lib/client/socket.ts",
+  "lineNumber": 343,
+  "sourceCode": "\n  async #connectLoop(retries: number, handoff?: PendingConnection): Promise<void> {\n    do {\n      try {\n        const connectStartTime = handoff?.startTime ?? performance.now();\n        const teardownEpoch = this.#teardownEpoch;\n        let socket: net.Socket | tls.TLSSocket;\n        if (handoff) {\n          socket = handoff.release();\n          this.#attachSocket(socket);\n          handoff = undefined;\n        } else {\n          socket = await this.#createSocket();\n        }\n        // destroySocket() cannot reach a pending socket, so drop it here. A close() that is\n        // still draining has not torn down yet, so its socket may connect and drain.\n        if (this.#teardownEpoch !== teardownEpoch) {\n          socket.destroy();\n          throw new ClientClosedError();\n        }\n        this.#socket = socket;\n        this.emit('connect');\n\n        try {\n          await this.#initiateWhileSocketAlive(socket);\n\n          // Check if socket was closed/destroyed during initiator execution\n          if (!this.#socket || this.#socket.destroyed || !this.#socket.readable || !this.#socket.writable) {\n            const error = new SocketClosedUnexpectedlyError();\n            const { retryIn, strategyError } = this.#shouldReconnect(retries++, error);\n            if (typeof retryIn !== 'number') { throw retryIn; }\n            this.#emitError(error);\n            if (strategyError) this.#emitError(strategyError);\n            if (!this.#isOpen) throw new ClientClosedError();\n            await setTimeout(retryIn);\n            if (!this.#isOpen) throw new ClientClosedError();\n            this.emit('reconnecting');",
+  "sourceCodeStart": 325,
+  "sourceCodeEnd": 361,
+  "githubUrl": "https://github.com/redis/node-redis/blob/79e270c2c1a89116bc18ecf4c54fbc316d998afa/packages/client/lib/client/socket.ts#L325-L361",
+  "documentation": "ClientClosedError raised inside the socket's #connectLoop when the pending socket finishes connecting but a `close()` call happened meanwhile: `#teardownEpoch` changed, so the freshly created socket is destroyed and the connect loop rejects with 'The client is closed'. It signals that the connect attempt was aborted by an explicit teardown rather than a network failure.",
+  "triggerScenarios": "Calling `client.close()`/`disconnect()` while a connect attempt (initial connect or auto-reconnect) is still in flight; the pending connection completes, detects the stale teardown epoch, and rejects the connect promise with ClientClosedError.",
+  "commonSituations": "Graceful-shutdown handlers closing the client while a reconnect backoff fires concurrently; tests that close clients in afterEach while a lazy reconnect is pending; process-exit handlers racing connection retries after a network error.",
+  "solutions": [
+    "Treat this as expected during shutdown: catch ClientClosedError around `connect()`/reconnect logic and ignore it when you intentionally closed the client.",
+    "Coordinate shutdown: wait for pending connect promises to settle before calling close, or use an abort/shutdown flag checked before reconnecting.",
+    "Avoid calling `connect()` again on a torn-down socket; create a new client if the app is starting back up.",
+    "In reconnect wrappers, filter out ClientClosedError from retryable errors."
+  ],
+  "exampleFix": "// before\nawait client.connect().catch(err => { throw err; }); // surfaces ClientClosedError during shutdown\n// after\ntry { await client.connect(); }\ncatch (err) {\n  if (err instanceof ClientClosedError) return; // shutdown raced the connect\n  throw err;\n}",
+  "handlingStrategy": "try-catch",
+  "validationCode": "if (shuttingDown) return; // skip connect attempts during teardown",
+  "typeGuard": "const isExpectedDuringShutdown = (e: unknown, shutdown: boolean): boolean => shutdown && e instanceof ClientClosedError;",
+  "tryCatchPattern": "try { await client.connect(); }\ncatch (err) {\n  if (err instanceof ClientClosedError && shuttingDown) return;\n  throw err;\n}",
+  "preventionTips": [
+    "Set a shuttingDown flag before close() and check it in connect/reconnect paths.",
+    "Wait for in-flight connect promises to settle before closing.",
+    "Filter ClientClosedError out of retryable errors in reconnect wrappers.",
+    "Keep shutdown handlers ordered: stop scheduling connects, then close."
+  ],
+  "tags": [
+    "shutdown",
+    "race-condition",
+    "reconnect",
+    "redis"
+  ],
+  "backgroundTag": null,
+  "analyzedSha": "79e270c2c1a89116bc18ecf4c54fbc316d998afa",
+  "analyzedAt": "2026-12-23T05:16:22.254Z",
+  "contentChangedAt": "2026-12-23T05:16:22.254Z",
+  "schemaVersion": 2
+}

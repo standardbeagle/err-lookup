@@ -7,7 +7,6 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { auditDist } from "../errscout/audit.js";
 import { errorLine, matchPages, searchTerms } from "../errscout/client/match.js";
 import { diffLines, sides } from "../errscout/diff.js";
-import { exampleCauses } from "../errscout/example.js";
 import { highlight } from "../errscout/highlight.js";
 import { contentHash, manifestAdvice, manifestProblems, type ManifestEntry } from "../errscout/launch.js";
 import { parseBody } from "../errscout/markdown.js";
@@ -202,6 +201,22 @@ describe("manifest rules", () => {
     m[5]!.status = "published"; save();
     expect(manifestProblems(dir).join()).toMatch(/missing articles.*missing repro\/solo\/lib\/six\/run.json/);
   });
+  it("holds a page read from the source to its own rules", () => {
+    const { dir, m, save } = fresh();
+    const slug = m[5]!.slug, commit = "a".repeat(40);
+    const cause = { title: "No flag", why: "It was missing.", fails: "tool", works: "tool --flag", source: { url: `https://github.com/solo/lib/blob/${commit}/src/a.ts#L3`, text: "a.ts, line 3" } };
+    const article = { project: "Kit", title: "Fix six", description: "What to do.", observedMessage: "boom", read: { version: "Kit 1", commit, at: "2026-12-27", language: "Other" }, causes: [cause, cause] };
+    const problems = (change: object, text = "Pass `--flag`.\n"): string => {
+      write(join(dir, "articles", `${slug}.json`), { ...article, ...change });
+      write(join(dir, "articles", `${slug}.md`), text);
+      Object.assign(m[5]!, { status: "verified", updatedAt: "2026-12-27T10:00:00.000Z", contentHash: contentHash(dir, m[5]!) }); save();
+      return manifestProblems(dir).join("\n");
+    };
+    expect(problems({})).toBe("");
+    expect(problems({ causes: [cause] })).toMatch(/two to four causes/);
+    expect(problems({ causes: [cause, { ...cause, source: { ...cause.source, url: "https://github.com/solo/lib/blob/main/src/a.ts#L3" } }] })).toMatch(/at the commit that was read/);
+    expect(problems({}, "We ran it with `--flag`.\n")).toMatch(/says "We ran", but nothing/);
+  });
   const editRun = (dir: string, m: ManifestEntry, change: (r: Run) => void): void => {
     const file = join(dir, "repro", m.slug, "run.json");
     const run = JSON.parse(readFileSync(file, "utf8")) as Run;
@@ -277,16 +292,6 @@ describe("helpers", () => {
     expect(diffLines("a\nb // why\nc", "a\nb\nd\ne")).toEqual([
       { op: " ", line: "a" }, { op: " ", line: "b" }, { op: "-", line: "c" }, { op: "+", line: "d" }, { op: "+", line: "e" },
     ]));
-
-  it("lets the home page claim a cause only when the runs show it", () => {
-    const run = { cases: [{ on: "x", call: "bad", result: "TypeError: boom" }, { on: "x", call: "good", result: "no error" }, { on: "x", call: "other", result: "RangeError: no" }] };
-    const p = { slug: "a/b/c", path: "/a/b/c/", run, article: { title: "TypeError: boom", observedMessage: "boom" } } as unknown as Parameters<typeof exampleCauses>[0];
-    const cause = { cause: "", why: "", fails: "", works: "", failsRun: "bad", worksRun: "good" };
-    expect(exampleCauses(p, [cause])[0]!.href).toBe("/a/b/c/#call-1");
-    expect(() => exampleCauses(p, [{ ...cause, failsRun: "good" }])).toThrow(/does not give this error/);
-    expect(() => exampleCauses(p, [{ ...cause, worksRun: "other" }])).toThrow(/does not work/);
-    expect(() => exampleCauses(p, [{ ...cause, failsRun: "gone" }])).toThrow(/has no call/);
-  });
 
   it("splits a diff into two scripts, each exactly as it was run", () => {
     const before = "a\nb // why\nc", after = "a\nb\n\nd";
