@@ -1,0 +1,101 @@
+{
+ "note": "Every author aside is true and comes from a public post by the site's owner. Reword it, never add to it. Tags say which pages it can fit.",
+ "asides": [
+  {
+   "id": "trs80",
+   "kind": "author",
+   "tags": [
+    "any"
+   ],
+   "fact": "One of us drew string-art lines on a TRS-80 Color Computer, in its 256x192 black and white mode, and never got past filling in the sides of the screen.",
+   "source": "curvatureofthemind.com 2012-01-03 a-little-free-time"
+  },
+  {
+   "id": "basic3body",
+   "kind": "author",
+   "tags": [
+    "any"
+   ],
+   "fact": "One of us wrote BASIC programs in high school to simulate the three-body problem.",
+   "source": "curvatureofthemind.com 2011-02-15 sucked-right-down-the-drain"
+  },
+  {
+   "id": "printf",
+   "kind": "author",
+   "tags": [
+    "debugging",
+    "types"
+   ],
+   "fact": "One of us used to think printf and alert debugging was hard, until writing fragment shaders, where the only output you get is the color of a dot.",
+   "source": "curvatureofthemind.com 2011-06-20 release-often"
+  },
+  {
+   "id": "returnloop",
+   "kind": "author",
+   "tags": [
+    "silent",
+    "types",
+    "debugging"
+   ],
+   "fact": "One of us once put a return inside a WebGL loop. It compiled fine and did not work.",
+   "source": "curvatureofthemind.com 2011-06-20 release-often"
+  },
+  {
+   "id": "chromecrash",
+   "kind": "author",
+   "tags": [
+    "silent",
+    "debugging"
+   ],
+   "fact": "One of us had a fractal demo that crashed Chrome after about two minutes while IE9 ran it for hours.",
+   "source": "curvatureofthemind.com 2010-10-07 ive-got-to-hand-it-to-ie-9-0-beta"
+  },
+  {
+   "id": "planets",
+   "kind": "author",
+   "tags": [
+    "assumption"
+   ],
+   "fact": "One of us calculated planetary orbits for over 20 years before noticing how much faster the inner planets whip around than the outer ones.",
+   "source": "curvatureofthemind.com 2011-02-15 sucked-right-down-the-drain"
+  },
+  {
+   "id": "faster",
+   "kind": "author",
+   "tags": [
+    "version",
+    "assumption"
+   ],
+   "fact": "One of us reopened an old demo expecting it to be broken and found it ran faster in Chrome than on the day it was written.",
+   "source": "curvatureofthemind.com 2012-10-25 supercharged-performance"
+  },
+  {
+   "id": "flatcolor",
+   "kind": "author",
+   "tags": [
+    "silent",
+    "types"
+   ],
+   "fact": "One of us spent a while staring at flat regions of color because the numbers were bigger than 1 when they were assumed to run from 0 to 1.",
+   "source": "curvatureofthemind.com 2011-06-20 release-often"
+  },
+  {
+   "id": "headphones",
+   "kind": "author",
+   "tags": [
+    "async"
+   ],
+   "fact": "In our first office one of us wore headphones, so a question like 'did you make that staging site?' had to be asked three times before it got an answer.",
+   "source": "standardbeagle.com 2014 fixer-office-part-2"
+  },
+  {
+   "id": "salts",
+   "kind": "author",
+   "tags": [
+    "config"
+   ],
+   "fact": "We used to change WordPress secret keys by hand in wp-config.php, which is a headache.",
+   "source": "standardbeagle.com 2015-01-27 adding-additional-layer-security"
+  }
+ ]
+}
