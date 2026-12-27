@@ -6,27 +6,27 @@ import Copy from "./Copy.astro";
 import { sides } from "../diff.js";
 import { errorLine, fileOf } from "../kit.js";
 import type { LaunchPage } from "../launch.js";
-const { page, id = "run", link } = Astro.props as { page: LaunchPage; id?: string; link?: boolean };
+const { page } = Astro.props as { page: LaunchPage };
 const { repro, run } = page;
 const both = sides(fileOf(page, repro.fails.file).trimEnd(), fileOf(page, repro.works.file).trimEnd());
 ---
 <div class="runs">
   <div class="seam">
     <figure class="fail">
-      <figcaption><b>Fails</b> <span>{repro.fails.file}</span> {!link && <Copy id={`${id}-fails`} what="the failing script" />}</figcaption>
-      <pre tabindex="0" id={`${id}-fails`}>{both.fails.map(({ changed, line }, i, all) => <Line as={changed ? "del" : "span"} text={line} file={repro.fails.file} last={i === all.length - 1} />)}</pre>
+      <figcaption><b>Fails</b> <span>{repro.fails.file}</span> <Copy id="run-fails" what="the failing script" /></figcaption>
+      <pre tabindex="0" id="run-fails">{both.fails.map(({ changed, line }, i, all) => <Line as={changed ? "del" : "span"} text={line} file={repro.fails.file} last={i === all.length - 1} />)}</pre>
       <pre class="out" tabindex="0" aria-label="What the failing script printed">{errorLine(page)}</pre>
     </figure>
     <figure class="pass">
-      <figcaption><b>Works</b> <span>{repro.works.file}</span> {!link && <Copy id={`${id}-works`} label="Copy the fix" />}</figcaption>
-      <pre tabindex="0" id={`${id}-works`}>{both.works.map(({ changed, line }, i, all) => <Line as={changed ? "ins" : "span"} text={line} file={repro.works.file} last={i === all.length - 1} />)}</pre>
+      <figcaption><b>Works</b> <span>{repro.works.file}</span> <Copy id="run-works" label="Copy the fix" /></figcaption>
+      <pre tabindex="0" id="run-works">{both.works.map(({ changed, line }, i, all) => <Line as={changed ? "ins" : "span"} text={line} file={repro.works.file} last={i === all.length - 1} />)}</pre>
       <pre class="out" tabindex="0" aria-label="What the working script printed">{run.works.output.trimEnd()}</pre>
     </figure>
   </div>
-  {!link && (repro.show ?? []).map((f, i) => (
+  {(repro.show ?? []).map((f, i) => (
     <figure class="shared">
-      <figcaption>Both use {f} <Copy id={`${id}-show-${i}`} what={f} /></figcaption>
-      <pre tabindex="0" id={`${id}-show-${i}`}><Code text={fileOf(page, f).trimEnd()} file={f} /></pre>
+      <figcaption>Both use {f} <Copy id={`run-show-${i}`} what={f} /></figcaption>
+      <pre tabindex="0" id={`run-show-${i}`}><Code text={fileOf(page, f).trimEnd()} file={f} /></pre>
     </figure>
   ))}
   {repro.note && <p class="mute">{repro.note}</p>}

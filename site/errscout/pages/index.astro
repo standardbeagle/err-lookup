@@ -1,16 +1,13 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import Catalog from "../components/Catalog.astro";
-import Runs from "../components/Runs.astro";
+import Example from "../components/Example.astro";
 import Scout from "../components/Scout.astro";
 import { getPages } from "../launch.js";
-import { errorLine, fileOf } from "../kit.js";
+import { EXAMPLE } from "../example.js";
 import { SITE, SITE_NAME } from "../site.js";
 const pages = getPages();
-/** The example is the page with the fewest lines to read, code and output together. */
-const lines = (p: (typeof pages)[number]) =>
-  [fileOf(p, p.repro.fails.file), fileOf(p, p.repro.works.file), errorLine(p), p.run.works.output].reduce((n, s) => n + s.trimEnd().split("\n").reduce((m, l) => m + Math.ceil((l.length + 1) / 60), 0), 0);
-const example = [...pages].sort((a, b) => lines(a) - lines(b)).find((p) => /\.(py|m?js|jsx)$/.test(p.repro.fails.file)) ?? pages[0];
+const example = pages.find((p) => p.slug === EXAMPLE.slug);
 const calls = pages.reduce((n, p) => n + p.run.cases.length, 0);
 const jsonLd = {
   "@context": "https://schema.org", "@type": "WebSite", name: SITE_NAME, url: `${SITE}/`,
@@ -30,12 +27,7 @@ const jsonLd = {
     <Scout />
   </div>
 
-  {example && (
-    <section class="wrap example">
-      <div class="between"><h2>For example, from {example.article.project}</h2><a href={example.path}>Read this fix</a></div>
-      <Runs page={example} id="example" link />
-    </section>
-  )}
+  {example && <Example page={example} />}
 
   <Catalog pages={pages} title={`${pages.length} errors tested`}>
     <p>We also ran {calls} other calls, to see which ones give the same error and which don't. Each page lists its own.</p>

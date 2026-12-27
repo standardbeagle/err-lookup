@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { auditDist } from "../errscout/audit.js";
 import { errorLine, matchPages, searchTerms } from "../errscout/client/match.js";
 import { diffLines, sides } from "../errscout/diff.js";
+import { exampleCauses } from "../errscout/example.js";
 import { highlight } from "../errscout/highlight.js";
 import { contentHash, manifestAdvice, manifestProblems, type ManifestEntry } from "../errscout/launch.js";
 import { parseBody } from "../errscout/markdown.js";
@@ -276,6 +277,16 @@ describe("helpers", () => {
     expect(diffLines("a\nb // why\nc", "a\nb\nd\ne")).toEqual([
       { op: " ", line: "a" }, { op: " ", line: "b" }, { op: "-", line: "c" }, { op: "+", line: "d" }, { op: "+", line: "e" },
     ]));
+
+  it("lets the home page claim a cause only when the runs show it", () => {
+    const run = { cases: [{ on: "x", call: "bad", result: "TypeError: boom" }, { on: "x", call: "good", result: "no error" }, { on: "x", call: "other", result: "RangeError: no" }] };
+    const p = { slug: "a/b/c", path: "/a/b/c/", run, article: { title: "TypeError: boom", observedMessage: "boom" } } as unknown as Parameters<typeof exampleCauses>[0];
+    const cause = { cause: "", why: "", fails: "", works: "", failsRun: "bad", worksRun: "good" };
+    expect(exampleCauses(p, [cause])[0]!.href).toBe("/a/b/c/#call-1");
+    expect(() => exampleCauses(p, [{ ...cause, failsRun: "good" }])).toThrow(/does not give this error/);
+    expect(() => exampleCauses(p, [{ ...cause, worksRun: "other" }])).toThrow(/does not work/);
+    expect(() => exampleCauses(p, [{ ...cause, failsRun: "gone" }])).toThrow(/has no call/);
+  });
 
   it("splits a diff into two scripts, each exactly as it was run", () => {
     const before = "a\nb // why\nc", after = "a\nb\n\nd";
