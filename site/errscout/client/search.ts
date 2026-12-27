@@ -20,7 +20,7 @@ async function getJson<T>(url: string): Promise<T> {
 
 function showTested(pages: IndexedPage[]): void {
   for (const p of pages) {
-    const a = el("a", undefined, el("code", p.message)) as HTMLAnchorElement;
+    const a = el("a", undefined, el("code", p.title)) as HTMLAnchorElement;
     a.href = p.path;
     $("#tested ul").append(el("li", undefined, a, el("span", p.repo)));
   }
@@ -57,22 +57,38 @@ function untestedRow(m: ApiMatch): HTMLElement {
 async function run(q: string): Promise<void> {
   const status = $("#status");
   document.querySelector<HTMLInputElement>("#nav-q")!.value = q;
-  status.textContent = "Searching…";
-  const [local, remote] = await Promise.allSettled([
-    getJson<IndexedPage[]>("/search-index.json"),
-    getJson<{ matches: ApiMatch[] }>(`${DATA_ORIGIN}/api/search?limit=10&q=${encodeURIComponent(q)}`),
-  ]);
-  const index = local.status === "fulfilled" ? local.value : [];
+  let index: IndexedPage[];
+  try {
+    index = await getJson<IndexedPage[]>("/search-index.json");
+  } catch {
+    status.textContent = "Couldn't load the search index. Reload to try again.";
+    return;
+  }
   const tested = matchPages(q, index);
   showTested(tested);
-  const published = new Set(index.map((p) => p.id));
-  const others = remote.status === "fulfilled" ? remote.value.matches.filter((m) => !published.has(m.id)) : [];
-  $("#untested div").append(...others.map(untestedRow));
-  $("#untested").hidden = others.length === 0;
+  status.textContent = tested.length === 0 ? "We haven't tested that error yet." : `${tested.length} tested ${tested.length === 1 ? "page" : "pages"}.`;
+  $("#wider").hidden = false;
+  offerWider(q, new Set(index.map((p) => p.id)));
+}
 
-  const failed = [local.status === "rejected" && "tested pages", remote.status === "rejected" && "the wider dataset"].filter(Boolean);
-  const counts = tested.length + others.length === 0 ? "No matches." : `${tested.length} tested, ${others.length} untested.`;
-  status.textContent = failed.length ? `${counts} Couldn't search ${failed.join(" or ")}. Reload to try again.` : counts;
+/** The query leaves this site only when the reader presses the button. */
+function offerWider(q: string, published: Set<string>): void {
+  const button = document.querySelector<HTMLButtonElement>("#wider button")!;
+  const status = $("#wider-status");
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    status.textContent = "Searching…";
+    try {
+      const { matches } = await getJson<{ matches: ApiMatch[] }>(`${DATA_ORIGIN}/api/search?limit=10&q=${encodeURIComponent(q)}`);
+      const others = matches.filter((m) => !published.has(m.id));
+      $("#wider div").replaceChildren(...others.map(untestedRow));
+      status.textContent = others.length === 0 ? "No matches there either." : `${others.length} untested.`;
+      button.hidden = true;
+    } catch {
+      status.textContent = "Couldn't reach ErrLookup. Try again.";
+      button.disabled = false;
+    }
+  });
 }
 
 const q = new URLSearchParams(location.search).get("q")?.trim();

@@ -3,6 +3,7 @@
  *
  *   add               read "oldPath recordId" lines on stdin, add candidates
  *   refresh           update saved records from the dataset; never drops one
+ *   run <slug>...     run a page's reproduction in containers, save run.json
  *   stamp <slug>...   record that a page's content changed now
  *   check             validate the manifest
  *   audit [--previous-sitemap <file>]   check a finished build
@@ -15,6 +16,7 @@ import { resolve } from "node:path";
 import type { ErrorEntry } from "@errlookup/schema";
 import { auditDist } from "../errscout/audit.js";
 import { contentHash, isPreview, launchDir, manifestProblems, readManifest, type ManifestEntry } from "../errscout/launch.js";
+import { reproduce } from "../errscout/reproduce.js";
 import { DATA_ORIGIN, launchSlug } from "../errscout/site.js";
 
 const dir = launchDir();
@@ -60,7 +62,7 @@ async function add(): Promise<void> {
     const slug = `${repo}/${launchSlug(record.errorCode, record.errorMessage)}`;
     if (manifest.some((m) => m.slug === slug)) { problems.push(`${oldPath}: ${slug} is already taken`); continue; }
     saveRecord(record);
-    manifest.push({ slug, recordId: recordId!, oldPath: oldPath!, status: "candidate", verifiedAt: null, verifiedVersions: [], reproduction: null, updatedAt: null, contentHash: null });
+    manifest.push({ slug, recordId: recordId!, oldPath: oldPath!, status: "candidate", publishedAt: null, updatedAt: null, contentHash: null });
     added++;
   }
   save(manifest);
@@ -89,17 +91,27 @@ function stamp(slugs: string[]): void {
     const m = manifest.find((x) => x.slug === slug);
     if (!m) throw new Error(`${slug} is not in the manifest`);
     const hash = contentHash(dir, m);
-    if (hash === m.contentHash) { console.log(`${slug}: unchanged`); continue; }
+    if (hash === m.contentHash && (m.status !== "published" || m.publishedAt)) { console.log(`${slug}: unchanged`); continue; }
     m.contentHash = hash;
+    if (m.status === "published") m.publishedAt ??= new Date().toISOString();
     m.updatedAt = new Date().toISOString();
     console.log(`${slug}: stamped`);
   }
   save(manifest);
 }
 
+function run(slugs: string[]): void {
+  if (slugs.length === 0) throw new Error("run needs at least one slug");
+  for (const slug of slugs) {
+    const r = reproduce(resolve(dir, "repro", slug));
+    console.log(`${slug}: ${r.versions.join(", ")}; fails exit ${r.fails.exitCode}, works exit ${r.works.exitCode}, ${r.cases.length} more calls`);
+  }
+}
+
 const [command, ...args] = process.argv.slice(2);
 if (command === "add") await add();
 else if (command === "refresh") await refresh();
+else if (command === "run") run(args);
 else if (command === "stamp") stamp(args);
 else if (command === "check") report(manifestProblems(dir), `${readManifest(dir).length} manifest entries are valid`);
 else if (command === "audit") {
@@ -108,6 +120,6 @@ else if (command === "audit") {
   const previousSitemap = at === -1 ? undefined : readFileSync(args[at + 1]!, "utf8");
   report(auditDist({ dist: resolve(process.env.ERRSCOUT_OUT_DIR || "dist-errscout"), launchDir: dir, preview: isPreview(), previousSitemap }), "errscout audit: all checks pass");
 } else {
-  console.error("usage: errscout add | refresh | stamp <slug>... | check | audit [--previous-sitemap <file>]");
+  console.error("usage: errscout add | refresh | run <slug>... | stamp <slug>... | check | audit [--previous-sitemap <file>]");
   process.exitCode = 2;
 }

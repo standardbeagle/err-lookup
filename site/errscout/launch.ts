@@ -3,8 +3,10 @@
  *
  *   launch/manifest.json              one entry per page, slug = permanent URL
  *   launch/records/<recordId>.json    the dataset record, as last seen
- *   launch/articles/<slug>.json       the text written from a real run
- *   launch/repro/<slug>/              run.sh, before.txt, after.txt
+ *   launch/articles/<slug>.json       names and messages (Article)
+ *   launch/articles/<slug>.md         the text, written from the run
+ *   launch/repro/<slug>/              the code, how to run it, what it printed
+ *                                     (see reproduce.ts)
  *
  * Records are committed copies, so a re-analysis that drops or rewrites a
  * record upstream cannot remove a page here.
@@ -15,6 +17,8 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { ErrorEntry } from "@errlookup/schema";
+import { parseBody, type Block } from "./markdown.js";
+import { inputsHash, reproFiles, type Repro, type Run } from "./reproduce.js";
 
 export type Status = "candidate" | "verified" | "published";
 
@@ -25,30 +29,23 @@ export interface ManifestEntry {
   /** Path on the original site, redirected here once the page is live. */
   oldPath: string;
   status: Status;
-  verifiedAt: string | null;
-  verifiedVersions: string[];
-  /** Directory under launch/ holding run.sh, before.txt and after.txt. */
-  reproduction: string | null;
+  /** Day the page went live; set by the first stamp after status becomes published. */
+  publishedAt: string | null;
   /** When the page's content last changed, and the hash that proves it. */
   updatedAt: string | null;
   contentHash: string | null;
 }
 
-/** Reader-facing text. `backticks` render as code. */
+/** Plain text: these reach titles, search results and feeds, where backticks would show. */
 export interface Article {
+  /** The project as people say it: "Express", not "expressjs/express". */
+  project: string;
   title: string;
   description: string;
-  /** The message exactly as the reproduction printed it. */
+  /** The message exactly as the failing run printed it. */
   observedMessage: string;
-  answer: string;
-  cause: string;
-  fix: string[];
-  /** Code a reader can copy; optional because some fixes are one command. */
-  example?: { before: string; after: string };
-  /** What the reproduction does, in a sentence or two. */
-  reproductionNote: string;
-  introducedIn?: string;
-  removedIn?: string;
+  /** The part of the message every variant shares, when values in it differ. */
+  match?: string;
 }
 
 export interface LaunchPage extends ManifestEntry {
@@ -56,9 +53,10 @@ export interface LaunchPage extends ManifestEntry {
   repo: string;
   record: ErrorEntry;
   article: Article;
-  script: string;
-  before: string;
-  after: string;
+  body: Block[];
+  repro: Repro;
+  files: { name: string; code: string }[];
+  run: Run;
 }
 
 export const launchDir = (): string => resolve(process.env.ERRSCOUT_LAUNCH_DIR || "errscout/launch");
@@ -71,19 +69,19 @@ export function readManifest(dir = launchDir()): ManifestEntry[] {
   return JSON.parse(readFileSync(resolve(dir, "manifest.json"), "utf8")) as ManifestEntry[];
 }
 
+const reproDir = (dir: string, m: ManifestEntry): string => resolve(dir, "repro", m.slug);
 /** The files whose content the page shows, in hash order. */
-function contentFiles(dir: string, m: ManifestEntry): string[] {
-  const repro = resolve(dir, m.reproduction ?? `repro/${m.slug}`);
-  return [
-    resolve(dir, "articles", `${m.slug}.json`),
-    ...["run.sh", "before.txt", "after.txt"].map((f) => resolve(repro, f)),
-  ];
-}
+const contentFiles = (dir: string, m: ManifestEntry): string[] => [
+  resolve(dir, "articles", `${m.slug}.json`),
+  resolve(dir, "articles", `${m.slug}.md`),
+  resolve(reproDir(dir, m), "repro.json"),
+  resolve(reproDir(dir, m), "run.json"),
+];
 
+/** run.json holds the hash of the code it ran, so hashing it covers the code too. */
 export function contentHash(dir: string, m: ManifestEntry): string {
   const h = createHash("sha256");
   for (const f of contentFiles(dir, m)) h.update(readFileSync(f)).update("\0");
-  h.update(JSON.stringify(m.verifiedVersions));
   return h.digest("hex").slice(0, 16);
 }
 
@@ -94,6 +92,7 @@ const filled = (v: unknown): boolean => typeof v === "string" && v.trim() !== ""
 export function manifestProblems(dir = launchDir()): string[] {
   const out: string[] = [];
   const seen = new Map<string, string>();
+  const headings = new Map<string, string>();
   for (const m of readManifest(dir)) {
     const bad = (why: string): void => void out.push(`${m.slug}: ${why}`);
     if (!SLUG.test(m.slug)) bad("slug must be owner/repo/lowercase-words");
@@ -111,24 +110,32 @@ export function manifestProblems(dir = launchDir()): string[] {
     if (!m.slug.startsWith(`${record.repo}/`)) bad(`record belongs to ${record.repo}`);
     if (m.status === "candidate") continue;
 
-    if (!isDate(m.verifiedAt)) bad("verifiedAt is missing");
-    if (m.verifiedVersions.length === 0) bad("verifiedVersions is empty");
-    if (!m.reproduction) bad("reproduction is missing");
     const absent = contentFiles(dir, m).filter((f) => !existsSync(f));
     if (absent.length > 0) {
       for (const f of absent) bad(`missing ${f.slice(dir.length + 1)}`);
       continue;
     }
-    const p = loadPage(dir, m);
-    for (const k of ["title", "description", "observedMessage", "answer", "cause", "reproductionNote"] as const) {
-      if (!filled(p.article[k])) bad(`article has no ${k}`);
+    const { article: a, body, run } = loadPage(dir, m);
+    for (const k of ["project", "title", "description", "observedMessage"] as const) {
+      if (!filled(a[k])) bad(`article has no ${k}`);
+      else if (k !== "observedMessage" && a[k].includes("`")) bad(`${k} contains a backtick, which shows in titles and search results`);
     }
-    if (!Array.isArray(p.article.fix) || p.article.fix.length === 0) bad("article has no fix");
-    // The claim "tested" rests on these two lines.
-    if (filled(p.article.observedMessage)) {
-      if (!p.before.includes(p.article.observedMessage)) bad("before.txt does not contain the error message");
-      if (p.after.includes(p.article.observedMessage)) bad("after.txt still contains the error message");
+    if (body[0]?.type !== "p") bad("the text must open with a paragraph that gives the fix");
+    // A heading that fits two errors says nothing about either.
+    for (const b of body.filter((x) => x.type === "h2")) {
+      const key = b.text.toLowerCase();
+      if (headings.has(key)) bad(`heading "${b.text}" is also on ${headings.get(key)}`);
+      headings.set(key, m.slug);
     }
+    // The claim "tested" rests on these lines.
+    if (run.inputs !== inputsHash(reproDir(dir, m))) bad(`the code changed since it was run; run: pnpm errscout run ${m.slug}`);
+    if (filled(a.observedMessage)) {
+      if (!run.fails.output.includes(a.observedMessage)) bad("the failing run did not print the error message");
+      if (run.works.output.includes(a.observedMessage)) bad("the working run still prints the error message");
+    }
+    if (a.match && !a.observedMessage.includes(a.match)) bad("match is not part of observedMessage");
+    if (run.works.exitCode !== 0) bad(`the working run exited with ${run.works.exitCode}`);
+    if (m.status === "published" && !isDate(m.publishedAt)) bad("publishedAt is missing; stamp the page");
     if (!isDate(m.updatedAt) || m.contentHash !== contentHash(dir, m)) {
       bad(`content changed since it was stamped; run: pnpm errscout stamp ${m.slug}`);
     }
@@ -137,16 +144,18 @@ export function manifestProblems(dir = launchDir()): string[] {
 }
 
 function loadPage(dir: string, m: ManifestEntry): LaunchPage {
-  const [article, script, before, after] = contentFiles(dir, m).map((f) => readFileSync(f, "utf8"));
+  const [article, body, repro, run] = contentFiles(dir, m).map((f) => readFileSync(f, "utf8"));
+  const files = resolve(reproDir(dir, m), "files");
   return {
     ...m,
     path: `/${m.slug}/`,
     repo: m.slug.split("/").slice(0, 2).join("/"),
     record: JSON.parse(readFileSync(resolve(dir, "records", `${m.recordId}.json`), "utf8")) as ErrorEntry,
     article: JSON.parse(article!) as Article,
-    script: script!,
-    before: before!,
-    after: after!,
+    body: parseBody(body!),
+    repro: JSON.parse(repro!) as Repro,
+    files: reproFiles(reproDir(dir, m)).map((name) => ({ name, code: readFileSync(resolve(files, name), "utf8") })),
+    run: JSON.parse(run!) as Run,
   };
 }
 

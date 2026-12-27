@@ -1,28 +1,42 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import { SITE_NAME, DATA_ORIGIN } from "../site.js";
+import { SITE_NAME, DATA_ORIGIN, ISSUES_URL } from "../site.js";
 ---
-<Layout title={`About ${SITE_NAME}`} description="How ErrScout tests an error before publishing it, what AI does, and who runs the site.">
+<Layout title={`About ${SITE_NAME}`} description="How ErrScout tests an error before publishing it, what AI does, how mistakes get fixed, and who runs the site.">
   <h1>About {SITE_NAME}</h1>
-  <h2>What a page here means</h2>
+  <h2>What gets a page</h2>
   <p>
-    We ran a script that produced the error, applied the fix and ran it again. The page shows both
-    outputs, the script and the exact versions. If we can't reproduce an error, it doesn't get a page.
+    We write a script that produces the error, change it until it works, and run both in a clean
+    container. If we can't reproduce an error, it doesn't get a page. The code and output you see
+    are copied from the run by the build, and the build stops if they don't match.
   </p>
   <p>
-    A fix that worked on the versions listed may not work on yours. Compare the versions first, then the script.
+    A fix that works on the versions listed may not work on yours. Compare the versions first, then
+    use "Run it yourself" at the bottom of the page.
   </p>
-  <h2>Where AI is used</h2>
+  <h2>What AI does</h2>
   <p>
-    AI finds candidate errors in each project's source code and helps write the pages. The before and
-    after output comes from real runs.
+    AI finds candidate errors in each project's source code, and helps write the scripts and the
+    text. It doesn't decide what passes. The runs do that. Statements about how a project's code
+    works come from reading its source, not from a run.
   </p>
-  <h2>Search results from the wider dataset</h2>
+  <h2>When a page is wrong</h2>
   <p>
-    Search also looks through <a href={`${DATA_ORIGIN}/about/`}>ErrLookup</a>, a much larger set of
-    AI-assisted source analysis. Those results are marked as untested. What you type in the search
-    box is sent to that service.
+    Every page has a report link, or you can <a href={ISSUES_URL} rel="noopener">open an issue on GitHub</a>.
+    We run the script again and correct the page, or take the claim out if it doesn't hold up. The
+    scripts and saved output are public, so every change to them is on record.
+  </p>
+  <p>
+    A page keeps its address. When a new version changes the answer, the page is updated where it
+    is, with a new date and the new versions.
+  </p>
+  <h2>The older dataset</h2>
+  <p>
+    <a href={`${DATA_ORIGIN}/about/`}>ErrLookup</a> is our much larger collection of errors that AI
+    analysed from source code. Nobody ran those fixes, and when we tested some of them, several were
+    wrong. That's why this site exists. The search page can look there too, but only if you press
+    the button, and what you typed is sent to that site when you do.
   </p>
   <h2>Who runs it</h2>
-  <p>{SITE_NAME} is built and owned by <a href="https://standardbeagle.com/">Standard Beagle</a>.</p>
+  <p>{SITE_NAME} is built and owned by <a href="https://standardbeagle.com/">Standard Beagle</a>, a software company in Austin, Texas.</p>
 </Layout>

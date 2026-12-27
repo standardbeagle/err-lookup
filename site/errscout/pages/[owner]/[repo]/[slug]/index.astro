@@ -3,7 +3,7 @@ import Layout from "../../../../layouts/Layout.astro";
 import Inline from "../../../../components/Inline.astro";
 import PageList from "../../../../components/PageList.astro";
 import { getPages, pagesByRepo, type LaunchPage } from "../../../../launch.js";
-import { SITE, SITE_NAME, REPO_PAGE_MIN, ISSUES_URL } from "../../../../site.js";
+import { SITE, SITE_NAME, REPO_PAGE_MIN, ISSUES_URL, reproUrl } from "../../../../site.js";
 
 export function getStaticPaths() {
   const byRepo = pagesByRepo(getPages());
@@ -13,12 +13,23 @@ export function getStaticPaths() {
   });
 }
 const { page: p, siblings } = Astro.props as { page: LaunchPage; siblings: LaunchPage[] };
-const { article: a, record: r } = p;
+const { article: a, record: r, run, repro } = p;
 const hasRepoPage = siblings.length >= REPO_PAGE_MIN;
 const related = siblings.filter((s) => s.slug !== p.slug).slice(0, 5);
 const url = `${SITE}${p.path}`;
-const day = (iso: string | null) => (iso ?? "").slice(0, 10);
-const org = { "@type": "Organization", name: SITE_NAME, url: `${SITE}/` };
+const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
+const code = (name: string) => p.files.find((f) => f.name === name)!.code.trimEnd();
+const shown = new Set([repro.fails.file, repro.works.file, ...(repro.show ?? [])]);
+// Node prints the throwing source line first; the error itself is the last line that has the message.
+const errorLine = run.fails.output.split("\n").filter((l) => l.includes(a.observedMessage.split("\n")[0]!)).at(-1)!.trim();
+const same = a.match ?? a.observedMessage;
+const on = [...new Set(run.cases.map((c) => c.on))];
+const calls = [...new Set(run.cases.map((c) => c.call))];
+const result = (call: string, version: string) => run.cases.find((c) => c.call === call && c.on === version)?.result ?? "not run";
+
+const [answer, ...body] = p.body;
+const org = { "@type": "Organization", "@id": `${SITE}/#org`, name: SITE_NAME, url: `${SITE}/` };
 const crumbs = [
   { name: SITE_NAME, item: `${SITE}/` },
   ...(hasRepoPage ? [{ name: p.repo, item: `${SITE}/${p.repo}/` }] : []),
@@ -30,53 +41,73 @@ const jsonLd = {
     { "@type": "BreadcrumbList", itemListElement: crumbs.map((c, i) => ({ "@type": "ListItem", position: i + 1, ...c })) },
     {
       "@type": "TechArticle", headline: a.title, description: a.description, url, mainEntityOfPage: url,
-      dateModified: p.updatedAt, author: org, publisher: { ...org, logo: { "@type": "ImageObject", url: `${SITE}/og.png` } },
+      ...(p.publishedAt && { datePublished: p.publishedAt }), dateModified: p.updatedAt, author: org, publisher: { "@id": org["@id"] },
     },
   ],
 };
 const report = `${ISSUES_URL}?title=${encodeURIComponent(`ErrScout: ${p.slug}`)}&body=${encodeURIComponent(`Page: ${url}\n\nWhat is wrong:\n`)}`;
 ---
-<Layout title={a.title} description={a.description} ogType="article" jsonLd={jsonLd}>
+<Layout title={`${a.title} (${a.project})`} description={a.description} ogType="article" jsonLd={jsonLd}>
   <nav class="crumbs" aria-label="Breadcrumb">
     <a href="/">{SITE_NAME}</a> / {hasRepoPage ? <a href={`/${p.repo}/`}>{p.repo}</a> : p.repo}
   </nav>
   <h1>{a.title}</h1>
-  <pre class="message">{a.observedMessage}</pre>
-  <p class="answer"><Inline text={a.answer} /></p>
+  <p class="answer"><Inline text={answer!.text} /></p>
 
-  <h2>Fix</h2>
-  {a.fix.length === 1 ? <p><Inline text={a.fix[0]!} /></p> : <ol>{a.fix.map((s) => <li><Inline text={s} /></li>)}</ol>}
-  {a.example && (
-    <>
-      <h3>Fails</h3><pre>{a.example.before}</pre>
-      <h3>Works</h3><pre>{a.example.after}</pre>
-    </>
+  <div class="runs">
+    {(repro.show ?? []).map((f) => <figure><figcaption>{f}</figcaption><pre>{code(f)}</pre></figure>)}
+    <figure class="fail">
+      <figcaption><b>Fails</b> {repro.fails.file}</figcaption>
+      <pre>{code(repro.fails.file)}</pre>
+      <pre class="out">{errorLine}</pre>
+    </figure>
+    <figure class="pass">
+      <figcaption><b>Works</b> {repro.works.file}</figcaption>
+      <pre>{code(repro.works.file)}</pre>
+      <pre class="out">{run.works.output.trimEnd()}</pre>
+    </figure>
+    <p class="mute">Both ran on {run.versions.join(", ")} on <time datetime={run.ranAt.slice(0, 10)}>{day(run.ranAt)}</time>.{repro.note && ` ${repro.note}`}</p>
+  </div>
+
+  {body.map((b) =>
+    b.type === "h2" ? <h2><Inline text={b.text} /></h2> : b.type === "pre" ? <pre>{b.text}</pre> : <p><Inline text={b.text} /></p>
   )}
 
-  <h2>Why it happens</h2>
-  <p><Inline text={a.cause} /></p>
+  {calls.length > 0 && (
+    <table class="cases">
+      <caption>{calls.length} other calls from the same run</caption>
+      <thead><tr><th scope="col">Call</th>{on.map((v) => <th scope="col">{v}</th>)}</tr></thead>
+      <tbody>
+        {calls.map((call) => (
+          <tr>
+            <th scope="row"><code>{call}</code></th>
+            {on.map((v) => result(call, v).includes(same) ? <td class="same">This error</td> : <td>{result(call, v)}</td>)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )}
 
-  <h2>How we tested it</h2>
-  <p><Inline text={a.reproductionNote} /></p>
-  <dl class="tested">
-    <dt>Tested on</dt><dd>{p.verifiedVersions.join(", ")}</dd>
-    <dt>Tested</dt><dd><time datetime={day(p.verifiedAt)}>{day(p.verifiedAt)}</time></dd>
-    {a.introducedIn && <><dt>First appears in</dt><dd>{a.introducedIn}</dd></>}
-    {a.removedIn && <><dt>Gone from</dt><dd>{a.removedIn}</dd></>}
-    <dt>Source</dt><dd><a href={r.githubUrl} rel="noopener"><code>{r.filePath}{r.lineNumber ? `:${r.lineNumber}` : ""}</code></a> in {p.repo}</dd>
-  </dl>
-  <h3>Output before the fix</h3>
-  <pre class="out fail">{p.before.trimEnd()}</pre>
-  <h3>Output after the fix</h3>
-  <pre class="out pass">{p.after.trimEnd()}</pre>
-  <details>
-    <summary>The script we ran</summary>
-    <pre>{p.script.trimEnd()}</pre>
+  <details class="repeat">
+    <summary>Run it yourself</summary>
+    <p>Put the files in an empty folder. We used the <code>{repro.image}</code> container image{repro.service && <> with a <code>{repro.service}</code> server on localhost</>}.</p>
+    <pre>{[repro.install, repro.fails.command, repro.works.command, repro.cases?.command].filter(Boolean).join("\n")}</pre>
+    <p>Everything the failing script printed (exit code {run.fails.exitCode}):</p>
+    <pre class="out">{run.fails.output.trimEnd()}</pre>
+    {p.files.filter((f) => !shown.has(f.name)).map((f) => <><p>{f.name}{f.name === repro.cases?.file && ", which made the other calls"}:</p><pre>{f.code.trimEnd()}</pre></>)}
   </details>
+
+  <dl class="tested">
+    <dt>Message in the source</dt><dd><a href={r.githubUrl} rel="noopener"><code>{r.filePath}</code></a> in {p.repo}</dd>
+    <dt>Files and history</dt><dd><a href={reproUrl(p.slug)} rel="noopener">Scripts and saved output on GitHub</a></dd>
+    {p.publishedAt && <><dt>First published</dt><dd><time datetime={p.publishedAt.slice(0, 10)}>{day(p.publishedAt)}</time></dd></>}
+    {repro.notTested && <><dt>Not tested</dt><dd>{repro.notTested}</dd></>}
+    <dt>Last run</dt><dd><time datetime={run.ranAt.slice(0, 10)}>{day(run.ranAt)}</time></dd>
+  </dl>
 
   {related.length > 0 && <><h2>Other {p.repo} errors</h2><PageList pages={related} /></>}
 
   <p class="mute">
-    Written with AI assistance from the run shown above. <a href={report} rel="noopener">Report a mistake</a>.
+    Written with AI assistance from the runs on this page. Something wrong? <a href={report} rel="noopener">Report it on GitHub</a> and we'll run it again.
   </p>
 </Layout>

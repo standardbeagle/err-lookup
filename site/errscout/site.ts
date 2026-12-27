@@ -3,8 +3,12 @@ export const SITE = "https://errscout.com";
 export const SITE_NAME = "ErrScout";
 /** The full dataset and search API stay on the original host. */
 export const DATA_ORIGIN = "https://errors.standardbeagle.com";
-export const ISSUES_URL = "https://github.com/standardbeagle/err-lookup/issues/new";
-/** Cloudflare Web Analytics token for errscout.com; null until the site has one. */
+const REPO_URL = "https://github.com/standardbeagle/err-lookup";
+export const ISSUES_URL = `${REPO_URL}/issues/new`;
+/** Where a page's scripts, saved output and their history can be read. */
+export const reproUrl = (slug: string): string => `${REPO_URL}/tree/main/site/errscout/launch/repro/${slug}`;
+/** Cloudflare Web Analytics token for errscout.com; null until the site has one. Setting it also needs
+ *  static.cloudflareinsights.com (script-src) and cloudflareinsights.com (connect-src) in public/_headers. */
 export const ANALYTICS_TOKEN: string | null = null;
 /** A repo gets its own page once it has this many published errors. */
 export const REPO_PAGE_MIN = 3;

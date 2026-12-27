@@ -7,6 +7,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { auditDist } from "../errscout/audit.js";
 import { matchPages } from "../errscout/client/match.js";
 import { contentHash, manifestProblems, type ManifestEntry } from "../errscout/launch.js";
+import { parseBody } from "../errscout/markdown.js";
+import { inputsHash, type Run } from "../errscout/reproduce.js";
 import { launchSlug } from "../errscout/site.js";
 
 const siteRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -28,23 +30,31 @@ function seed(dir: string): ManifestEntry[] {
   ];
   const manifest = plan.map(([slug, status], i): ManifestEntry => {
     const recordId = String(i).padStart(16, "0");
-    const m: ManifestEntry = {
-      slug, recordId, oldPath: `/${slug}-old/`, status, reproduction: null,
-      verifiedAt: null, verifiedVersions: [], updatedAt: null, contentHash: null,
-    };
+    const m: ManifestEntry = { slug, recordId, oldPath: `/${slug}-old/`, status, publishedAt: null, updatedAt: null, contentHash: null };
     write(join(dir, "records", `${recordId}.json`), {
       id: recordId, repo: slug.split("/").slice(0, 2).join("/"), filePath: "src/a.ts", lineNumber: 3,
       githubUrl: "https://github.com/acme/kit/blob/abc/src/a.ts#L3",
     });
     if (status === "candidate") return m;
-    Object.assign(m, { reproduction: `repro/${slug}`, verifiedAt: "2026-12-26", verifiedVersions: ["1.2.3"], updatedAt: "2026-12-26T10:00:00.000Z" });
+    m.updatedAt = "2026-12-26T10:00:00.000Z";
+    if (status === "published") m.publishedAt = m.updatedAt;
     write(join(dir, "articles", `${slug}.json`), {
-      title: `Fix ${slug}`, description: "What to do.", observedMessage: `boom </script><b> ${slug}`,
-      answer: "Pass `--flag`.", cause: "It was missing.", fix: ["Add `--flag`."], reproductionNote: "Runs it twice.",
+      project: "Kit", title: `Fix ${slug}`, description: "What to do.", observedMessage: `boom </script><b> ${slug}`,
     });
-    write(join(dir, m.reproduction!, "run.sh"), "tool\n");
-    write(join(dir, m.reproduction!, "before.txt"), `Error: boom </script><b> ${slug}\n`);
-    write(join(dir, m.reproduction!, "after.txt"), "ok\n");
+    write(join(dir, "articles", `${slug}.md`), `Pass \`--flag\`.\n\n## Only ${slug} does this\n\nIt was missing.\n`);
+    const repro = join(dir, "repro", slug);
+    write(join(repro, "files", "fails.sh"), "tool\n");
+    write(join(repro, "files", "works.sh"), "tool --flag\n");
+    write(join(repro, "files", "input.txt"), "fixture\n");
+    write(join(repro, "repro.json"), {
+      image: "tool:1", show: ["input.txt"], install: "install tool", versions: "tool -v",
+      fails: { file: "fails.sh", command: "sh fails.sh" }, works: { file: "works.sh", command: "sh works.sh" },
+    });
+    write(join(repro, "run.json"), {
+      ranAt: "2026-12-26T09:00:00.000Z", inputs: inputsHash(repro), versions: ["Tool 1.2.3"],
+      fails: { output: `Error: boom </script><b> ${slug}\n`, exitCode: 1 }, works: { output: "ok\n", exitCode: 0 },
+      cases: [{ on: "Tool 1.2.3", call: "tool -x", result: `Error: boom </script><b> ${slug}` }, { on: "Tool 1.2.3", call: "tool -y", result: "fine" }],
+    });
     m.contentHash = contentHash(dir, m);
     return m;
   });
@@ -81,7 +91,19 @@ describe("built site", () => {
     const html = page("acme/kit/one");
     expect(html).not.toContain("</script><b>");
     const ld = /<script type="application\/ld\+json">(.*?)<\/script>/s.exec(html)![1]!;
-    expect(JSON.parse(ld)["@graph"][1].publisher.name).toBe("ErrScout");
+    const article = JSON.parse(ld)["@graph"][1];
+    expect(article.author.name).toBe("ErrScout");
+    expect(article.publisher["@id"]).toBe(article.author["@id"]);
+  });
+
+  it("shows the code and output of the run as they are", () => {
+    const text = page("solo/lib/four").replace(/<[^>]*>/g, "\n");
+    for (const want of ["tool --flag", "fixture", "Tool 1.2.3", "This error", "install tool"]) expect(text).toContain(want);
+  });
+
+  it("sends nothing to the older dataset except from the search page's button", () => {
+    expect(readFileSync(join(dist, "llms.txt"), "utf8")).not.toContain("standardbeagle.com");
+    expect(page("search")).toContain("Searching it sends your text to errors.standardbeagle.com");
   });
 
   it("has no inline script, which the CSP would block", () => {
@@ -133,20 +155,41 @@ describe("manifest rules", () => {
   it("refuses a published page with no verification", () => {
     const { dir, m, save } = fresh();
     m[5]!.status = "published"; save();
-    expect(manifestProblems(dir).join()).toMatch(/verifiedAt is missing.*verifiedVersions is empty.*reproduction is missing/);
+    expect(manifestProblems(dir).join()).toMatch(/missing articles.*missing repro\/solo\/lib\/six\/run.json/);
   });
+  const editRun = (dir: string, m: ManifestEntry, change: (r: Run) => void): void => {
+    const file = join(dir, "repro", m.slug, "run.json");
+    const run = JSON.parse(readFileSync(file, "utf8")) as Run;
+    change(run);
+    write(file, run);
+  };
   it("refuses runs that do not prove the fix", () => {
     const { dir, m } = fresh();
-    write(join(dir, m[0]!.reproduction!, "after.txt"), readFileSync(join(dir, m[0]!.reproduction!, "before.txt"), "utf8"));
-    write(join(dir, m[1]!.reproduction!, "before.txt"), "something else");
+    editRun(dir, m[0]!, (r) => { r.works.output = r.fails.output; });
+    editRun(dir, m[1]!, (r) => { r.fails.output = "something else"; });
+    editRun(dir, m[2]!, (r) => { r.works.exitCode = 1; });
     const all = manifestProblems(dir).join("\n");
-    expect(all).toMatch(/one: after.txt still contains/);
-    expect(all).toMatch(/two: before.txt does not contain/);
+    expect(all).toMatch(/one: the working run still prints/);
+    expect(all).toMatch(/two: the failing run did not print/);
+    expect(all).toMatch(/three: the working run exited with 1/);
   });
-  it("refuses content edited without a stamp", () => {
+  it("refuses code edited after it was run", () => {
     const { dir, m } = fresh();
-    write(join(dir, m[0]!.reproduction!, "run.sh"), "tool --new\n");
+    write(join(dir, "repro", m[0]!.slug, "files/works.sh"), "tool --better\n");
+    expect(manifestProblems(dir).join()).toMatch(/the code changed since it was run; run: pnpm errscout run acme\/kit\/one/);
+  });
+  it("refuses text edited without a stamp", () => {
+    const { dir, m } = fresh();
+    write(join(dir, "articles", `${m[0]!.slug}.md`), "Pass nothing.\n");
     expect(manifestProblems(dir).join()).toMatch(/run: pnpm errscout stamp acme\/kit\/one/);
+  });
+  it("refuses a heading used on two pages, and backticks in a title", () => {
+    const { dir, m } = fresh();
+    for (const i of [0, 1]) write(join(dir, "articles", `${m[i]!.slug}.md`), "Do this.\n\n## Why it happens\n\nBecause.\n");
+    write(join(dir, "articles", `${m[2]!.slug}.json`), { project: "Kit", title: "Fix `x`", description: "d", observedMessage: `boom </script><b> ${m[2]!.slug}` });
+    const all = manifestProblems(dir).join("\n");
+    expect(all).toMatch(/two: heading "Why it happens" is also on acme\/kit\/one/);
+    expect(all).toMatch(/three: title contains a backtick/);
   });
   it("says how to restore a lost record", () => {
     const { dir, m } = fresh();
@@ -157,6 +200,12 @@ describe("manifest rules", () => {
 });
 
 describe("helpers", () => {
+  it("reads paragraphs, headings and code from a page's text", () =>
+    expect(parseBody("One\nline.\n\n## Head\nTwo.\n\n```js\na\n\nb\n```\nThree.")).toEqual([
+      { type: "p", text: "One line." }, { type: "h2", text: "Head" }, { type: "p", text: "Two." },
+      { type: "pre", text: "a\n\nb" }, { type: "p", text: "Three." },
+    ]));
+
   it.each([
     [null, "cannot attach stdin to a TTY-enabled container because stdin is not a terminal", "cannot-attach-stdin-to-a-tty-enabled-container"],
     [null, "Port ${port} is already in use", "port-is-already-in-use"],

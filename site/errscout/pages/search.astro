@@ -1,13 +1,15 @@
 ---
 import Layout from "../layouts/Layout.astro";
 ---
-<Layout title="Search errors" description="Search tested errors, then the wider ErrLookup dataset." unindexed>
+<Layout title="Search errors" description="Search the errors we have reproduced." unindexed>
   <h1>Search errors</h1>
   <p id="status" role="status">Paste an error message into the search box above.</p>
-  <section id="tested" hidden><h2>Tested</h2><ul class="pages"></ul></section>
-  <section id="untested" hidden>
-    <h2>Not tested</h2>
-    <p class="mute">AI-assisted analysis of the project's source, from the ErrLookup dataset. We haven't run these fixes.</p>
+  <section id="tested" hidden><ul class="pages"></ul></section>
+  <section id="wider" hidden>
+    <h2>Look further</h2>
+    <p>ErrLookup, our older dataset, covers far more errors. AI wrote it from source code and nobody ran the fixes. Searching it sends your text to errors.standardbeagle.com.</p>
+    <p><button type="button">Search ErrLookup too</button></p>
+    <p id="wider-status" role="status"></p>
     <div></div>
   </section>
   <noscript><p>Search needs JavaScript. <a href="/">Browse the tested errors</a> instead.</p></noscript>

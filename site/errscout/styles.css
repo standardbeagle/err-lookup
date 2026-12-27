@@ -34,11 +34,26 @@ a { color: var(--pine); text-underline-offset: .18em; }
 .crumbs { font-size: .95rem; color: var(--mute); overflow-wrap: anywhere; }
 code, pre { font-family: var(--mono); font-size: .92em; }
 :not(pre, a) > code { background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: .05em .3em; overflow-wrap: anywhere; }
-pre { margin: .5rem 0 1rem; padding: 1rem; overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 6px; line-height: 1.5; }
-pre.message, pre.out { background: var(--term); color: var(--term-ink); border-color: var(--term); }
-pre.message { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 1rem; border-left: 5px solid var(--fail); }
-pre.out.fail { border-left: 5px solid var(--fail); }
-pre.out.pass { border-left: 5px solid var(--pass); }
+pre { margin: .5rem 0 1rem; padding: 1rem; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--card); border: 1px solid var(--line); border-radius: 6px; line-height: 1.5; }
+pre.out { background: var(--term); color: var(--term-ink); border-color: var(--term); }
+.runs { margin: 1.75rem 0 2.25rem; }
+figure { margin: 0 0 1.25rem; }
+figcaption { font: .9rem var(--mono); color: var(--mute); }
+figcaption b { display: inline-block; margin-right: .5rem; padding: .1rem .6rem; border-radius: 4px; font: 700 .9rem system-ui, sans-serif; color: var(--paper); }
+figure pre { margin: .4rem 0 0; }
+figure pre + pre.out { margin: 0; border-radius: 0 0 6px 6px; }
+figure:has(.out) pre:first-of-type { border-radius: 6px 6px 0 0; }
+.fail figcaption b { background: var(--fail); }
+.pass figcaption b { background: var(--pass); }
+.fail pre { border-left: 5px solid var(--fail); }
+.pass pre { border-left: 5px solid var(--pass); }
+table.cases { width: 100%; border-collapse: collapse; margin: 2.5rem 0 1.5rem; font-size: .95rem; }
+.cases caption { text-align: left; font-weight: 700; padding-bottom: .5rem; }
+.cases th, .cases td { text-align: left; vertical-align: top; font-weight: 400; padding: .55rem .75rem .55rem 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.cases thead th { color: var(--mute); }
+.cases tbody th { width: 42%; }
+.cases th code { border: 0; padding: 0; background: none; }
+.cases .same { color: var(--fail); font-weight: 650; }
 .answer { font-size: 1.15rem; margin: 1.25rem 0; }
 dl.tested { display: grid; grid-template-columns: max-content 1fr; gap: .35rem 1.25rem; margin: 1.5rem 0; padding: 1rem 0; border-block: 1px solid var(--line); }
 dl.tested dt { color: var(--mute); }
