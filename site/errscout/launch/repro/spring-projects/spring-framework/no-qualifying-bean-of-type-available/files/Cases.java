@@ -23,7 +23,6 @@ public class Cases {
     @Component static class Provider { Provider(ObjectProvider<Mail> mail) { mail.getIfAvailable(); } }
     @Component static class All { All(List<Mail> mail) {} }
     @Component static class Named { Named(@Qualifier("smtp") Mail mail) {} }
-    @Component static class ByConcrete { ByConcrete(Smtp mail) {} }
 
     static void show(String call, Class<?>... classes) { show(call, null, classes); }
     static void show(String call, String profile, Class<?>... classes) {

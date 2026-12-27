@@ -1,6 +1,6 @@
 {
-  "ranAt": "2026-12-27T06:04:37.676Z",
-  "inputs": "8582b8c7c61330b0",
+  "ranAt": "2026-12-27T06:26:08.169Z",
+  "inputs": "b998b8a0f09b1d6c",
   "versions": [
     "React 19.3.1",
     "jsdom 31.3.0",
@@ -52,6 +52,11 @@
     },
     {
       "on": "React 19.3.1 in jsdom",
+      "call": "<ul>{[user].map((u) => <li key={u.name}>{u.name}</li>)}</ul>",
+      "result": "renders <ul><li>Ada</li></ul>"
+    },
+    {
+      "on": "React 19.3.1 in jsdom",
       "call": "<p>{['a', 'b']}</p>",
       "result": "renders <p>ab</p>"
     },
@@ -63,7 +68,7 @@
     {
       "on": "React 19.3.1 in jsdom",
       "call": "<p>{new Map([['a', 1]])}</p>",
-      "result": "renders <p>a1</p>"
+      "result": "renders <p>a1</p> and React logs: Using Maps as children is not supported"
     },
     {
       "on": "React 19.3.1 in jsdom",
@@ -83,7 +88,7 @@
     {
       "on": "React 19.3.1 in jsdom",
       "call": "<p>{() => 1}</p>, a function",
-      "result": "renders <p></p>"
+      "result": "renders <p></p> and React logs: Functions are not valid as a React child"
     },
     {
       "on": "React 19.3.1 in jsdom",

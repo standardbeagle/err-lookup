@@ -15,10 +15,12 @@ async function render(element) {
   if (thrown.length) throw thrown[0];
   return html || 'nothing';
 }
-console.error = () => {}; // React's own warnings would mix with the results
 async function show(call, element) {
+  const logged = [];
+  console.error = (m) => logged.push(String(m).split('. ')[0]);
   let result;
   try { result = 'renders ' + await render(typeof element === 'function' ? element() : element); } catch (e) { result = `${e.name}: ${e.message}`; }
+  if (result.startsWith('renders') && logged.length) result += ` and React logs: ${logged[0]}`;
   console.log(JSON.stringify({ on, call, result: result.split('\n')[0] }));
 }
 const user = { name: 'Ada', age: 36 };
@@ -29,6 +31,7 @@ await show('<p>{new Date(0).toISOString()}</p>', <p>{new Date(0).toISOString()}<
 await show("<p>{new Error('no network')}</p>", <p>{new Error('no network')}</p>);
 await show("<p>{new Error('no network').message}</p>", <p>{new Error('no network').message}</p>);
 await show('<p>{[user]}</p>', <p>{[user]}</p>);
+await show('<ul>{[user].map((u) => <li key={u.name}>{u.name}</li>)}</ul>', <ul>{[user].map((u) => <li key={u.name}>{u.name}</li>)}</ul>);
 await show("<p>{['a', 'b']}</p>", <p>{['a', 'b']}</p>);
 await show("<p>{new Set(['a', 'b'])}</p>", <p>{new Set(['a', 'b'])}</p>);
 await show("<p>{new Map([['a', 1]])}</p>", <p>{new Map([['a', 1]])}</p>);

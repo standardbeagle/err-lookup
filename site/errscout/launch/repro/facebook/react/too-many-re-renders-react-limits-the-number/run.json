@@ -1,6 +1,6 @@
 {
-  "ranAt": "2026-12-27T06:04:38.010Z",
-  "inputs": "7ab8356d8d7f122a",
+  "ranAt": "2026-12-27T06:28:13.830Z",
+  "inputs": "16fcd45ff3a91c37",
   "versions": [
     "React 19.3.1",
     "jsdom 31.3.0",
@@ -47,6 +47,11 @@
     },
     {
       "on": "React 19.3.1 in jsdom",
+      "call": "onClick={set}, then a click",
+      "result": "Error: Objects are not valid as a React child (found: object with keys {_reactName, …}). If you meant to render a collection of children, use an array instead."
+    },
+    {
+      "on": "React 19.3.1 in jsdom",
       "call": "set(v + 1) in the component body",
       "result": "Error: Too many re-renders. React limits the number of renders to prevent an infinite loop."
     },
@@ -57,13 +62,13 @@
     },
     {
       "on": "React 19.3.1 in jsdom",
-      "call": "if (v < 24) set(v + 1) in the component body",
-      "result": "renders <b>24</b>"
+      "call": "if (v < 25) set(v + 1) in the component body",
+      "result": "renders <b>25</b>"
     },
     {
       "on": "React 19.3.1 in jsdom",
-      "call": "if (v < 25) set(v + 1) in the component body",
-      "result": "renders <b>25</b>"
+      "call": "if (v < 26) set(v + 1) in the component body",
+      "result": "Error: Too many re-renders. React limits the number of renders to prevent an infinite loop."
     },
     {
       "on": "React 19.3.1 in jsdom",

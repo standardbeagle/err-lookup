@@ -1,4 +1,4 @@
-We ran a script with `{user}` between the `p` tags, and `user` turned out to be an object with keys `name` and `age`. Render a field like `{user.name}`, not the whole object. For a list of objects, use `.map()` and return an element for each. If the message lists keys, search your code for an object that has them. If it says `[object Date]` or `[object Error]`, you are rendering that value directly: `toISOString()` and `.message` give text.
+Render a field like `{user.name}`, not the whole object `{user}`. For a list of objects, return an element for each: `users.map((u) => <li key={u.id}>{u.name}</li>)`. If the message lists keys, search your code for an object that has them. If it says `[object Date]` or `[object Error]`, you are rendering that value directly: `toISOString()` and `.message` give text.
 
 React renders text, numbers, elements, and lists of those, but a plain object has no obvious way to look on a page, so it stops. The advice in the message to use an array is only for lists: `[user]`, an array holding the object, fails the same way.
 

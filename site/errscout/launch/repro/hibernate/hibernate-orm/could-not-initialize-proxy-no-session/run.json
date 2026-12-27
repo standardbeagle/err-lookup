@@ -1,6 +1,6 @@
 {
-  "ranAt": "2026-12-27T06:06:09.641Z",
-  "inputs": "5a676656080d4592",
+  "ranAt": "2026-12-27T06:26:27.373Z",
+  "inputs": "301ea5caf44ae882",
   "versions": [
     "Hibernate ORM 7.4.18.Final",
     "Java 21.0.13.1"

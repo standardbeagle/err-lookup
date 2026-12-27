@@ -1,6 +1,6 @@
 {
-  "ranAt": "2026-12-27T06:07:38.496Z",
-  "inputs": "ca1bd449ba3e0857",
+  "ranAt": "2026-12-27T06:28:14.592Z",
+  "inputs": "82529707cea28897",
   "versions": [
     "React 19.3.1",
     "jsdom 31.3.0",
@@ -18,7 +18,7 @@
     {
       "on": "React 19.3.1 in jsdom",
       "call": "at the top of a file, before anything has rendered",
-      "result": "Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons: Then TypeError: Cannot read properties of null (reading 'useState')"
+      "result": "Invalid hook call. Hooks can only be called inside of the body of a function component. Then TypeError: Cannot read properties of null (reading 'useState')"
     },
     {
       "on": "React 19.3.1 in jsdom",
@@ -28,12 +28,12 @@
     {
       "on": "React 19.3.1 in jsdom",
       "call": "at the top of a file, after a first render",
-      "result": "Error: Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:"
+      "result": "Error: Invalid hook call. Hooks can only be called inside of the body of a function component."
     },
     {
       "on": "React 19.3.1 in jsdom",
       "call": "Menu(), the component called as a function, outside any render",
-      "result": "Error: Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:"
+      "result": "Error: Invalid hook call. Hooks can only be called inside of the body of a function component."
     },
     {
       "on": "React 19.3.1 in jsdom",
@@ -42,23 +42,23 @@
     },
     {
       "on": "React 19.3.1 in jsdom",
-      "call": "in a function that a component calls",
+      "call": "in a function that a component calls, a custom hook",
       "result": "renders <b>ok</b>"
     },
     {
       "on": "React 19.3.1 in jsdom",
       "call": "in render() of a class component",
-      "result": "Error: Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:"
+      "result": "Error: Invalid hook call. Hooks can only be called inside of the body of a function component."
     },
     {
       "on": "React 19.3.1 in jsdom",
       "call": "in an event handler",
-      "result": "Error: Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:"
+      "result": "Error: Invalid hook call. Hooks can only be called inside of the body of a function component."
     },
     {
       "on": "React 19.3.1 in jsdom",
       "call": "in a setTimeout callback",
-      "result": "Error: Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:"
+      "result": "Error: Invalid hook call. Hooks can only be called inside of the body of a function component."
     },
     {
       "on": "React 19.3.1 in jsdom",
@@ -78,17 +78,17 @@
     {
       "on": "React 19.3.1 in jsdom",
       "call": "from a second copy of React",
-      "result": "Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons: Then TypeError: Cannot read properties of null (reading 'useState')"
+      "result": "Invalid hook call. Hooks can only be called inside of the body of a function component. Then TypeError: Cannot read properties of null (reading 'useState')"
     },
     {
       "on": "React 19.3.1 in jsdom",
       "call": "useContext at the top of a file",
-      "result": "Error: Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:"
+      "result": "Error: Invalid hook call. Hooks can only be called inside of the body of a function component."
     },
     {
       "on": "React 19.3.1 in jsdom",
-      "call": "after an await in an async function",
-      "result": "Error: Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:"
+      "call": "after an await, in an async function the component calls",
+      "result": "Error: Invalid hook call. Hooks can only be called inside of the body of a function component."
     }
   ]
 }

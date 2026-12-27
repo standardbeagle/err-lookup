@@ -1,6 +1,6 @@
 {
-  "ranAt": "2026-12-27T06:04:38.489Z",
-  "inputs": "80da71fa7473ad9f",
+  "ranAt": "2026-12-27T06:26:07.955Z",
+  "inputs": "01d6bfedc3e03eb5",
   "versions": [
     "React 19.3.1",
     "jsdom 31.3.0",
@@ -67,7 +67,7 @@
     },
     {
       "on": "React 19.3.1 in jsdom",
-      "call": "'' , an empty string",
+      "call": "'', an empty string",
       "result": "InvalidCharacterError: \"\" is not a valid element local name"
     },
     {

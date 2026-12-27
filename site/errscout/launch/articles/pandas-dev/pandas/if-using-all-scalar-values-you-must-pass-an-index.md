@@ -1,4 +1,4 @@
-We fed pandas a plain dict of single values and it came back with `ValueError: If using all scalar values, you must pass an index`. If the dict is one row, put it in a list: `pd.DataFrame([user])`. Passing `index=[0]` next to the dict gives you the same single row, and if you want one row per key instead, use `pd.DataFrame(user.items(), columns=["key", "value"])`.
+If the dict is one row, put it in a list: `pd.DataFrame([user])`. Passing `index=[0]` next to the dict gives you the same single row, and if you want one row per key instead, use `pd.DataFrame(user.items(), columns=["key", "value"])`.
 
 In a dict of columns, pandas gets the row count from the lists inside it. Here every value is a single one, like a name or a number, so there is nothing to count and it asks for an index. One list among the values is enough: `{"a": [1, 2], "b": 3}` works, repeating the 3 on both rows. Strings count as single values rather than lists of letters, so `{"a": "text"}` gives the same error.
 

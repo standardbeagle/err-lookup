@@ -1,0 +1,6 @@
+---
+/** Code that may wrap: a narrow screen breaks a long call at a dot, bracket, comma or slash, not inside a name. */
+const { text } = Astro.props as { text: string };
+const parts = text.split(/(?<=[\w)\]])(?=\.[A-Za-z_])|(?<=[(,/{=])(?=[^\s)}=/>])/);
+---
+{parts.map((p, i) => <>{i > 0 && <wbr />}{p}</>)}

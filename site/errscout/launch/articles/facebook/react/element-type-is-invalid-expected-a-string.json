@@ -3,7 +3,7 @@
   "title": "Element type is invalid: expected a string or a class/function",
   "description": "The thing used as a component is undefined, or an object that holds it. Usually a default import of a file with named exports, or the reverse.",
   "observedMessage": "Element type is invalid: expected a string (for built-in components) or a class/function (for composite components) but got: undefined.",
-  "match": "Element type is invalid: expected a string (for built-in components) or a class/function",
+  "match": "Element type is invalid: expected a string (for built-in components) or a class/function (for composite components)",
   "casesTitle": "What React got, and what it said",
   "lead": "table",
   "seen": [

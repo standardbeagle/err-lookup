@@ -3,6 +3,7 @@ import Layout from "../../../../layouts/Layout.astro";
 import Inline from "../../../../components/Inline.astro";
 import Body from "../../../../components/Body.astro";
 import Cases from "../../../../components/Cases.astro";
+import Code from "../../../../components/Code.astro";
 import Runs from "../../../../components/Runs.astro";
 import PageList from "../../../../components/PageList.astro";
 import { getPages, pagesByRepo, type LaunchPage } from "../../../../launch.js";
@@ -77,9 +78,10 @@ const report = `${ISSUES_URL}?title=${encodeURIComponent(`ErrScout: ${p.slug}`)}
     <pre>{shell}</pre>
     <p>Then, in that shell:</p>
     <pre>{[repro.install, repro.fails.command, repro.works.command, repro.cases?.command].filter(Boolean).join("\n")}</pre>
+    {repro.service && <p>The first command leaves a <code>{repro.service}</code> container running. Stop it with <code>docker stop</code> and the id it printed.</p>}
     <p>Everything the failing script printed (exit code {run.fails.exitCode}):</p>
     <pre class="out">{run.fails.output.trimEnd()}</pre>
-    {p.files.filter((f) => !shown.has(f.name)).map((f) => <><p>{f.name}{f.name === repro.cases?.file && ", which made the calls in the table"}:</p><pre>{f.code.trimEnd()}</pre></>)}
+    {p.files.filter((f) => !shown.has(f.name)).map((f) => <><p>{f.name}{f.name === repro.cases?.file && ", which made the calls in the table"}:</p><pre><Code text={f.code.trimEnd()} /></pre></>)}
   </details>
 
   <dl class="tested">

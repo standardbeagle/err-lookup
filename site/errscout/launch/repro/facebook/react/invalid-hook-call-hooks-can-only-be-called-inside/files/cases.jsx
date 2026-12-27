@@ -22,6 +22,7 @@ async function show(call, run) {
   let result;
   try { result = 'renders ' + await run(); } catch (e) { result = `${e.name}: ${e.message.split('\n')[0]}`; }
   if (logged.length) result = `${logged[0]} Then ${result}`;
+  result = result.replace(' This could happen for one of the following reasons:', '');
   console.log(JSON.stringify({ on, call, result }));
 }
 const renderC = (C) => render(<C />);
@@ -31,7 +32,7 @@ await show('in a component', () => render(<Menu />));
 await show('at the top of a file, after a first render', () => useState(0));
 await show('Menu(), the component called as a function, outside any render', () => Menu());
 await show('{Menu()} inside another component', () => renderC(function Page() { return <div>{Menu()}</div>; }));
-await show('in a function that a component calls', () => { const useOpen = () => useState('ok')[0]; return renderC(function A() { return <b>{useOpen()}</b>; }); });
+await show('in a function that a component calls, a custom hook', () => { const useOpen = () => useState('ok')[0]; return renderC(function A() { return <b>{useOpen()}</b>; }); });
 await show('in render() of a class component', () => renderC(class A extends React.Component { render() { const [v] = useState('ok'); return <b>{v}</b>; } }));
 await show('in an event handler', async () => {
   let failed;
@@ -47,5 +48,10 @@ await show('in an if, on the first render', () => renderC(function A() { if (tru
 await show('in an if that stops being true on a later render', () => renderC(function A() { const [first, setFirst] = useState(true); if (first) useState('ok'); useEffect(() => setFirst(false), []); return <b>ok</b>; }));
 await show('from a second copy of React', () => renderC(function A() { const [v] = Other.useState('ok'); return <b>{v}</b>; }));
 await show('useContext at the top of a file', () => React.useContext(React.createContext('ok')));
-await show('after an await in an async function', async () => { await null; return useState('ok')[0]; });
+await show('after an await, in an async function the component calls', async () => {
+  let failed;
+  const load = async () => { await null; useState('ok'); };
+  await renderC(function A() { load().catch((e) => { failed = e; }); return <b>ok</b>; });
+  throw failed;
+});
 process.exit();

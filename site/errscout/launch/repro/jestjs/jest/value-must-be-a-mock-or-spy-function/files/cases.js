@@ -22,6 +22,8 @@ show('expect(m.send).not.toHaveBeenCalled(), a plain function', () => expect(mak
 show("jest.spyOn(m, 'send'), then expect(m.send)", () => { const m = make(); jest.spyOn(m, 'send'); m.send(); expect(m.send).toHaveBeenCalled(); });
 show('m.send = jest.fn(), then expect(m.send)', () => { const m = make(); m.send = jest.fn(); m.send(); expect(m.send).toHaveBeenCalled(); });
 show('const { send } = m before jest.spyOn, then expect(send)', () => { const m = make(); const { send } = m; jest.spyOn(m, 'send'); send(); expect(send).toHaveBeenCalled(); });
+show('the same send(), then expect(m.send)', () => { const m = make(); const { send } = m; jest.spyOn(m, 'send'); send(); expect(m.send).toHaveBeenCalled(); });
+show('jest.spyOn first, then const { send } = m and expect(send)', () => { const m = make(); jest.spyOn(m, 'send'); const { send } = m; send(); expect(send).toHaveBeenCalled(); });
 show('after mockRestore(), expect(m.send)', () => { const m = make(); const spy = jest.spyOn(m, 'send'); m.send(); spy.mockRestore(); expect(m.send).toHaveBeenCalled(); });
 show("does jest.spyOn(m, 'send') still run the real function?", () => { const m = make(); jest.spyOn(m, 'send'); return m.send('Ada'); });
 show("jest.spyOn(m, 'send').mockReturnValue('nothing sent')", () => { const m = make(); jest.spyOn(m, 'send').mockReturnValue('nothing sent'); return m.send('Ada'); });

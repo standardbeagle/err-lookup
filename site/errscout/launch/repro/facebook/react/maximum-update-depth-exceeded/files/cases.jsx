@@ -13,13 +13,15 @@ async function show(call, C) {
   console.error = (m) => logged.push(first(m));
   const root = createRoot(document.createElement('div'), { onUncaughtError: (e) => thrown.push(first(e.message)) });
   root.render(<C />);
-  await new Promise((r) => setTimeout(r, 400));
+  // Wait until it renders no more, or passes the limit.
+  for (let seen = -1; seen !== renders && renders <= LIMIT;) { seen = renders; await new Promise((r) => setTimeout(r, 300)); }
   root.unmount();
   const max = 'Maximum update depth exceeded.';
+  const going = renders > LIMIT ? `still going at ${LIMIT} renders, where we stopped it` : `settles after ${renders} renders`;
   let result = `settles after ${renders} renders`;
   if (thrown.includes(max)) result = `${max} Thrown after ${renders} renders`;
-  else if (logged.includes(max)) result = `${max} Only logged; still going at ${LIMIT} renders, where we stopped it`;
-  else if (renders > LIMIT) result = `no such message; still going at ${LIMIT} renders, where we stopped it. Logged: ${logged[0]}`;
+  else if (logged.includes(max)) result = `${max} Only logged; ${going}`;
+  else if (renders > LIMIT) result = `no such message; ${going}. Logged: ${logged[0]}`;
   console.log(JSON.stringify({ on, call, result }));
 }
 await show('useEffect with no list, sets a new number', () => { count(); const [v, set] = useState(0); useEffect(() => { set(v + 1); }); return v; });

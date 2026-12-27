@@ -1,4 +1,4 @@
-You read a lazy association after its session closed. The message names the entity and its id, `[Library$Author#1]` here. Load it while the session is still open: fetch it in the query, `from Book b left join fetch b.author`, or call `Hibernate.initialize(book.getAuthor())`.
+You read a lazy association after its session closed. The message names the entity and its id, `[Library$Author#1]` here. Load it while the session is still open: fetch it in the query, `from Book b left join fetch b.author`, or call `Hibernate.initialize(book.getAuthor())`. In a Spring app, `@Transactional` on the method that reads the author should keep the session open; we haven't run that one.
 
 The word `left` matters when the association can be empty: plain `join fetch` left out our book without an author. The word `fetch` matters always, since `join b.author` on its own gave us the same error. If you hit a lazy list instead, it has other words for it: `Cannot lazily initialize collection of role ... (no session)`.
 

@@ -1,16 +1,16 @@
 {
-  "ranAt": "2026-12-27T06:06:25.157Z",
-  "inputs": "2012da4430f57efe",
+  "ranAt": "2026-12-27T06:26:36.716Z",
+  "inputs": "76fba6047293ea21",
   "versions": [
     "Jest 30.5.2",
     "Node.js v24.24.0"
   ],
   "fails": {
-    "output": "FAIL ./fails.test.js\n  ✕ sends a mail (4 ms)\n\n  ● sends a mail\n\n    expect(received).toHaveBeenCalledWith(...expected)\n\n    Matcher error: received value must be a mock or spy function\n\n    Received has type:  function\n    Received has value: [Function anonymous]\n\n      3 | test('sends a mail', () => {\n      4 |   mailer.send('ada@example.com');\n    > 5 |   expect(mailer.send).toHaveBeenCalledWith('ada@example.com');\n        |                       ^\n      6 | });\n      7 |\n\n      at Object.toHaveBeenCalledWith (fails.test.js:5:23)\n\nTest Suites: 1 failed, 1 total\nTests:       1 failed, 1 total\nSnapshots:   0 total\nTime:        0.411 s\nRan all test suites matching fails.test.js.\n",
+    "output": "FAIL ./fails.test.js\n  ✕ sends a mail (5 ms)\n\n  ● sends a mail\n\n    expect(received).toHaveBeenCalledWith(...expected)\n\n    Matcher error: received value must be a mock or spy function\n\n    Received has type:  function\n    Received has value: [Function anonymous]\n\n      3 | test('sends a mail', () => {\n      4 |   mailer.send('ada@example.com');\n    > 5 |   expect(mailer.send).toHaveBeenCalledWith('ada@example.com');\n        |                       ^\n      6 | });\n      7 |\n\n      at Object.toHaveBeenCalledWith (fails.test.js:5:23)\n\nTest Suites: 1 failed, 1 total\nTests:       1 failed, 1 total\nSnapshots:   0 total\nTime:        0.831 s\nRan all test suites matching fails.test.js.\n",
     "exitCode": 1
   },
   "works": {
-    "output": "PASS ./works.test.js\n  ✓ sends a mail (3 ms)\n\nTest Suites: 1 passed, 1 total\nTests:       1 passed, 1 total\nSnapshots:   0 total\nTime:        0.272 s\nRan all test suites matching works.test.js.\n",
+    "output": "PASS ./works.test.js\n  ✓ sends a mail (8 ms)\n\nTest Suites: 1 passed, 1 total\nTests:       1 passed, 1 total\nSnapshots:   0 total\nTime:        0.888 s\nRan all test suites matching works.test.js.\n",
     "exitCode": 0
   },
   "cases": [
@@ -53,6 +53,16 @@
       "on": "Jest 30.5.2",
       "call": "const { send } = m before jest.spyOn, then expect(send)",
       "result": "Error: Matcher error: received value must be a mock or spy function (Received has type:  function)"
+    },
+    {
+      "on": "Jest 30.5.2",
+      "call": "the same send(), then expect(m.send)",
+      "result": "Error: expect(jest.fn()).toHaveBeenCalled() Expected number of calls: >= 1 Received number of calls:    0"
+    },
+    {
+      "on": "Jest 30.5.2",
+      "call": "jest.spyOn first, then const { send } = m and expect(send)",
+      "result": "passes"
     },
     {
       "on": "Jest 30.5.2",

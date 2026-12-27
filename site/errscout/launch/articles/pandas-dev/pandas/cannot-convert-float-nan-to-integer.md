@@ -1,6 +1,6 @@
-We ran `.apply(int)` on a number column with a missing value and hit `ValueError: cannot convert float NaN to integer`. To keep the gap, use the nullable type `df['qty'].astype('Int64')` with a capital `I`; to replace it, use `fillna(0).astype(int)`; to lose those rows, start with `df = df.dropna(subset=['qty'])`.
+We ran `.apply(int)` on a number column with a missing value and hit `ValueError: cannot convert float NaN to integer`. To keep the gap, use the nullable type `df['qty'].astype('Int64')` with a capital `I`; to replace it, use `fillna(0).astype(int)`; to lose those rows, start with `df = df.dropna(subset=['qty'])`. That is for whole numbers: with a `3.5` in the column, `astype(int)` cuts it to 3 and `astype('Int64')` refuses.
 
-That happens because a missing value in a number column gets stored as `NaN`, and `NaN` is a float. `int()` has no integer to give back for it, so `.apply(int)` stops at the first gap. The column was `float64` all along, too: `pd.Series([3, None, 5])` is `float64`, the whole numbers included. And `fillna(0)` turns "we don't know" into a real zero, which pulls the average down.
+That happens because a missing value in a number column gets stored as `NaN`, and `NaN` is a float. `int()` has no integer to give back for it, so `.apply(int)` stops at the first gap. The column was `float64` all along, too: `pd.Series([3, None, 5])` is `float64`, the whole numbers included. And `fillna(0)` turns "we don't know" into a real zero, which changes the average.
 
 Dropping the gaps from the column alone doesn't work. `df['qty'] = df['qty'].dropna().astype(int)` raises nothing, but pandas matches the values back by index and the `NaN` returns.
 
