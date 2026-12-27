@@ -1,6 +1,6 @@
 {
   "project": "pip",
-  "title": "ERROR: No matching distribution found",
+  "title": "ERROR: No matching distribution found for …",
   "description": "pip found no file of that package that fits your Python, your system and the version you asked for. The lines above the error say which.",
   "observedMessage": "No matching distribution found for numpy==1.21.6",
   "match": "No matching distribution found for",

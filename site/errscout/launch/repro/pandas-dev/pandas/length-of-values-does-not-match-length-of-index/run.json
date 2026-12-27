@@ -1,6 +1,6 @@
 {
-  "ranAt": "2026-12-27T05:24:52.669Z",
-  "inputs": "0f8c24e013b3eaf2",
+  "ranAt": "2026-12-27T06:05:33.369Z",
+  "inputs": "ede7d621b4fd1e25",
   "versions": [
     "pandas 3.1.2",
     "NumPy 2.5.5",
@@ -77,6 +77,11 @@
     },
     {
       "on": "pandas 3.1.2",
+      "call": "df['b'] = pd.Series([1, 2], index=df.index[:2]), same df",
+      "result": "no error: [1.0, 2.0, nan]"
+    },
+    {
+      "on": "pandas 3.1.2",
       "call": "df.assign(b=[1, 2])",
       "result": "ValueError: Length of values (2) does not match length of index (3)"
     },
@@ -103,7 +108,7 @@
     {
       "on": "pandas 3.1.2",
       "call": "df['b'] = [1, 2] on a frame with columns and no rows",
-      "result": "no error: (2, 2)"
+      "result": "no error: {'a': [nan, nan], 'b': [1, 2]}"
     }
   ]
 }

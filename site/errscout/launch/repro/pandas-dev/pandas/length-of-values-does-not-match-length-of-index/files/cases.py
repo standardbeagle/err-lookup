@@ -29,6 +29,9 @@ show("df['b'] = 'xy'", lambda: put('xy'))
 show("df['b'] = pd.Series([1, 2])", lambda: put(pd.Series([1, 2])))
 show("df['b'] = pd.Series([1, 2, 3, 4])", lambda: put(pd.Series([1, 2, 3, 4])))
 show("df['b'] = pd.Series([1, 2, 3]), where df has the index 10, 11, 12", lambda: put(pd.Series([1, 2, 3]), index=[10, 11, 12]))
+def first_two():
+    df = pd.DataFrame({'a': [1, 2, 3]}, index=[10, 11, 12]); df['b'] = pd.Series([1, 2], index=df.index[:2]); return df['b'].tolist()
+show("df['b'] = pd.Series([1, 2], index=df.index[:2]), same df", first_two)
 def assign():
     df = pd.DataFrame({'a': [1, 2, 3]}); return df.assign(b=[1, 2])
 show("df.assign(b=[1, 2])", assign)
@@ -41,5 +44,5 @@ show("df.loc[:, 'b'] = [1, 2]", loc)
 show("pd.DataFrame({'a': [1, 2, 3], 'b': [1, 2]})", lambda: pd.DataFrame({'a': [1, 2, 3], 'b': [1, 2]}))
 show("pd.Series([1, 2], index=['x', 'y', 'z'])", lambda: pd.Series([1, 2], index=['x', 'y', 'z']))
 def empty():
-    df = pd.DataFrame(columns=['a']); df['b'] = [1, 2]; return df.shape
+    df = pd.DataFrame(columns=['a']); df['b'] = [1, 2]; return df.to_dict('list')
 show("df['b'] = [1, 2] on a frame with columns and no rows", empty)

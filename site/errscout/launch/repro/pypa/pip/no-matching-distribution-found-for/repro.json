@@ -1,7 +1,7 @@
 {
   "image": "python:3.14-slim",
   "install": "sh setup.sh",
-  "versions": "python -c 'import platform; print(\"Python\",platform.python_version())'; pip --version | cut -d' ' -f1,2",
+  "versions": "python -c 'import platform; print(\"Python\",platform.python_version())'; .venv/bin/pip --version | cut -d' ' -f1,2",
   "fails": {
     "file": "fails.sh",
     "command": "sh serve.sh fails.sh"

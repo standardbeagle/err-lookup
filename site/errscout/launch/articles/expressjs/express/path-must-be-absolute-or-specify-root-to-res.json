@@ -8,7 +8,7 @@
   "seen": [
     {
       "url": "https://stackoverflow.com/questions/26079611",
-      "title": "node.js TypeError: path must be absolute or specify root to res.sendFile [failed to parse JSON]"
+      "title": "node.js TypeError: path must be absolute or specify root to res.sendFile"
     },
     {
       "url": "https://stackoverflow.com/questions/25463423",

@@ -23,7 +23,7 @@ from importlib.metadata import version
 on = 'Django ' + version('django')
 for debug, hosts, host in [
     (False, [], 'localhost'), (True, [], 'localhost'), (True, [], 'app.localhost'), (True, [], '127.0.0.1:8000'), (True, [], '192.168.1.20'), (True, ['example.com'], 'localhost'),
-    (False, ['example.com'], 'example.com'), (False, ['example.com'], 'example.com:8000'), (False, ['example.com'], 'www.example.com'),
+    (False, ['localhost'], '127.0.0.1:8000'), (False, ['example.com'], 'example.com'), (False, ['example.com'], 'example.com:8000'), (False, ['example.com'], 'www.example.com'),
     (False, ['.example.com'], 'www.example.com'), (False, ['.example.com'], 'example.com'), (False, ['*.example.com'], 'www.example.com'),
     (False, ['https://example.com'], 'example.com'), (False, ['example.com:8000'], 'example.com:8000'), (False, ['example.com '], 'example.com'), (False, ['*'], 'anything.test'), (False, [''], 'example.com'),
 ]:
@@ -40,3 +40,4 @@ for hosts in [], ['']:
     print(json.dumps({'on': on, 'call': f'ALLOWED_HOSTS={hosts}, manage.py runserver', 'result': manage(hosts, 'runserver', '--noreload')}))
     print(json.dumps({'on': on, 'call': f'ALLOWED_HOSTS={hosts}, manage.py check --deploy', 'result': manage(hosts, 'check', '--deploy')}))
 print(json.dumps({'on': on, 'call': "''.split(',')", 'result': repr(''.split(','))}))
+print(json.dumps({'on': on, 'call': "[h.strip() for h in ''.split(',') if h.strip()]", 'result': repr([h.strip() for h in ''.split(',') if h.strip()])}))

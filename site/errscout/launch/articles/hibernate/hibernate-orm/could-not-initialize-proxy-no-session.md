@@ -1,5 +1,5 @@
-Look at where you read the author in your code, and load what you need while the session is still open. In the query, change it to `from Book b join fetch b.author`, or call `Hibernate.initialize(book.getAuthor())` before the session closes.
+You read a lazy association after its session closed. The message names the entity and its id, `[Library$Author#1]` here. Load it while the session is still open: fetch it in the query, `from Book b left join fetch b.author`, or call `Hibernate.initialize(book.getAuthor())`.
 
-When we tried `join b.author` without the word `fetch`, it didn't help, and we got the same error: `Could not initialize proxy [Library$Author#1] - no session`. If you hit a lazy list instead, it has other words for it: `Cannot lazily initialize collection of role ... (no session)`.
+The word `left` matters when the association can be empty: plain `join fetch` left out our book without an author. The word `fetch` matters always, since `join b.author` on its own gave us the same error. If you hit a lazy list instead, it has other words for it: `Cannot lazily initialize collection of role ... (no session)`.
 
 The author is lazy, so `book.getAuthor()` hands you a stand-in that knows only the id. The name comes from the database on the first call that needs it, and by then the session is closed. Changing the mapping to eager would load the author with every book everywhere. Fetching in the query pulls it in only where you need it.

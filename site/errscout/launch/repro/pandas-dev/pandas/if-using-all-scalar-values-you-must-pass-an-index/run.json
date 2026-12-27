@@ -1,6 +1,6 @@
 {
-  "ranAt": "2026-12-27T05:24:53.588Z",
-  "inputs": "adc8e4b9eba3cf68",
+  "ranAt": "2026-12-27T06:05:31.032Z",
+  "inputs": "fdefc2445eed03e3",
   "versions": [
     "pandas 3.1.2",
     "NumPy 2.5.5",
@@ -23,32 +23,32 @@
     {
       "on": "pandas 3.1.2",
       "call": "pd.DataFrame({'a': 1, 'b': 2}, index=[0])",
-      "result": "no error: a b 0 1 2"
+      "result": "no error: index [0], rows [{'a': 1, 'b': 2}]"
     },
     {
       "on": "pandas 3.1.2",
       "call": "pd.DataFrame({'a': 1, 'b': 2}, index=[0, 1, 2])",
-      "result": "no error: a b 0 1 2 1 1 2 2 1 2"
+      "result": "no error: index [0, 1, 2], rows [{'a': 1, 'b': 2}, {'a': 1, 'b': 2}, {'a': 1, 'b': 2}]"
     },
     {
       "on": "pandas 3.1.2",
       "call": "pd.DataFrame([{'a': 1, 'b': 2}])",
-      "result": "no error: a b 0 1 2"
+      "result": "no error: index [0], rows [{'a': 1, 'b': 2}]"
     },
     {
       "on": "pandas 3.1.2",
       "call": "pd.DataFrame({'a': [1], 'b': 2})",
-      "result": "no error: a b 0 1 2"
+      "result": "no error: index [0], rows [{'a': 1, 'b': 2}]"
     },
     {
       "on": "pandas 3.1.2",
       "call": "pd.DataFrame({'a': [1, 2], 'b': 3})",
-      "result": "no error: a b 0 1 3 1 2 3"
+      "result": "no error: index [0, 1], rows [{'a': 1, 'b': 3}, {'a': 2, 'b': 3}]"
     },
     {
       "on": "pandas 3.1.2",
       "call": "pd.DataFrame({'a': [], 'b': 3})",
-      "result": "no error: Empty DataFrame Columns: [a, b] Index: []"
+      "result": "no error: index [], rows []"
     },
     {
       "on": "pandas 3.1.2",
@@ -63,27 +63,27 @@
     {
       "on": "pandas 3.1.2",
       "call": "pd.DataFrame({'a': {'x': 1}, 'b': 2})",
-      "result": "no error: a b x 1 2"
+      "result": "no error: index ['x'], rows [{'a': 1, 'b': 2}]"
     },
     {
       "on": "pandas 3.1.2",
       "call": "pd.Series({'a': 1, 'b': 2})",
-      "result": "no error: a 1 b 2 dtype: int64"
+      "result": "no error: a Series, {'a': 1, 'b': 2}"
     },
     {
       "on": "pandas 3.1.2",
       "call": "pd.Series({'a': 1, 'b': 2}).to_frame().T",
-      "result": "no error: a b 0 1 2"
+      "result": "no error: index [0], rows [{'a': 1, 'b': 2}]"
     },
     {
       "on": "pandas 3.1.2",
       "call": "pd.DataFrame.from_dict({'a': 1, 'b': 2}, orient='index')",
-      "result": "no error: 0 a 1 b 2"
+      "result": "no error: index ['a', 'b'], rows [{0: 1}, {0: 2}]"
     },
     {
       "on": "pandas 3.1.2",
       "call": "pd.DataFrame({'a': 1, 'b': 2}.items(), columns=['key', 'value'])",
-      "result": "no error: key value 0 a 1 1 b 2"
+      "result": "no error: index [0, 1], rows [{'key': 'a', 'value': 1}, {'key': 'b', 'value': 2}]"
     },
     {
       "on": "pandas 3.1.2",
@@ -93,12 +93,17 @@
     {
       "on": "pandas 3.1.2",
       "call": "pd.read_json(io.StringIO('{\"a\": 1, \"b\": 2}'), typ='series')",
-      "result": "no error: a 1 b 2 dtype: int64"
+      "result": "no error: a Series, {'a': 1, 'b': 2}"
+    },
+    {
+      "on": "pandas 3.1.2",
+      "call": "pd.DataFrame([json.loads('{\"a\": 1, \"b\": 2}')])",
+      "result": "no error: index [0], rows [{'a': 1, 'b': 2}]"
     },
     {
       "on": "pandas 3.1.2",
       "call": "pd.json_normalize({'a': 1, 'b': {'c': 2}})",
-      "result": "no error: a b.c 0 1 2"
+      "result": "no error: index [0], rows [{'a': 1, 'b.c': 2}]"
     },
     {
       "on": "pandas 3.1.2",

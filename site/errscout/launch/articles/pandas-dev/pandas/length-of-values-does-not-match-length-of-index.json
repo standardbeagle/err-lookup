@@ -1,6 +1,6 @@
 {
   "project": "pandas",
-  "title": "ValueError: Length of values does not match length of index",
+  "title": "ValueError: Length of values (…) does not match length of index (…)",
   "description": "The list or array you assigned has a different number of items than the frame has rows. Which fix is right depends on what the values are.",
   "observedMessage": "Length of values (2) does not match length of index (3)",
   "match": "Length of values",

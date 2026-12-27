@@ -44,3 +44,20 @@ with app.app_context():
             except TypeError as e:
                 result = f'TypeError: {e}'
             print(json.dumps({'on': on, 'call': call, 'result': result}))
+
+# One rule for the whole app, instead of a conversion at every call.
+from flask.json.provider import DefaultJSONProvider
+
+def convert(v):
+    if isinstance(v, (np.ndarray, np.generic)):
+        return v.tolist()
+    return DefaultJSONProvider.default(v)
+
+class Provider(DefaultJSONProvider):
+    default = staticmethod(convert)
+
+app.json = Provider(app)
+with app.app_context():
+    call = 'np.array([1, 2]), with a default function that calls tolist()'
+    print(json.dumps({'on': 'Flask ' + version('flask'), 'call': call, 'result': jsonify(np.array([1, 2])).get_data(as_text=True).strip()}))
+    print(json.dumps({'on': "Python's json", 'call': call, 'result': json.dumps(np.array([1, 2]), default=convert)}))

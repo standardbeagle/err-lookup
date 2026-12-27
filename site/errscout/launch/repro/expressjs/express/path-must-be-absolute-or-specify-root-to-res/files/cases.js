@@ -23,6 +23,7 @@ const cases = {
   "res.download('index.html')": (r) => r.download('index.html'),
 };
 (async () => {
+  Object.assign(cases, (await import('./esm.mjs')).cases);
   for (const name of ['express', 'express4']) {
     const express = require(name);
     const on = 'Express ' + require(name + '/package.json').version;
@@ -36,7 +37,7 @@ const cases = {
       const res = await fetch(`http://127.0.0.1:${server.address().port}/`);
       await res.text();
       server.close();
-      console.log(JSON.stringify({ on, call, result: `HTTP ${res.status}${error && ', ' + error.replaceAll(__dirname, '/app')}` }));
+      console.log(JSON.stringify({ on, call, result: `HTTP ${res.status}${error && ', ' + error}` }));
     }
   }
 })();

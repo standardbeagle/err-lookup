@@ -1,8 +1,9 @@
 {
-  "ranAt": "2026-12-27T05:39:18.148Z",
-  "inputs": "6dc23e5176336dbc",
+  "ranAt": "2026-12-27T06:07:38.496Z",
+  "inputs": "ca1bd449ba3e0857",
   "versions": [
     "React 19.3.1",
+    "jsdom 31.3.0",
     "Node.js v24.24.0"
   ],
   "fails": {
@@ -15,69 +16,79 @@
   },
   "cases": [
     {
-      "on": "React 19.3.1",
+      "on": "React 19.3.1 in jsdom",
+      "call": "at the top of a file, before anything has rendered",
+      "result": "Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons: Then TypeError: Cannot read properties of null (reading 'useState')"
+    },
+    {
+      "on": "React 19.3.1 in jsdom",
       "call": "in a component",
       "result": "renders <b>ok</b>"
     },
     {
-      "on": "React 19.3.1",
-      "call": "at the top of a file",
-      "result": "Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons: Then TypeError: Cannot read properties of null (reading 'useState')"
+      "on": "React 19.3.1 in jsdom",
+      "call": "at the top of a file, after a first render",
+      "result": "Error: Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:"
     },
     {
-      "on": "React 19.3.1",
+      "on": "React 19.3.1 in jsdom",
       "call": "Menu(), the component called as a function, outside any render",
-      "result": "Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons: Then TypeError: Cannot read properties of null (reading 'useState')"
+      "result": "Error: Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:"
     },
     {
-      "on": "React 19.3.1",
+      "on": "React 19.3.1 in jsdom",
       "call": "{Menu()} inside another component",
       "result": "renders <div><b>ok</b></div>"
     },
     {
-      "on": "React 19.3.1",
+      "on": "React 19.3.1 in jsdom",
       "call": "in a function that a component calls",
       "result": "renders <b>ok</b>"
     },
     {
-      "on": "React 19.3.1",
+      "on": "React 19.3.1 in jsdom",
       "call": "in render() of a class component",
       "result": "Error: Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:"
     },
     {
-      "on": "React 19.3.1",
-      "call": "in an event handler, after the render",
-      "result": "Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons: Then TypeError: Cannot read properties of null (reading 'useState')"
+      "on": "React 19.3.1 in jsdom",
+      "call": "in an event handler",
+      "result": "Error: Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:"
     },
     {
-      "on": "React 19.3.1",
+      "on": "React 19.3.1 in jsdom",
       "call": "in a setTimeout callback",
-      "result": "Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons: Then TypeError: Cannot read properties of null (reading 'useState')"
+      "result": "Error: Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:"
     },
     {
-      "on": "React 19.3.1",
+      "on": "React 19.3.1 in jsdom",
       "call": "inside useMemo",
       "result": "Do not call Hooks inside useEffect(...), useMemo(...), or other built-in Hooks. You can only call Hooks at the top level of your React function. For more information, see https://react.dev/link/rules-of-hooks Then renders <b>ok</b>"
     },
     {
-      "on": "React 19.3.1",
+      "on": "React 19.3.1 in jsdom",
       "call": "in an if, on the first render",
       "result": "renders <b>ok</b>"
     },
     {
-      "on": "React 19.3.1",
+      "on": "React 19.3.1 in jsdom",
+      "call": "in an if that stops being true on a later render",
+      "result": "React has detected a change in the order of Hooks called by A. This will lead to bugs and errors if not fixed. For more information, read the Rules of Hooks: https://react.dev/link/rules-of-hooks Then TypeError: Cannot read properties of undefined (reading 'length')"
+    },
+    {
+      "on": "React 19.3.1 in jsdom",
       "call": "from a second copy of React",
       "result": "Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons: Then TypeError: Cannot read properties of null (reading 'useState')"
     },
     {
-      "on": "React 19.3.1",
+      "on": "React 19.3.1 in jsdom",
       "call": "useContext at the top of a file",
-      "result": "Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons: Then TypeError: Cannot read properties of null (reading 'useContext')"
+      "result": "Error: Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:"
     },
     {
-      "on": "React 19.3.1",
+      "on": "React 19.3.1 in jsdom",
       "call": "after an await in an async function",
-      "result": "Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons: Then TypeError: Cannot read properties of null (reading 'useState')"
+      "result": "Error: Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:"
     }
   ]
 }

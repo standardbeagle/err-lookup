@@ -1,6 +1,6 @@
 {
   "project": "React",
-  "title": "Invalid hook call. Hooks can only be called inside a function component",
+  "title": "Invalid hook call. Hooks can only be called inside of the body of a function component",
   "description": "A hook ran while React was not rendering a function component: at the top of a file, in an event handler, or from a second copy of React.",
   "observedMessage": "Invalid hook call. Hooks can only be called inside of the body of a function component.",
   "match": "Invalid hook call.",
@@ -15,5 +15,9 @@
       "url": "https://stackoverflow.com/questions/74322410",
       "title": "How to fix cannot read properties of null (reading 'useContext')?"
     }
-  ]
+  ],
+  "source": {
+    "url": "https://github.com/facebook/react/blob/v19.3.1/packages/react/src/ReactHooks.js#L29",
+    "text": "ReactHooks.js in React 19.3.1"
+  }
 }

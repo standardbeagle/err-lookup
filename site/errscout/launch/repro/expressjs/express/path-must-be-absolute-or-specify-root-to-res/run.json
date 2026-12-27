@@ -1,6 +1,6 @@
 {
-  "ranAt": "2026-12-27T05:31:53.857Z",
-  "inputs": "ee4dd19e5ca76976",
+  "ranAt": "2026-12-27T06:04:51.363Z",
+  "inputs": "fd3e43d8ae14e5bd",
   "versions": [
     "Express 5.3.0 and 4.22.3",
     "Node.js v24.24.0"
@@ -32,7 +32,7 @@
     {
       "on": "Express 5.3.0",
       "call": "res.sendFile(__dirname + 'index.html'), slash forgotten",
-      "result": "HTTP 404, Error: ENOENT: no such file or directory, stat '/appindex.html'"
+      "result": "HTTP 404, Error: ENOENT: no such file or directory, stat '/workindex.html'"
     },
     {
       "on": "Express 5.3.0",
@@ -95,6 +95,16 @@
       "result": "HTTP 200"
     },
     {
+      "on": "Express 5.3.0",
+      "call": "in an ES module: res.sendFile(path.join(__dirname, 'index.html'))",
+      "result": "HTTP 500, ReferenceError: __dirname is not defined"
+    },
+    {
+      "on": "Express 5.3.0",
+      "call": "in an ES module: res.sendFile(path.join(import.meta.dirname, 'index.html'))",
+      "result": "HTTP 200"
+    },
+    {
       "on": "Express 4.22.3",
       "call": "res.sendFile('index.html')",
       "result": "HTTP 500, TypeError: path must be absolute or specify root to res.sendFile"
@@ -112,7 +122,7 @@
     {
       "on": "Express 4.22.3",
       "call": "res.sendFile(__dirname + 'index.html'), slash forgotten",
-      "result": "HTTP 404, Error: ENOENT: no such file or directory, stat '/appindex.html'"
+      "result": "HTTP 404, Error: ENOENT: no such file or directory, stat '/workindex.html'"
     },
     {
       "on": "Express 4.22.3",
@@ -172,6 +182,16 @@
     {
       "on": "Express 4.22.3",
       "call": "res.download('index.html')",
+      "result": "HTTP 200"
+    },
+    {
+      "on": "Express 4.22.3",
+      "call": "in an ES module: res.sendFile(path.join(__dirname, 'index.html'))",
+      "result": "HTTP 500, ReferenceError: __dirname is not defined"
+    },
+    {
+      "on": "Express 4.22.3",
+      "call": "in an ES module: res.sendFile(path.join(import.meta.dirname, 'index.html'))",
       "result": "HTTP 200"
     }
   ]

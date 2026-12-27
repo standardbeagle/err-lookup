@@ -5,16 +5,21 @@ import pandas as pd
 
 warnings.simplefilter('ignore')
 on = 'pandas ' + pd.__version__
+def brief(v):
+    if isinstance(v, pd.DataFrame):
+        return f"index {list(v.index)}, rows {v.to_dict('records')}"
+    if isinstance(v, pd.Series):
+        return f'a Series, {v.to_dict()}'
+    return repr(v)
 def show(call, run):
     try:
-        result = 'no error: ' + ' '.join(repr(run()).split())
+        result = 'no error: ' + brief(run())
     except Exception as e:
         result = f'{type(e).__name__}: {e}'
     print(json.dumps({'on': on, 'call': call, 'result': result}))
 
 
 import io
-user = {'name': 'Ada', 'age': 36}
 show("pd.DataFrame({'a': 1, 'b': 2})", lambda: pd.DataFrame({'a': 1, 'b': 2}))
 show("pd.DataFrame({'a': 1, 'b': 2}, index=[0])", lambda: pd.DataFrame({'a': 1, 'b': 2}, index=[0]))
 show("pd.DataFrame({'a': 1, 'b': 2}, index=[0, 1, 2])", lambda: pd.DataFrame({'a': 1, 'b': 2}, index=[0, 1, 2]))
@@ -31,6 +36,7 @@ show("pd.DataFrame.from_dict({'a': 1, 'b': 2}, orient='index')", lambda: pd.Data
 show("pd.DataFrame({'a': 1, 'b': 2}.items(), columns=['key', 'value'])", lambda: pd.DataFrame({'a': 1, 'b': 2}.items(), columns=['key', 'value']))
 show("""pd.read_json(io.StringIO('{"a": 1, "b": 2}'))""", lambda: pd.read_json(io.StringIO('{"a": 1, "b": 2}')))
 show("""pd.read_json(io.StringIO('{"a": 1, "b": 2}'), typ='series')""", lambda: pd.read_json(io.StringIO('{"a": 1, "b": 2}'), typ='series'))
+show("""pd.DataFrame([json.loads('{"a": 1, "b": 2}')])""", lambda: pd.DataFrame([json.loads('{"a": 1, "b": 2}')]))
 show("pd.json_normalize({'a': 1, 'b': {'c': 2}})", lambda: pd.json_normalize({'a': 1, 'b': {'c': 2}}))
 show("dtypes of pd.DataFrame([{'a': 1, 'b': 'x'}])", lambda: [str(t) for t in pd.DataFrame([{'a': 1, 'b': 'x'}]).dtypes])
 show("dtypes of pd.Series({'a': 1, 'b': 'x'}).to_frame().T", lambda: [str(t) for t in pd.Series({'a': 1, 'b': 'x'}).to_frame().T.dtypes])

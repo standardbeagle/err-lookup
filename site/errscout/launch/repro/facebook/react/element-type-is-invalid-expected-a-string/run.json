@@ -1,8 +1,9 @@
 {
-  "ranAt": "2026-12-27T05:27:06.738Z",
-  "inputs": "21bb3d3197457143",
+  "ranAt": "2026-12-27T06:04:38.489Z",
+  "inputs": "80da71fa7473ad9f",
   "versions": [
     "React 19.3.1",
+    "jsdom 31.3.0",
     "Node.js v24.24.0"
   ],
   "fails": {
@@ -15,82 +16,82 @@
   },
   "cases": [
     {
-      "on": "React 19.3.1",
+      "on": "React 19.3.1 in jsdom",
       "call": "ui.default, from a file without a default export",
       "result": "Error: Element type is invalid: expected a string (for built-in components) or a class/function (for composite components) but got: undefined. You likely forgot to export your component from the file it's defined in, or you might have mixed up default and named imports."
     },
     {
-      "on": "React 19.3.1",
+      "on": "React 19.3.1 in jsdom",
       "call": "ui.Buton, a misspelled name",
       "result": "Error: Element type is invalid: expected a string (for built-in components) or a class/function (for composite components) but got: undefined. You likely forgot to export your component from the file it's defined in, or you might have mixed up default and named imports."
     },
     {
-      "on": "React 19.3.1",
+      "on": "React 19.3.1 in jsdom",
       "call": "ui, the whole module",
       "result": "Error: Element type is invalid: expected a string (for built-in components) or a class/function (for composite components) but got: object."
     },
     {
-      "on": "React 19.3.1",
+      "on": "React 19.3.1 in jsdom",
       "call": "ui.Button",
       "result": "renders <button>Save</button>"
     },
     {
-      "on": "React 19.3.1",
+      "on": "React 19.3.1 in jsdom",
       "call": "null",
       "result": "Error: Element type is invalid: expected a string (for built-in components) or a class/function (for composite components) but got: null."
     },
     {
-      "on": "React 19.3.1",
+      "on": "React 19.3.1 in jsdom",
       "call": "{ Button }, an object holding the component",
       "result": "Error: Element type is invalid: expected a string (for built-in components) or a class/function (for composite components) but got: object."
     },
     {
-      "on": "React 19.3.1",
+      "on": "React 19.3.1 in jsdom",
       "call": "<Button />, an element and not the component",
-      "result": "Error: Element type is invalid: expected a string (for built-in components) or a class/function (for composite components) but got: object."
+      "result": "Error: Element type is invalid: expected a string (for built-in components) or a class/function (for composite components) but got: <Button />. Did you accidentally export a JSX literal instead of a component?"
     },
     {
-      "on": "React 19.3.1",
+      "on": "React 19.3.1 in jsdom",
       "call": "a number, 5",
       "result": "Error: Element type is invalid: expected a string (for built-in components) or a class/function (for composite components) but got: number."
     },
     {
-      "on": "React 19.3.1",
+      "on": "React 19.3.1 in jsdom",
       "call": "true",
       "result": "Error: Element type is invalid: expected a string (for built-in components) or a class/function (for composite components) but got: boolean."
     },
     {
-      "on": "React 19.3.1",
+      "on": "React 19.3.1 in jsdom",
       "call": "[Button], an array",
-      "result": "Error: Element type is invalid: expected a string (for built-in components) or a class/function (for composite components) but got: object."
+      "result": "Error: Element type is invalid: expected a string (for built-in components) or a class/function (for composite components) but got: array."
     },
     {
-      "on": "React 19.3.1",
+      "on": "React 19.3.1 in jsdom",
       "call": "'' , an empty string",
-      "result": "Error: Invalid tag: "
+      "result": "InvalidCharacterError: \"\" is not a valid element local name"
     },
     {
-      "on": "React 19.3.1",
+      "on": "React 19.3.1 in jsdom",
       "call": "'button', a string",
       "result": "renders <button></button>"
     },
     {
-      "on": "React 19.3.1",
+      "on": "React 19.3.1 in jsdom",
       "call": "React.memo(Button)",
       "result": "renders <button>Save</button>"
     },
     {
-      "on": "React 19.3.1",
+      "on": "React 19.3.1 in jsdom",
       "call": "React.memo(undefined)",
       "result": "Error: Element type is invalid: expected a string (for built-in components) or a class/function (for composite components) but got: undefined. You likely forgot to export your component from the file it's defined in, or you might have mixed up default and named imports."
     },
     {
-      "on": "React 19.3.1",
+      "on": "React 19.3.1 in jsdom",
       "call": "import(\"./Button.jsx\"), a promise",
       "result": "Error: Element type is invalid: expected a string (for built-in components) or a class/function (for composite components) but got: object. You likely forgot to export your component from the file it's defined in, or you might have mixed up default and named imports."
     },
     {
-      "on": "React 19.3.1",
+      "on": "React 19.3.1 in jsdom",
       "call": "<Page />, where Page renders an undefined Icon",
       "result": "Error: Element type is invalid: expected a string (for built-in components) or a class/function (for composite components) but got: undefined. You likely forgot to export your component from the file it's defined in, or you might have mixed up default and named imports."
     }

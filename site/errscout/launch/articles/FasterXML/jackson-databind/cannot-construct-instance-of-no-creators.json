@@ -1,9 +1,9 @@
 {
   "project": "Jackson",
-  "title": "InvalidDefinitionException: Cannot construct instance of (no Creators, like default constructor, exist)",
+  "title": "InvalidDefinitionException: Cannot construct instance of … (no Creators, like default constructor, exist)",
   "description": "Jackson has no way to create your class. Give it a constructor without arguments, or mark one with @JsonCreator.",
   "observedMessage": "Cannot construct instance of `Fails$User` (no Creators, like default constructor, exist)",
-  "match": "Cannot construct instance of",
+  "match": "(no Creators, like default constructor, exist)",
   "casesTitle": "What Jackson can create",
   "lead": "diff",
   "seen": [

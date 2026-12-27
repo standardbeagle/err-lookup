@@ -1,6 +1,6 @@
 {
-  "ranAt": "2026-12-27T05:27:11.846Z",
-  "inputs": "33f63a537b8cd76e",
+  "ranAt": "2026-12-27T06:05:18.596Z",
+  "inputs": "43613ce449bf768f",
   "versions": [
     "Django 6.1.4",
     "Python 3.14.11"
@@ -10,7 +10,7 @@
     "exitCode": 1
   },
   "works": {
-    "output": "Performing system checks...\n\nSystem check identified no issues (0 silenced).\nDecember 27, 2026 - 05:27:21\nDjango version 6.1.4, using settings None\nStarting WSGI development server at http://127.0.0.1:8000/\nQuit the server with CONTROL-C.\n\nWARNING: This is a development server. Do not use it in a production setting. Use a production WSGI or ASGI server instead.\nFor more information on production servers see: https://docs.djangoproject.com/en/6.1/howto/deployment/\n",
+    "output": "Performing system checks...\n\nSystem check identified no issues (0 silenced).\nDecember 27, 2026 - 06:05:24\nDjango version 6.1.4, using settings None\nStarting WSGI development server at http://127.0.0.1:8000/\nQuit the server with CONTROL-C.\n\nWARNING: This is a development server. Do not use it in a production setting. Use a production WSGI or ASGI server instead.\nFor more information on production servers see: https://docs.djangoproject.com/en/6.1/howto/deployment/\n",
     "exitCode": 0
   },
   "cases": [
@@ -42,6 +42,11 @@
     {
       "on": "Django 6.1.4",
       "call": "DEBUG=True, ALLOWED_HOSTS=['example.com'], request for localhost",
+      "result": "400 Bad Request"
+    },
+    {
+      "on": "Django 6.1.4",
+      "call": "DEBUG=False, ALLOWED_HOSTS=['localhost'], request for 127.0.0.1:8000",
       "result": "400 Bad Request"
     },
     {
@@ -123,6 +128,11 @@
       "on": "Django 6.1.4",
       "call": "''.split(',')",
       "result": "['']"
+    },
+    {
+      "on": "Django 6.1.4",
+      "call": "[h.strip() for h in ''.split(',') if h.strip()]",
+      "result": "[]"
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
-  "ranAt": "2026-12-27T05:25:18.429Z",
-  "inputs": "dbab50d27bac6714",
+  "ranAt": "2026-12-27T06:05:05.660Z",
+  "inputs": "af50f14ac81a6f5b",
   "versions": [
     "Mongoose 9.13.6",
     "Node.js v24.24.0"
@@ -118,6 +118,26 @@
       "on": "Mongoose 9.13.6",
       "call": "mongoose.isValidObjectId(123)",
       "result": "no error: false"
+    },
+    {
+      "on": "Mongoose 9.13.6",
+      "call": "mongoose.isValidObjectId({ _id: '64b7f3a2c9e77a0012345678' })",
+      "result": "no error: false"
+    },
+    {
+      "on": "Mongoose 9.13.6",
+      "call": "mongoose.isObjectIdOrHexString({ _id: '64b7f3a2c9e77a0012345678' })",
+      "result": "no error: false"
+    },
+    {
+      "on": "Mongoose 9.13.6",
+      "call": "GET /users/new in Express, with /users/:id declared first",
+      "result": "CastError: Cast to ObjectId failed for value \"new\" (type string) at path \"_id\" for model \"User\""
+    },
+    {
+      "on": "Mongoose 9.13.6",
+      "call": "GET /users/new in Express, with /users/new declared first",
+      "result": "the form for a new user"
     }
   ]
 }

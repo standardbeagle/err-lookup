@@ -15,5 +15,9 @@
       "url": "https://stackoverflow.com/questions/44897070",
       "title": "Element type is invalid: expected a string (for built-in components) or a class/function"
     }
-  ]
+  ],
+  "source": {
+    "url": "https://github.com/facebook/react/blob/v19.3.1/packages/react-reconciler/src/ReactFiber.js#L718",
+    "text": "ReactFiber.js in React 19.3.1"
+  }
 }

@@ -1,6 +1,6 @@
 {
   "project": "Mongoose",
-  "title": "CastError: Cast to ObjectId failed for value",
+  "title": "CastError: Cast to ObjectId failed for value … at path …",
   "description": "The string used as an id is not a 24-character hex id. Often a route like /users/:id caught another word, such as new.",
   "observedMessage": "Cast to ObjectId failed for value \"new\" (type string) at path \"_id\" for model \"User\"",
   "match": "Cast to ObjectId failed for value",

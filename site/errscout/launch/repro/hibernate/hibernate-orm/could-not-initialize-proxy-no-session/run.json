@@ -1,6 +1,6 @@
 {
-  "ranAt": "2026-12-27T05:39:42.186Z",
-  "inputs": "364fa8167a2213ef",
+  "ranAt": "2026-12-27T06:06:09.641Z",
+  "inputs": "5a676656080d4592",
   "versions": [
     "Hibernate ORM 7.4.18.Final",
     "Java 21.0.13.1"
@@ -68,6 +68,16 @@
       "on": "Hibernate 7.4.18.Final",
       "call": "author.getBooks().size(), a lazy list",
       "result": "LazyInitializationException: Cannot lazily initialize collection of role 'Library$Author.books' with key '1' (no session)"
+    },
+    {
+      "on": "Hibernate 7.4.18.Final",
+      "call": "join fetch b.author, for a book without an author",
+      "result": "gives 0 books"
+    },
+    {
+      "on": "Hibernate 7.4.18.Final",
+      "call": "left join fetch b.author, for a book without an author",
+      "result": "gives 1 books"
     }
   ]
 }

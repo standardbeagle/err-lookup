@@ -28,6 +28,9 @@ public class Cases {
         show("getReference(Author.class, 1), then getName()", s -> s.getReference(Library.Author.class, 1L), a -> a.getName());
         show("find(Author.class, 1), then getName()", s -> s.find(Library.Author.class, 1L), a -> a.getName());
         show("author.getBooks().size(), a lazy list", s -> s.find(Library.Author.class, 1L), a -> a.getBooks().size());
+        factory.inTransaction(s -> { var b = new Library.Book(); b.id = 2L; b.title = "No author"; s.persist(b); });
+        for (String join : new String[] {"join fetch", "left join fetch"})
+            show(join + " b.author, for a book without an author", s -> s.createQuery("from Book b " + join + " b.author where b.id = 2", Library.Book.class).getResultList().size(), n -> n + " books");
         factory.close();
     }
 }

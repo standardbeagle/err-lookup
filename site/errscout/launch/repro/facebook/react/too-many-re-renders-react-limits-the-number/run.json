@@ -1,8 +1,9 @@
 {
-  "ranAt": "2026-12-27T05:27:06.544Z",
-  "inputs": "ed6a95c452c36613",
+  "ranAt": "2026-12-27T06:04:38.010Z",
+  "inputs": "7ab8356d8d7f122a",
   "versions": [
     "React 19.3.1",
+    "jsdom 31.3.0",
     "Node.js v24.24.0"
   ],
   "fails": {
@@ -15,69 +16,69 @@
   },
   "cases": [
     {
-      "on": "React 19.3.1",
+      "on": "React 19.3.1 in jsdom",
       "call": "onClick={set(v + 1)}",
       "result": "Error: Too many re-renders. React limits the number of renders to prevent an infinite loop."
     },
     {
-      "on": "React 19.3.1",
+      "on": "React 19.3.1 in jsdom",
       "call": "how many times that component ran before the error",
-      "result": "26"
+      "result": "53"
     },
     {
-      "on": "React 19.3.1",
+      "on": "React 19.3.1 in jsdom",
       "call": "onClick={set(1)}, the same value every time",
       "result": "Error: Too many re-renders. React limits the number of renders to prevent an infinite loop."
     },
     {
-      "on": "React 19.3.1",
+      "on": "React 19.3.1 in jsdom",
       "call": "onClick={set(0)}, the value it already has",
       "result": "Error: Too many re-renders. React limits the number of renders to prevent an infinite loop."
     },
     {
-      "on": "React 19.3.1",
+      "on": "React 19.3.1 in jsdom",
       "call": "onClick={() => set(v + 1)}",
       "result": "renders <button>0</button>"
     },
     {
-      "on": "React 19.3.1",
+      "on": "React 19.3.1 in jsdom",
       "call": "onClick={set}",
       "result": "renders <button>0</button>"
     },
     {
-      "on": "React 19.3.1",
+      "on": "React 19.3.1 in jsdom",
       "call": "set(v + 1) in the component body",
       "result": "Error: Too many re-renders. React limits the number of renders to prevent an infinite loop."
     },
     {
-      "on": "React 19.3.1",
+      "on": "React 19.3.1 in jsdom",
       "call": "if (v < 3) set(v + 1) in the component body",
       "result": "renders <b>3</b>"
     },
     {
-      "on": "React 19.3.1",
+      "on": "React 19.3.1 in jsdom",
       "call": "if (v < 24) set(v + 1) in the component body",
       "result": "renders <b>24</b>"
     },
     {
-      "on": "React 19.3.1",
+      "on": "React 19.3.1 in jsdom",
       "call": "if (v < 25) set(v + 1) in the component body",
       "result": "renders <b>25</b>"
     },
     {
-      "on": "React 19.3.1",
+      "on": "React 19.3.1 in jsdom",
       "call": "set([]) in the component body",
       "result": "Error: Too many re-renders. React limits the number of renders to prevent an infinite loop."
     },
     {
-      "on": "React 19.3.1",
+      "on": "React 19.3.1 in jsdom",
       "call": "set(v + 1) inside useMemo",
       "result": "Error: Too many re-renders. React limits the number of renders to prevent an infinite loop."
     },
     {
-      "on": "React 19.3.1",
-      "call": "set(v + 1) inside useEffect; effects do not run on the server",
-      "result": "renders <b>0</b>"
+      "on": "React 19.3.1 in jsdom",
+      "call": "set(v + 1) inside useEffect, no list",
+      "result": "loops, and React logs: Maximum update depth exceeded"
     }
   ]
 }

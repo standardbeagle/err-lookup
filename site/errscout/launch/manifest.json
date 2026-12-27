@@ -401,8 +401,8 @@
     "oldPath": "/pandas-dev/pandas/if-using-all-scalar-values-you-must-pass-an-index/",
     "status": "verified",
     "publishedAt": null,
-    "updatedAt": "2026-12-27T05:32:24.316Z",
-    "contentHash": "0b16cad071cbf44b"
+    "updatedAt": "2026-12-27T06:08:03.608Z",
+    "contentHash": "ebde6c1a0f8725d3"
   },
   {
     "slug": "pandas-dev/pandas/cannot-convert-float-nan-to-integer",
@@ -410,8 +410,8 @@
     "oldPath": "/pandas-dev/pandas/cannot-convert-float-nan-to-integer-4f37d3/",
     "status": "verified",
     "publishedAt": null,
-    "updatedAt": "2026-12-27T05:46:16.083Z",
-    "contentHash": "f2a8968c361af215"
+    "updatedAt": "2026-12-27T06:08:03.609Z",
+    "contentHash": "1cb5623f3db4adc5"
   },
   {
     "slug": "pandas-dev/pandas/length-of-values-does-not-match-length-of-index",
@@ -419,8 +419,8 @@
     "oldPath": "/pandas-dev/pandas/length-of-values-len-data-does-not-match-leng/",
     "status": "verified",
     "publishedAt": null,
-    "updatedAt": "2026-12-27T05:32:24.317Z",
-    "contentHash": "9be5fb5b22707a2d"
+    "updatedAt": "2026-12-27T06:08:03.609Z",
+    "contentHash": "c6ee1b1462453b2b"
   },
   {
     "slug": "facebook/react/objects-are-not-valid-as-a-react-child-found",
@@ -428,8 +428,8 @@
     "oldPath": "/facebook/react/objects-are-not-valid-as-a-react-child-found-c/",
     "status": "verified",
     "publishedAt": null,
-    "updatedAt": "2026-12-27T05:32:24.317Z",
-    "contentHash": "b5b307609b2e5a8d"
+    "updatedAt": "2026-12-27T06:08:03.605Z",
+    "contentHash": "29a30dcfeeef8b6a"
   },
   {
     "slug": "facebook/react/element-type-is-invalid-expected-a-string",
@@ -437,8 +437,8 @@
     "oldPath": "/facebook/react/130/",
     "status": "verified",
     "publishedAt": null,
-    "updatedAt": "2026-12-27T05:32:24.317Z",
-    "contentHash": "9e48da4cf9904579"
+    "updatedAt": "2026-12-27T06:08:03.607Z",
+    "contentHash": "43ca612934023fc2"
   },
   {
     "slug": "facebook/react/too-many-re-renders-react-limits-the-number",
@@ -446,8 +446,8 @@
     "oldPath": "/facebook/react/too-many-re-renders-react-limits-the-number-of-re/",
     "status": "verified",
     "publishedAt": null,
-    "updatedAt": "2026-12-27T05:32:24.317Z",
-    "contentHash": "1423dadcc53e1cd5"
+    "updatedAt": "2026-12-27T06:08:03.607Z",
+    "contentHash": "0b563db2d2e534c5"
   },
   {
     "slug": "pallets/flask/object-of-type-is-not-json-serializable",
@@ -455,8 +455,8 @@
     "oldPath": "/pallets/flask/object-of-type-type-o-name-is-not-json-seri/",
     "status": "verified",
     "publishedAt": null,
-    "updatedAt": "2026-12-27T05:32:24.317Z",
-    "contentHash": "bc9da5a09c2e9623"
+    "updatedAt": "2026-12-27T06:08:03.609Z",
+    "contentHash": "68388a7827dad9a8"
   },
   {
     "slug": "expressjs/express/path-must-be-absolute-or-specify-root-to-res",
@@ -464,8 +464,8 @@
     "oldPath": "/expressjs/express/path-must-be-absolute-or-specify-root-to-res-sendf/",
     "status": "verified",
     "publishedAt": null,
-    "updatedAt": "2026-12-27T05:32:24.317Z",
-    "contentHash": "e956c13640610452"
+    "updatedAt": "2026-12-27T06:08:03.608Z",
+    "contentHash": "1350154ce8a51de8"
   },
   {
     "slug": "Automattic/mongoose/cast-to-objectid-failed-for-value-type-at-path",
@@ -473,8 +473,8 @@
     "oldPath": "/Automattic/mongoose/cast-to-objectid-failed-for-value-value-type/",
     "status": "verified",
     "publishedAt": null,
-    "updatedAt": "2026-12-27T05:32:24.317Z",
-    "contentHash": "15158c66595f1ed3"
+    "updatedAt": "2026-12-27T06:08:03.608Z",
+    "contentHash": "52eb8df7c7713a7a"
   },
   {
     "slug": "django/django/you-must-set-settings-allowed-hosts-if-debug",
@@ -482,8 +482,8 @@
     "oldPath": "/django/django/you-must-set-settings-allowed-hosts-if-debug-is-fa/",
     "status": "verified",
     "publishedAt": null,
-    "updatedAt": "2026-12-27T05:32:24.318Z",
-    "contentHash": "e730fbb3bc3419ff"
+    "updatedAt": "2026-12-27T06:08:03.608Z",
+    "contentHash": "e1ded0c5c7e310d2"
   },
   {
     "slug": "spring-projects/spring-framework/no-qualifying-bean-of-type-available",
@@ -491,8 +491,8 @@
     "oldPath": "/spring-projects/spring-framework/no-qualifying-bean-of-type-available/",
     "status": "verified",
     "publishedAt": null,
-    "updatedAt": "2026-12-27T05:32:24.318Z",
-    "contentHash": "23de2cb3e634b34f"
+    "updatedAt": "2026-12-27T06:08:03.610Z",
+    "contentHash": "8226d54bdf56836f"
   },
   {
     "slug": "pypa/pip/this-environment-is-externally-managed",
@@ -500,8 +500,8 @@
     "oldPath": "/pypa/pip/this-environment-is-externally-managed/",
     "status": "verified",
     "publishedAt": null,
-    "updatedAt": "2026-12-27T05:46:16.079Z",
-    "contentHash": "12d4039b5e16ab31"
+    "updatedAt": "2026-12-27T06:08:03.608Z",
+    "contentHash": "e7baa72fc327dc21"
   },
   {
     "slug": "pypa/pip/no-matching-distribution-found-for",
@@ -509,8 +509,8 @@
     "oldPath": "/pypa/pip/no-matching-distribution-found-for-req/",
     "status": "verified",
     "publishedAt": null,
-    "updatedAt": "2026-12-27T05:46:16.081Z",
-    "contentHash": "21014d665b0ee719"
+    "updatedAt": "2026-12-27T06:08:03.607Z",
+    "contentHash": "97c6b4c83b25fb35"
   },
   {
     "slug": "facebook/react/invalid-hook-call-hooks-can-only-be-called-inside",
@@ -518,8 +518,8 @@
     "oldPath": "/facebook/react/invalid-hook-call-hooks-can-only-be-called-inside-6cb246/",
     "status": "verified",
     "publishedAt": null,
-    "updatedAt": "2026-12-27T05:46:16.081Z",
-    "contentHash": "69dcef6c408924e1"
+    "updatedAt": "2026-12-27T06:08:03.607Z",
+    "contentHash": "e5f311d25f6cb39d"
   },
   {
     "slug": "facebook/react/maximum-update-depth-exceeded",
@@ -527,8 +527,8 @@
     "oldPath": "/facebook/react/185/",
     "status": "verified",
     "publishedAt": null,
-    "updatedAt": "2026-12-27T05:46:16.081Z",
-    "contentHash": "dd8b4bcca9ca4263"
+    "updatedAt": "2026-12-27T06:08:03.607Z",
+    "contentHash": "ad7baa55b011ad0c"
   },
   {
     "slug": "hibernate/hibernate-orm/could-not-initialize-proxy-no-session",
@@ -536,8 +536,8 @@
     "oldPath": "/hibernate/hibernate-orm/could-not-initialize-proxy-no-session/",
     "status": "verified",
     "publishedAt": null,
-    "updatedAt": "2026-12-27T05:46:16.082Z",
-    "contentHash": "9571c948bbd8090e"
+    "updatedAt": "2026-12-27T06:08:03.609Z",
+    "contentHash": "4f49303e711240bb"
   },
   {
     "slug": "FasterXML/jackson-databind/cannot-construct-instance-of-no-creators",
@@ -545,8 +545,8 @@
     "oldPath": "/FasterXML/jackson-databind/cannot-construct-instance-of-s-problem-s/",
     "status": "verified",
     "publishedAt": null,
-    "updatedAt": "2026-12-27T05:49:12.874Z",
-    "contentHash": "3b9fcec88c328ff6"
+    "updatedAt": "2026-12-27T06:08:03.609Z",
+    "contentHash": "c45abf292bb45771"
   },
   {
     "slug": "jestjs/jest/value-must-be-a-mock-or-spy-function",
@@ -554,8 +554,8 @@
     "oldPath": "/jestjs/jest/received-color-received-value-must-be-a-mock/",
     "status": "verified",
     "publishedAt": null,
-    "updatedAt": "2026-12-27T05:46:16.082Z",
-    "contentHash": "388a43d5bfda826b"
+    "updatedAt": "2026-12-27T06:08:03.609Z",
+    "contentHash": "46229cbbca6f5445"
   },
   {
     "slug": "babel/babel/super-expression-must-either-be-null-or-a-function",
@@ -563,8 +563,8 @@
     "oldPath": "/babel/babel/super-expression-must-either-be-null-or-a-function/",
     "status": "verified",
     "publishedAt": null,
-    "updatedAt": "2026-12-27T05:46:16.082Z",
-    "contentHash": "e826a0d10a86a3a5"
+    "updatedAt": "2026-12-27T06:08:03.610Z",
+    "contentHash": "5e91f1188f9d04df"
   },
   {
     "slug": "pandas-dev/pandas/single-positional-indexer-is-out-of-bounds",
@@ -572,8 +572,8 @@
     "oldPath": "/pandas-dev/pandas/single-positional-indexer-is-out-of-bounds/",
     "status": "verified",
     "publishedAt": null,
-    "updatedAt": "2026-12-27T05:46:16.082Z",
-    "contentHash": "7e9a93d3c310695a"
+    "updatedAt": "2026-12-27T06:08:03.609Z",
+    "contentHash": "7f0bb75ea610e4d9"
   },
   {
     "slug": "django/django/requested-but-settings-are-not-configured",
@@ -581,7 +581,7 @@
     "oldPath": "/django/django/requested-s-but-settings-are-not-configured-you/",
     "status": "verified",
     "publishedAt": null,
-    "updatedAt": "2026-12-27T05:46:16.083Z",
-    "contentHash": "1fabfa3ccadf15cf"
+    "updatedAt": "2026-12-27T06:08:03.610Z",
+    "contentHash": "fdcb35f06abb38ff"
   }
 ]

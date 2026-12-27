@@ -14,5 +14,5 @@
     "file": "cases.js",
     "command": "node cases.js"
   },
-  "notTested": "ES modules, where __dirname does not exist, Windows paths, Express 3"
+  "notTested": "Windows paths, Express 3"
 }

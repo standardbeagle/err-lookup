@@ -1,7 +1,7 @@
 {
   "image": "node:24-slim",
-  "install": "npm install react@19.3.1 react-dom@19.3.1 react-copy@npm:react@19.3.1 tsx",
-  "versions": "node -p '\"React \"+require(\"react\").version+\"\\nNode.js \"+process.version'",
+  "install": "npm install react@19.3.1 react-dom@19.3.1 react-copy@npm:react@19.3.1 jsdom@31.3.0 tsx",
+  "versions": "node -p '\"React \"+require(\"react\").version+\"\\njsdom \"+JSON.parse(require(\"fs\").readFileSync(\"node_modules/jsdom/package.json\")).version+\"\\nNode.js \"+process.version'",
   "fails": {
     "file": "fails.jsx",
     "command": "npx tsx fails.jsx"
@@ -14,6 +14,6 @@
     "file": "cases.jsx",
     "command": "npx tsx cases.jsx"
   },
-  "note": "The scripts render to a string with react-dom/server, so no browser is needed. tsx is only there to run JSX.",
-  "notTested": "React 18, React Native, a browser"
+  "note": "The two scripts render to a string with react-dom/server. The calls in the table ran in react-dom/client, the browser version, with jsdom standing in for the browser. tsx is only there to run JSX.",
+  "notTested": "React 18, React Native"
 }

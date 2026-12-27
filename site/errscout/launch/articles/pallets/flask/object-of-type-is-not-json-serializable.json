@@ -1,6 +1,6 @@
 {
   "project": "Flask",
-  "title": "TypeError: Object of type is not JSON serializable",
+  "title": "TypeError: Object of type … is not JSON serializable",
   "description": "jsonify was given a type it cannot write. Flask handles dates, Decimal, UUID and dataclasses; NumPy values, sets and your own classes need converting.",
   "observedMessage": "Object of type ndarray is not JSON serializable",
   "match": "is not JSON serializable",

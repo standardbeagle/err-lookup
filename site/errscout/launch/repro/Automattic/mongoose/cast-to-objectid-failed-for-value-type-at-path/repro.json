@@ -1,6 +1,6 @@
 {
   "image": "node:24-slim",
-  "install": "npm install mongoose@9.13.6",
+  "install": "npm install mongoose@9.13.6 express@5.3.0",
   "versions": "node -p '\"Mongoose \"+require(\"mongoose\").version+\"\\nNode.js \"+process.version'",
   "service": "mongo:8",
   "servicePort": 27017,

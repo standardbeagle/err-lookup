@@ -27,6 +27,12 @@ show("s.astype(int)", lambda: s.astype(int))
 show("s.astype('Int64')", lambda: s.astype('Int64').tolist())
 show("s.fillna(0).astype(int)", lambda: s.fillna(0).astype(int).tolist())
 show("s.dropna().astype(int)", lambda: s.dropna().astype(int).tolist())
+def drop_column():
+    df = pd.DataFrame({'qty': [3, None, 5]}); df['qty'] = df['qty'].dropna().astype(int); return df['qty'].tolist()
+show("df['qty'] = df['qty'].dropna().astype(int)", drop_column)
+def drop_rows():
+    df = pd.DataFrame({'qty': [3, None, 5]}).dropna(subset=['qty']); df['qty'] = df['qty'].astype(int); return df['qty'].tolist()
+show("df = df.dropna(subset=['qty']), then df['qty'] = df['qty'].astype(int)", drop_rows)
 show("pd.Series([3.5, None]).astype('Int64')", lambda: pd.Series([3.5, None]).astype('Int64').tolist())
 show("pd.Series([3.5, None]).round().astype('Int64')", lambda: pd.Series([3.5, None]).round().astype('Int64').tolist())
 show("pd.Series(['3', '', '5']).astype(int)", lambda: pd.Series(['3', '', '5']).astype(int))

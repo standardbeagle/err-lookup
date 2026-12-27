@@ -2,4 +2,4 @@ We fed pandas a plain dict of single values and it came back with `ValueError: I
 
 In a dict of columns, pandas gets the row count from the lists inside it. Here every value is a single one, like a name or a number, so there is nothing to count and it asks for an index. One list among the values is enough: `{"a": [1, 2], "b": 3}` works, repeating the 3 on both rows. Strings count as single values rather than lists of letters, so `{"a": "text"}` gives the same error.
 
-`pd.read_json` on a flat object, `{"a": 1, "b": 2}`, hits the same message even though you never passed a dict; `typ="series"` reads it. `pd.Series(d).to_frame().T` builds one row too, but with a number and a string in it every column comes out as `object`, while the list form keeps `int64` for the number.
+`pd.read_json` on a flat object, `{"a": 1, "b": 2}`, hits the same message even though you never passed a dict. Parse it yourself for one row, `pd.DataFrame([json.loads(text)])`, or pass `typ="series"` for a Series. `pd.Series(d).to_frame().T` builds one row too, but with a number and a string in it every column comes out as `object`, while the list form keeps `int64` for the number.

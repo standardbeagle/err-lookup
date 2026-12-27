@@ -15,7 +15,6 @@ public class Cases {
     @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type") @JsonSubTypes(@JsonSubTypes.Type(value = Circle.class, name = "circle")) interface Typed {}
     static class Circle implements Typed { public String name; }
     static class Holder { public List<Nested> items; }
-    enum Color { RED }
 
     static final ObjectMapper mapper = new ObjectMapper();
     static void show(String call, String json, Class<?> type) throws Exception {

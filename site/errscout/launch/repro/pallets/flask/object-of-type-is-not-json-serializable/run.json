@@ -1,6 +1,6 @@
 {
-  "ranAt": "2026-12-27T05:25:23.799Z",
-  "inputs": "9521efa467f48fff",
+  "ranAt": "2026-12-27T06:05:49.797Z",
+  "inputs": "6d4caa25aa0bc398",
   "versions": [
     "Flask 3.1.3",
     "NumPy 2.5.5",
@@ -194,6 +194,16 @@
       "on": "Python's json",
       "call": "np.array([1, 2])",
       "result": "TypeError: Object of type ndarray is not JSON serializable"
+    },
+    {
+      "on": "Flask 3.1.3",
+      "call": "np.array([1, 2]), with a default function that calls tolist()",
+      "result": "[1,2]"
+    },
+    {
+      "on": "Python's json",
+      "call": "np.array([1, 2]), with a default function that calls tolist()",
+      "result": "[1, 2]"
     }
   ]
 }
