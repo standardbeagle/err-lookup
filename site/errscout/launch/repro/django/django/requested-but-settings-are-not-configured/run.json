@@ -1,0 +1,93 @@
+{
+  "ranAt": "2026-12-27T05:40:33.778Z",
+  "inputs": "03906402258239d6",
+  "versions": [
+    "Django 6.1.4",
+    "Python 3.14.11"
+  ],
+  "fails": {
+    "output": "Traceback (most recent call last):\n  File \"/work/fails.py\", line 3, in <module>\n    print(settings.TIME_ZONE)\n          ^^^^^^^^^^^^^^^^^^\n  File \"/work/.local/lib/python3.14/site-packages/django/conf/__init__.py\", line 122, in __getattr__\n    self._setup(name)\n    ~~~~~~~~~~~^^^^^^\n  File \"/work/.local/lib/python3.14/site-packages/django/conf/__init__.py\", line 102, in _setup\n    raise ImproperlyConfigured(\n    ...<4 lines>...\n    )\ndjango.core.exceptions.ImproperlyConfigured: Requested setting TIME_ZONE, but settings are not configured. You must either define the environment variable DJANGO_SETTINGS_MODULE or call settings.configure() before accessing settings.\n",
+    "exitCode": 1
+  },
+  "works": {
+    "output": "Europe/Oslo\n",
+    "exitCode": 0
+  },
+  "cases": [
+    {
+      "on": "Django 6.1.4",
+      "call": "import settings and read nothing",
+      "result": "no error"
+    },
+    {
+      "on": "Django 6.1.4",
+      "call": "read a setting",
+      "result": "django.core.exceptions.ImproperlyConfigured: Requested setting TIME_ZONE, but settings are not configured. You must either define the environment variable DJANGO_SETTINGS_MODULE or call settings.configure() before accessing settings."
+    },
+    {
+      "on": "Django 6.1.4",
+      "call": "read settings.DEBUG",
+      "result": "django.core.exceptions.ImproperlyConfigured: Requested setting DEBUG, but settings are not configured. You must either define the environment variable DJANGO_SETTINGS_MODULE or call settings.configure() before accessing settings."
+    },
+    {
+      "on": "Django 6.1.4",
+      "call": "DJANGO_SETTINGS_MODULE=mysettings",
+      "result": "Europe/Oslo"
+    },
+    {
+      "on": "Django 6.1.4",
+      "call": "DJANGO_SETTINGS_MODULE=mysettings.py",
+      "result": "ModuleNotFoundError: No module named 'mysettings.py'; 'mysettings' is not a package"
+    },
+    {
+      "on": "Django 6.1.4",
+      "call": "DJANGO_SETTINGS_MODULE=missing",
+      "result": "ModuleNotFoundError: No module named 'missing'"
+    },
+    {
+      "on": "Django 6.1.4",
+      "call": "DJANGO_SETTINGS_MODULE set to nothing",
+      "result": "django.core.exceptions.ImproperlyConfigured: Requested setting TIME_ZONE, but settings are not configured. You must either define the environment variable DJANGO_SETTINGS_MODULE or call settings.configure() before accessing settings."
+    },
+    {
+      "on": "Django 6.1.4",
+      "call": "settings.configure(TIME_ZONE='UTC') first",
+      "result": "UTC"
+    },
+    {
+      "on": "Django 6.1.4",
+      "call": "settings.configure() after a setting was read",
+      "result": "RuntimeError: Settings already configured."
+    },
+    {
+      "on": "Django 6.1.4",
+      "call": "import mysettings directly, then read django.conf.settings",
+      "result": "django.core.exceptions.ImproperlyConfigured: Requested setting TIME_ZONE, but settings are not configured. You must either define the environment variable DJANGO_SETTINGS_MODULE or call settings.configure() before accessing settings."
+    },
+    {
+      "on": "Django 6.1.4",
+      "call": "import the User model",
+      "result": "django.core.exceptions.ImproperlyConfigured: Requested setting INSTALLED_APPS, but settings are not configured. You must either define the environment variable DJANGO_SETTINGS_MODULE or call settings.configure() before accessing settings."
+    },
+    {
+      "on": "Django 6.1.4",
+      "call": "import the User model, settings configured, no django.setup()",
+      "result": "django.core.exceptions.AppRegistryNotReady: Apps aren't loaded yet."
+    },
+    {
+      "on": "Django 6.1.4",
+      "call": "import the User model after django.setup()",
+      "result": "User"
+    },
+    {
+      "on": "Django 6.1.4",
+      "call": "django.setup() with no settings",
+      "result": "django.core.exceptions.ImproperlyConfigured: Requested setting LOGGING_CONFIG, but settings are not configured. You must either define the environment variable DJANGO_SETTINGS_MODULE or call settings.configure() before accessing settings."
+    },
+    {
+      "on": "Django 6.1.4",
+      "call": "python manage.py shell -c, on a manage.py that sets the variable",
+      "result": "Europe/Oslo"
+    }
+  ]
+}

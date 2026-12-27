@@ -1,0 +1,48 @@
+{
+  "id": "30fb5ea7d704dae3",
+  "repo": "FasterXML/jackson-databind",
+  "slug": "cannot-construct-instance-of-s-problem-s",
+  "errorCode": null,
+  "errorMessage": "Cannot construct instance of %s, problem: %s",
+  "messagePattern": "Cannot construct instance of (.+?), problem: (.+?)",
+  "errorType": "exception",
+  "errorClass": "ValueInstantiationException",
+  "httpStatus": null,
+  "severity": "error",
+  "filePath": "src/main/java/tools/jackson/databind/DeserializationContext.java",
+  "lineNumber": 1780,
+  "sourceCode": "                // Sanity check for broken handlers, otherwise nasty to debug:\n                if (_isCompatible(instClass, instance)) {\n                    return instance;\n                }\n                reportBadDefinition(constructType(instClass), String.format(\n                        \"DeserializationProblemHandler.handleInstantiationProblem() for type %s returned value of type %s\",\n                        ClassUtil.getClassDescription(instClass),\n                        ClassUtil.classNameOf(instance)\n                ));\n            }\n            h = h.next();\n        }\n        // 18-May-2016, tatu: Only wrap if not already a valid type to throw\n        ClassUtil.throwIfJacksonE(t);\n        // [databind#2164]: but see if wrapping is desired\n        if (!isEnabled(DeserializationFeature.WRAP_EXCEPTIONS)) {\n            ClassUtil.throwIfRTE(t);\n        }\n        throw instantiationException(instClass, t);\n    }\n\n// 15-Sep-2019, tatu: Remove from 3.0 due to [databind#2133] adding `JavaType` overloads\n/*\n    public Object handleUnexpectedToken(Class<?> instClass, JsonToken t,\n            JsonParser p, String msg, Object... msgArgs)\n        throws JacksonException\n    {\n        return handleUnexpectedToken(constructType(instClass), t, p, msg, msgArgs);\n    }\n*/\n\n    public Object handleUnexpectedToken(Class<?> instClass, JsonParser p)\n        throws JacksonException\n    {\n        return handleUnexpectedToken(constructType(instClass), p.currentToken(), p, null);\n    }\n",
+  "sourceCodeStart": 1762,
+  "sourceCodeEnd": 1798,
+  "githubUrl": "https://github.com/FasterXML/jackson-databind/blob/9ce0ef96fa0422bb34ca71da371868dc6e0461ae/src/main/java/tools/jackson/databind/DeserializationContext.java#L1762-L1798",
+  "documentation": "DeserializationContext.handleInstantiationProblem() throws this when constructing an instance of the target class fails — the constructor (or creator mechanism) threw an exception. If the cause is already a Jackson exception it propagates directly; otherwise an InstantiationException (or the raw RuntimeException when WRAP_EXCEPTIONS is disabled) is thrown.",
+  "triggerScenarios": "Any bean/record/single-arg creator constructor throwing during deserialization; a Creator factory method raising; deserializers calling ctxt.handleInstantiationProblem(instClass, arg, t).",
+  "commonSituations": "Constructor validates its arguments and rejects the JSON input; builder methods throw; records with compact constructors throwing IllegalArgumentException; unmarshalling legacy data into stricter domain objects after a refactor.",
+  "solutions": [
+    "Inspect the cause chain of the InstantiationException to find the constructor exception and fix the data or validation",
+    "Relax the constructor/creator so invalid input is represented rather than thrown (e.g. use Optional/null fields)",
+    "Use @JsonSetter/nulls or a custom deserializer to pre-validate values before construction",
+    "Catch JsonProcessingException/InstantiationException at the call site and map to your error model"
+  ],
+  "exampleFix": "// before\nrecord Foo(String name) { Foo { if (name.isBlank()) throw new IllegalArgumentException(\"blank\"); } }\n// after\nrecord Foo(String name) { Foo { if (name == null) name = \"\"; } }",
+  "handlingStrategy": "try-catch",
+  "validationCode": "try { targetClass.getDeclaredConstructor().newInstance(); } catch (Throwable t) { throw new IllegalArgumentException(\"type not instantiable\", t); }",
+  "typeGuard": "if (Modifier.isAbstract(targetClass.getModifiers())) throw new IllegalArgumentException(targetClass + \" is abstract\");",
+  "tryCatchPattern": "try { return mapper.readValue(json, Foo.class); } catch (ValueInstantiationException e) { throw new DataInvalidException(e.getCause()); }",
+  "preventionTips": [
+    "Keep constructors side-effect/exception free for values derived from JSON",
+    "Do validation in setters or after construction, not in the constructor body",
+    "Catch ValueInstantiationException and inspect getCause() for the real error",
+    "Map domain exceptions thrown by creators to descriptive messages"
+  ],
+  "tags": [
+    "jackson",
+    "deserialization",
+    "constructor"
+  ],
+  "backgroundTag": null,
+  "analyzedSha": "9ce0ef96fa0422bb34ca71da371868dc6e0461ae",
+  "analyzedAt": "2026-12-23T00:24:14.853Z",
+  "contentChangedAt": "2026-12-23T00:24:14.853Z",
+  "schemaVersion": 2
+}

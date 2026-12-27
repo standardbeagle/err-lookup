@@ -1,0 +1,18 @@
+{
+  "project": "Jest",
+  "title": "Matcher error: received value must be a mock or spy function",
+  "description": "expect() was given a real function, or the result of a call. Wrap it with jest.spyOn or jest.fn first.",
+  "observedMessage": "received value must be a mock or spy function",
+  "casesTitle": "What toHaveBeenCalled accepts",
+  "lead": "diff",
+  "seen": [
+    {
+      "url": "https://stackoverflow.com/questions/44525729",
+      "title": "jest.fn() value must be a mock function or spy"
+    },
+    {
+      "url": "https://stackoverflow.com/questions/43245040",
+      "title": "How can I use Jest to spy on a method call?"
+    }
+  ]
+}

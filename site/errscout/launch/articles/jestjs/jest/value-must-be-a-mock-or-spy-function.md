@@ -1,0 +1,5 @@
+Check the function you hand to `expect`, because Jest can only count calls to a function it has wrapped. If it isn't wrapped, add `jest.spyOn(mailer, "send")` before the call runs, and pass `expect` the function itself, without brackets.
+
+In the failing test we ran, `mailer.send` was just the plain function, so nothing was sitting in front of it recording its calls while the code ran. The error message prints what it got instead under `Received has type`. There's a catch: `jest.spyOn` still runs the real function underneath. If `send` really sends mail, the test will send mail too. Tack on `.mockReturnValue(...)` or `.mockImplementation(...)` to stop that from happening.
+
+Destructuring can sneak the exact same thing past you. Writing `const { send } = m` before `jest.spyOn` hangs onto the old function, so `expect(send)` fails while `expect(m.send)` works. Forgetting the brackets in `expect(jest.fn)` fails too, since `jest.fn` makes mocks but isn't one itself. And once `mockRestore()` runs, the function drops right back to being the plain one, so run your check before you restore it.

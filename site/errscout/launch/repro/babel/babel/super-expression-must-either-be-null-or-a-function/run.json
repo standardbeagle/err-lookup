@@ -1,0 +1,119 @@
+{
+  "ranAt": "2026-12-27T05:42:59.323Z",
+  "inputs": "83b1efba905eda4d",
+  "versions": [
+    "Babel 8.1.9",
+    "React 19.3.1",
+    "Node.js v24.24.0"
+  ],
+  "fails": {
+    "output": "file:///work/app.mjs:7\nfunction _inherits(t, r) { if (\"function\" != typeof r && null !== r) throw new TypeError(\"Super expression must either be null or a function\"); t.prototype = Object.create(r && r.prototype, { constructor: { value: t, writable: !0, configurable: !0 } }), Object.defineProperty(t, \"prototype\", { writable: !1 }), r && _setPrototypeOf(t, r); }\n                                                                           ^\n\nTypeError: Super expression must either be null or a function\n    at _inherits (file:///work/app.mjs:7:76)\n    at file:///work/app.mjs:22:3\n    at file:///work/app.mjs:31:2\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.24.0\n",
+    "exitCode": 1
+  },
+  "works": {
+    "output": "<h1>hello</h1>\n",
+    "exitCode": 0
+  },
+  "cases": [
+    {
+      "on": "Babel 8.1.9, for IE 11",
+      "call": "extends undefined",
+      "result": "TypeError: Super expression must either be null or a function"
+    },
+    {
+      "on": "Babel 8.1.9, classes kept",
+      "call": "extends undefined",
+      "result": "TypeError: Class extends value undefined is not a constructor or null"
+    },
+    {
+      "on": "Babel 8.1.9, for IE 11",
+      "call": "extends null",
+      "result": "no error"
+    },
+    {
+      "on": "Babel 8.1.9, classes kept",
+      "call": "extends null",
+      "result": "no error"
+    },
+    {
+      "on": "Babel 8.1.9, for IE 11",
+      "call": "extends an object",
+      "result": "TypeError: Super expression must either be null or a function"
+    },
+    {
+      "on": "Babel 8.1.9, classes kept",
+      "call": "extends an object",
+      "result": "TypeError: Class extends value #<Object> is not a constructor or null"
+    },
+    {
+      "on": "Babel 8.1.9, for IE 11",
+      "call": "extends a string",
+      "result": "TypeError: Super expression must either be null or a function"
+    },
+    {
+      "on": "Babel 8.1.9, classes kept",
+      "call": "extends a string",
+      "result": "TypeError: Class extends value Base is not a constructor or null"
+    },
+    {
+      "on": "Babel 8.1.9, for IE 11",
+      "call": "extends a class",
+      "result": "no error"
+    },
+    {
+      "on": "Babel 8.1.9, classes kept",
+      "call": "extends a class",
+      "result": "no error"
+    },
+    {
+      "on": "Babel 8.1.9, for IE 11",
+      "call": "module.exports forgotten in base",
+      "result": "TypeError: Super expression must either be null or a function"
+    },
+    {
+      "on": "Babel 8.1.9, classes kept",
+      "call": "module.exports forgotten in base",
+      "result": "TypeError: Class extends value #<Object> is not a constructor or null"
+    },
+    {
+      "on": "Babel 8.1.9, for IE 11",
+      "call": "exports.Base read without braces",
+      "result": "TypeError: Super expression must either be null or a function"
+    },
+    {
+      "on": "Babel 8.1.9, classes kept",
+      "call": "exports.Base read without braces",
+      "result": "TypeError: Class extends value #<Object> is not a constructor or null"
+    },
+    {
+      "on": "Babel 8.1.9, for IE 11",
+      "call": "exports.Base read with braces",
+      "result": "no error"
+    },
+    {
+      "on": "Babel 8.1.9, classes kept",
+      "call": "exports.Base read with braces",
+      "result": "no error"
+    },
+    {
+      "on": "Babel 8.1.9, for IE 11",
+      "call": "two files that require each other",
+      "result": "TypeError: Super expression must either be null or a function"
+    },
+    {
+      "on": "Babel 8.1.9, classes kept",
+      "call": "two files that require each other",
+      "result": "TypeError: Class extends value undefined is not a constructor or null"
+    },
+    {
+      "on": "Babel 8.1.9, for IE 11",
+      "call": "the same two files, child loaded first",
+      "result": "no error"
+    },
+    {
+      "on": "Babel 8.1.9, classes kept",
+      "call": "the same two files, child loaded first",
+      "result": "no error"
+    }
+  ]
+}

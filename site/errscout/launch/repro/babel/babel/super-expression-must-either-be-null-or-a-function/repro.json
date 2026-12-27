@@ -1,0 +1,21 @@
+{
+  "image": "node:24-slim",
+  "install": "npm install react@19.3.1 react-dom@19.3.1 @babel/core@8.1.9 @babel/cli@8 @babel/preset-env@8.1.5 @babel/preset-react@8.1.5",
+  "versions": "node -p '\"Babel \"+JSON.parse(require(\"fs\").readFileSync(\"node_modules/@babel/core/package.json\")).version+\"\\nReact \"+require(\"react\").version+\"\\nNode.js \"+process.version'",
+  "show": [
+    "babel.config.json"
+  ],
+  "fails": {
+    "file": "fails.js",
+    "command": "npx babel fails.js -o app.mjs && node app.mjs"
+  },
+  "works": {
+    "file": "works.js",
+    "command": "npx babel works.js -o app.mjs && node app.mjs"
+  },
+  "cases": {
+    "file": "cases.mjs",
+    "command": "node --no-warnings cases.mjs"
+  },
+  "notTested": "Babel 7, TypeScript and SWC, which have helpers of their own"
+}

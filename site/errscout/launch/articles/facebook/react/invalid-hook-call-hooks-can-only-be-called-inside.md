@@ -1,0 +1,5 @@
+Move the hook into the body of a function component, right at the top level, rather than inside a handler, a timeout, or a class. If it is already sitting there, you may have two copies of React floating around, so run `npm ls react` and get it down to one.
+
+When `useState` runs, it asks React which component is rendering right now. Out at the top of a file, there is none, so it comes back with `null`. That is where the second line comes from, `TypeError: Cannot read properties of null (reading 'useState')`, and it is really the same mistake. Watch out when you are reading a trace, because some logs only show that one.
+
+Having a second copy of React spits out those same two lines even though your code is right: the renderer sets up one copy, and your hook goes and asks the other. Putting a hook inside `render()` of a class component trips this error too, just without the `TypeError` showing up. And it breaks after an `await` in an async function as well, since the render is already over by the time you get there.

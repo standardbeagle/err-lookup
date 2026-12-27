@@ -1,0 +1,73 @@
+{
+  "ranAt": "2026-12-27T05:39:42.186Z",
+  "inputs": "364fa8167a2213ef",
+  "versions": [
+    "Hibernate ORM 7.4.18.Final",
+    "Java 21.0.13.1"
+  ],
+  "fails": {
+    "output": "Exception in thread \"main\" org.hibernate.LazyInitializationException: Could not initialize proxy [Library$Author#1] - no session\n\tat org.hibernate.proxy.AbstractLazyInitializer.initialize(AbstractLazyInitializer.java:178)\n\tat org.hibernate.proxy.AbstractLazyInitializer.getImplementation(AbstractLazyInitializer.java:348)\n\tat org.hibernate.proxy.pojo.bytebuddy.ByteBuddyInterceptor.call(ByteBuddyInterceptor.java:45)\n\tat org.hibernate.proxy.pojo.BasicLazyInitializer.invoke(BasicLazyInitializer.java:88)\n\tat org.hibernate.proxy.pojo.bytebuddy.ByteBuddyInterceptor.intercept(ByteBuddyInterceptor.java:40)\n\tat org.hibernate.proxy.ProxyConfiguration$InterceptorDispatcher.intercept(ProxyConfiguration.java:95)\n\tat Library$Author$HibernateProxy.getName(Unknown Source)\n\tat Fails.main(Fails.java:8)\n",
+    "exitCode": 1
+  },
+  "works": {
+    "output": "Ada\n",
+    "exitCode": 0
+  },
+  "cases": [
+    {
+      "on": "Hibernate 7.4.18.Final",
+      "call": "book.getAuthor().getName() after the session closed",
+      "result": "LazyInitializationException: Could not initialize proxy [Library$Author#1] - no session"
+    },
+    {
+      "on": "Hibernate 7.4.18.Final",
+      "call": "book.getAuthor().getId()",
+      "result": "gives 1"
+    },
+    {
+      "on": "Hibernate 7.4.18.Final",
+      "call": "book.getAuthor() == null",
+      "result": "gives false"
+    },
+    {
+      "on": "Hibernate 7.4.18.Final",
+      "call": "getName() while the session is open",
+      "result": "gives Ada"
+    },
+    {
+      "on": "Hibernate 7.4.18.Final",
+      "call": "getAuthor() called while open, getName() after",
+      "result": "LazyInitializationException: Could not initialize proxy [Library$Author#1] - no session"
+    },
+    {
+      "on": "Hibernate 7.4.18.Final",
+      "call": "Hibernate.initialize(book.getAuthor()) while open",
+      "result": "gives Ada"
+    },
+    {
+      "on": "Hibernate 7.4.18.Final",
+      "call": "join fetch b.author",
+      "result": "gives Ada"
+    },
+    {
+      "on": "Hibernate 7.4.18.Final",
+      "call": "join b.author, without fetch",
+      "result": "LazyInitializationException: Could not initialize proxy [Library$Author#1] - no session"
+    },
+    {
+      "on": "Hibernate 7.4.18.Final",
+      "call": "getReference(Author.class, 1), then getName()",
+      "result": "LazyInitializationException: Could not initialize proxy [Library$Author#1] - no session"
+    },
+    {
+      "on": "Hibernate 7.4.18.Final",
+      "call": "find(Author.class, 1), then getName()",
+      "result": "gives Ada"
+    },
+    {
+      "on": "Hibernate 7.4.18.Final",
+      "call": "author.getBooks().size(), a lazy list",
+      "result": "LazyInitializationException: Cannot lazily initialize collection of role 'Library$Author.books' with key '1' (no session)"
+    }
+  ]
+}

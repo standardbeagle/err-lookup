@@ -1,0 +1,19 @@
+{
+  "project": "Django",
+  "title": "ImproperlyConfigured: Requested setting, but settings are not configured",
+  "description": "A script read a Django setting before anything said where the settings are. Set DJANGO_SETTINGS_MODULE first.",
+  "observedMessage": "Requested setting TIME_ZONE, but settings are not configured.",
+  "match": "but settings are not configured",
+  "casesTitle": "What Django needs before the first setting",
+  "lead": "diff",
+  "seen": [
+    {
+      "url": "https://stackoverflow.com/questions/26082128",
+      "title": "ImproperlyConfigured: You must either define the environment variable DJANGO_SETTINGS_MODULE or call settings.configure() before accessing settings"
+    },
+    {
+      "url": "https://stackoverflow.com/questions/15556499",
+      "title": "Django DB Settings 'Improperly Configured' Error"
+    }
+  ]
+}

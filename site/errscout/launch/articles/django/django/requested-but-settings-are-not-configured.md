@@ -1,0 +1,5 @@
+Your script is trying to read a Django setting before telling Django where your settings live. Point it there first with `os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'mysettings')`, using the dotted name of your settings module and no `.py`. If the script uses models, call `django.setup()` right after that. Or just run it through `manage.py shell`, which sets the variable for you.
+
+`manage.py` sets `DJANGO_SETTINGS_MODULE` automatically, while a script you start with plain `python` doesn't. Importing settings on its own is actually fine; Django doesn't complain until you read the first one, which is `TIME_ZONE` here. Models read settings too, so `from ... import User` blows up the same way with `Requested setting INSTALLED_APPS`, even though your code never mentions that anywhere.
+
+Importing your own settings file directly won't bail you out either, because `django.conf.settings` still knows nothing of it. In our tests, an empty `DJANGO_SETTINGS_MODULE` counted as not set at all and threw the exact same error.

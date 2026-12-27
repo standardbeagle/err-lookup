@@ -1,0 +1,99 @@
+{
+  "ranAt": "2026-12-27T05:40:38.009Z",
+  "inputs": "8aceb5f11b38018b",
+  "versions": [
+    "pandas 3.1.2",
+    "NumPy 2.5.5",
+    "Python 3.14.11"
+  ],
+  "fails": {
+    "output": "Traceback (most recent call last):\n  File \"/work/fails.py\", line 5, in <module>\n    print(paris.iloc[0])\n          ~~~~~~~~~~^^^\n  File \"/work/.local/lib/python3.14/site-packages/pandas/core/indexing.py\", line 1342, in __getitem__\n    return self._getitem_axis(maybe_callable, axis=axis)\n           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/.local/lib/python3.14/site-packages/pandas/core/indexing.py\", line 2432, in _getitem_axis\n    self._validate_integer(key, axis)\n    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^\n  File \"/work/.local/lib/python3.14/site-packages/pandas/core/indexing.py\", line 2365, in _validate_integer\n    raise IndexError(\"single positional indexer is out-of-bounds\")\nIndexError: single positional indexer is out-of-bounds\n",
+    "exitCode": 1
+  },
+  "works": {
+    "output": "no orders from Paris\n",
+    "exitCode": 0
+  },
+  "cases": [
+    {
+      "on": "pandas 3.1.2",
+      "call": "df.iloc[2]['a']",
+      "result": "no error: 3"
+    },
+    {
+      "on": "pandas 3.1.2",
+      "call": "df.iloc[3], one past the end",
+      "result": "IndexError: single positional indexer is out-of-bounds"
+    },
+    {
+      "on": "pandas 3.1.2",
+      "call": "df.iloc[len(df)]",
+      "result": "IndexError: single positional indexer is out-of-bounds"
+    },
+    {
+      "on": "pandas 3.1.2",
+      "call": "df.iloc[10], where 10 is a label",
+      "result": "IndexError: single positional indexer is out-of-bounds"
+    },
+    {
+      "on": "pandas 3.1.2",
+      "call": "df.loc[10]['a']",
+      "result": "no error: 1"
+    },
+    {
+      "on": "pandas 3.1.2",
+      "call": "df.loc[3], where 3 is no label",
+      "result": "KeyError: 3"
+    },
+    {
+      "on": "pandas 3.1.2",
+      "call": "df.iloc[-1]['a']",
+      "result": "no error: 3"
+    },
+    {
+      "on": "pandas 3.1.2",
+      "call": "df.iloc[-4]",
+      "result": "IndexError: single positional indexer is out-of-bounds"
+    },
+    {
+      "on": "pandas 3.1.2",
+      "call": "df.iloc[0, 1], a second column that is not there",
+      "result": "IndexError: index 1 is out of bounds for axis 0 with size 1"
+    },
+    {
+      "on": "pandas 3.1.2",
+      "call": "df['a'].iloc[3]",
+      "result": "IndexError: single positional indexer is out-of-bounds"
+    },
+    {
+      "on": "pandas 3.1.2",
+      "call": "df.iloc[[0, 3]], a list",
+      "result": "IndexError: positional indexers are out-of-bounds"
+    },
+    {
+      "on": "pandas 3.1.2",
+      "call": "df.iloc[3:5], a slice",
+      "result": "no error: (0, 1)"
+    },
+    {
+      "on": "pandas 3.1.2",
+      "call": "df[df['a'] > 5].iloc[0], no row matches",
+      "result": "IndexError: single positional indexer is out-of-bounds"
+    },
+    {
+      "on": "pandas 3.1.2",
+      "call": "df[df['a'] > 5].head(1), no row matches",
+      "result": "no error: (0, 1)"
+    },
+    {
+      "on": "pandas 3.1.2",
+      "call": "df.iloc[3] = 9",
+      "result": "IndexError: iloc cannot enlarge its target object"
+    },
+    {
+      "on": "pandas 3.1.2",
+      "call": "df.iat[3, 0]",
+      "result": "IndexError: index 3 is out of bounds for axis 0 with size 3"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "project": "React",
+  "title": "Maximum update depth exceeded",
+  "description": "Setting state causes a render, and the render sets state again. Often an effect depends on an object or function that is new every time.",
+  "observedMessage": "Maximum update depth exceeded.",
+  "casesTitle": "Which loops React stops",
+  "lead": "diff",
+  "seen": [
+    {
+      "url": "https://stackoverflow.com/questions/48497358",
+      "title": "ReactJS: Maximum update depth exceeded error"
+    }
+  ]
+}

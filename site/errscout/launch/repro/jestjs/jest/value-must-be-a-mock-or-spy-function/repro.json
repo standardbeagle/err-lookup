@@ -1,0 +1,21 @@
+{
+  "image": "node:24-slim",
+  "install": "npm install jest@30.5.2",
+  "versions": "node -p '\"Jest \"+require(\"jest/package.json\").version+\"\\nNode.js \"+process.version'",
+  "show": [
+    "mailer.js"
+  ],
+  "fails": {
+    "file": "fails.test.js",
+    "command": "npx jest --ci fails.test.js"
+  },
+  "works": {
+    "file": "works.test.js",
+    "command": "npx jest --ci works.test.js"
+  },
+  "cases": {
+    "file": "cases.js",
+    "command": "node cases.js"
+  },
+  "notTested": "Vitest, Jasmine, ES modules in Jest"
+}

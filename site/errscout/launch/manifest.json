@@ -410,8 +410,8 @@
     "oldPath": "/pandas-dev/pandas/cannot-convert-float-nan-to-integer-4f37d3/",
     "status": "verified",
     "publishedAt": null,
-    "updatedAt": "2026-12-27T05:32:24.316Z",
-    "contentHash": "01a6054b55d166a6"
+    "updatedAt": "2026-12-27T05:46:16.083Z",
+    "contentHash": "f2a8968c361af215"
   },
   {
     "slug": "pandas-dev/pandas/length-of-values-does-not-match-length-of-index",
@@ -493,5 +493,95 @@
     "publishedAt": null,
     "updatedAt": "2026-12-27T05:32:24.318Z",
     "contentHash": "23de2cb3e634b34f"
+  },
+  {
+    "slug": "pypa/pip/this-environment-is-externally-managed",
+    "recordId": "26d980572f368b38",
+    "oldPath": "/pypa/pip/this-environment-is-externally-managed/",
+    "status": "verified",
+    "publishedAt": null,
+    "updatedAt": "2026-12-27T05:46:16.079Z",
+    "contentHash": "12d4039b5e16ab31"
+  },
+  {
+    "slug": "pypa/pip/no-matching-distribution-found-for",
+    "recordId": "bae81a6befac1d67",
+    "oldPath": "/pypa/pip/no-matching-distribution-found-for-req/",
+    "status": "verified",
+    "publishedAt": null,
+    "updatedAt": "2026-12-27T05:46:16.081Z",
+    "contentHash": "21014d665b0ee719"
+  },
+  {
+    "slug": "facebook/react/invalid-hook-call-hooks-can-only-be-called-inside",
+    "recordId": "6cb246e150b8ad3d",
+    "oldPath": "/facebook/react/invalid-hook-call-hooks-can-only-be-called-inside-6cb246/",
+    "status": "verified",
+    "publishedAt": null,
+    "updatedAt": "2026-12-27T05:46:16.081Z",
+    "contentHash": "69dcef6c408924e1"
+  },
+  {
+    "slug": "facebook/react/maximum-update-depth-exceeded",
+    "recordId": "59cb9ef4921e11f2",
+    "oldPath": "/facebook/react/185/",
+    "status": "verified",
+    "publishedAt": null,
+    "updatedAt": "2026-12-27T05:46:16.081Z",
+    "contentHash": "dd8b4bcca9ca4263"
+  },
+  {
+    "slug": "hibernate/hibernate-orm/could-not-initialize-proxy-no-session",
+    "recordId": "acd1c71c5208617a",
+    "oldPath": "/hibernate/hibernate-orm/could-not-initialize-proxy-no-session/",
+    "status": "verified",
+    "publishedAt": null,
+    "updatedAt": "2026-12-27T05:46:16.082Z",
+    "contentHash": "9571c948bbd8090e"
+  },
+  {
+    "slug": "FasterXML/jackson-databind/cannot-construct-instance-of-no-creators",
+    "recordId": "30fb5ea7d704dae3",
+    "oldPath": "/FasterXML/jackson-databind/cannot-construct-instance-of-s-problem-s/",
+    "status": "verified",
+    "publishedAt": null,
+    "updatedAt": "2026-12-27T05:49:12.874Z",
+    "contentHash": "3b9fcec88c328ff6"
+  },
+  {
+    "slug": "jestjs/jest/value-must-be-a-mock-or-spy-function",
+    "recordId": "0cdee369173b1a3e",
+    "oldPath": "/jestjs/jest/received-color-received-value-must-be-a-mock/",
+    "status": "verified",
+    "publishedAt": null,
+    "updatedAt": "2026-12-27T05:46:16.082Z",
+    "contentHash": "388a43d5bfda826b"
+  },
+  {
+    "slug": "babel/babel/super-expression-must-either-be-null-or-a-function",
+    "recordId": "6e3ad0d5d628123f",
+    "oldPath": "/babel/babel/super-expression-must-either-be-null-or-a-function/",
+    "status": "verified",
+    "publishedAt": null,
+    "updatedAt": "2026-12-27T05:46:16.082Z",
+    "contentHash": "e826a0d10a86a3a5"
+  },
+  {
+    "slug": "pandas-dev/pandas/single-positional-indexer-is-out-of-bounds",
+    "recordId": "5bdc7848d509d87e",
+    "oldPath": "/pandas-dev/pandas/single-positional-indexer-is-out-of-bounds/",
+    "status": "verified",
+    "publishedAt": null,
+    "updatedAt": "2026-12-27T05:46:16.082Z",
+    "contentHash": "7e9a93d3c310695a"
+  },
+  {
+    "slug": "django/django/requested-but-settings-are-not-configured",
+    "recordId": "53969c6269b76b40",
+    "oldPath": "/django/django/requested-s-but-settings-are-not-configured-you/",
+    "status": "verified",
+    "publishedAt": null,
+    "updatedAt": "2026-12-27T05:46:16.083Z",
+    "contentHash": "1fabfa3ccadf15cf"
   }
 ]

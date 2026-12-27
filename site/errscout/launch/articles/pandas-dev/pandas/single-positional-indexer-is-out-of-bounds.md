@@ -1,0 +1,5 @@
+Start by checking the frame with `if paris.empty` before you take a row, so you do not walk straight into `IndexError: single positional indexer is out-of-bounds`. Once you catch an empty or short frame, track down why it ended up shorter than you thought, which is often a filter that matches nothing. If the number you passed is a label from the index instead of a position, use `.loc` instead.
+
+We hit this because `.iloc` goes by position, from `0` to `len(df) - 1`. In our test, the filter for Paris matched no order, so there was not even a row `0` sitting there to grab. Stepping back from the end follows the same rule: `iloc[-1]` gives you the last row, while `iloc[-4]` on three rows fails just like `iloc[3]`.
+
+Two other paths behave a little differently around the edges. Assigning to a row that isn't there says `iloc cannot enlarge its target object`. Using `iat` gives you other words for the same error: `index 3 is out of bounds for axis 0 with size 3`. Keep an eye on the index itself, too, because it can show `10`, `11`, `12` on a frame of three rows. On that frame, `iloc[10]` fails, and `loc[10]` works.

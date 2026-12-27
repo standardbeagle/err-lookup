@@ -1,0 +1,83 @@
+{
+  "ranAt": "2026-12-27T05:39:18.148Z",
+  "inputs": "6dc23e5176336dbc",
+  "versions": [
+    "React 19.3.1",
+    "Node.js v24.24.0"
+  ],
+  "fails": {
+    "output": "Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:\n1. You might have mismatching versions of React and the renderer (such as React DOM)\n2. You might be breaking the Rules of Hooks\n3. You might have more than one copy of React in the same app\nSee https://react.dev/link/invalid-hook-call for tips about how to debug and fix this problem.\n/work/node_modules/react/cjs/react.development.js:1309\n      return resolveDispatcher().useState(initialState);\n                                ^\n\nTypeError: Cannot read properties of null (reading 'useState')\n    at process.env.NODE_ENV.exports.useState (/work/node_modules/react/cjs/react.development.js:1309:33)\n    at <anonymous> (/work/fails.jsx:4:25)\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.24.0\n",
+    "exitCode": 1
+  },
+  "works": {
+    "output": "<button>Menu</button>\n",
+    "exitCode": 0
+  },
+  "cases": [
+    {
+      "on": "React 19.3.1",
+      "call": "in a component",
+      "result": "renders <b>ok</b>"
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "at the top of a file",
+      "result": "Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons: Then TypeError: Cannot read properties of null (reading 'useState')"
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "Menu(), the component called as a function, outside any render",
+      "result": "Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons: Then TypeError: Cannot read properties of null (reading 'useState')"
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "{Menu()} inside another component",
+      "result": "renders <div><b>ok</b></div>"
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "in a function that a component calls",
+      "result": "renders <b>ok</b>"
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "in render() of a class component",
+      "result": "Error: Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:"
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "in an event handler, after the render",
+      "result": "Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons: Then TypeError: Cannot read properties of null (reading 'useState')"
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "in a setTimeout callback",
+      "result": "Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons: Then TypeError: Cannot read properties of null (reading 'useState')"
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "inside useMemo",
+      "result": "Do not call Hooks inside useEffect(...), useMemo(...), or other built-in Hooks. You can only call Hooks at the top level of your React function. For more information, see https://react.dev/link/rules-of-hooks Then renders <b>ok</b>"
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "in an if, on the first render",
+      "result": "renders <b>ok</b>"
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "from a second copy of React",
+      "result": "Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons: Then TypeError: Cannot read properties of null (reading 'useState')"
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "useContext at the top of a file",
+      "result": "Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons: Then TypeError: Cannot read properties of null (reading 'useContext')"
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "after an await in an async function",
+      "result": "Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons: Then TypeError: Cannot read properties of null (reading 'useState')"
+    }
+  ]
+}

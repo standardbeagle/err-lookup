@@ -1,0 +1,49 @@
+{
+  "id": "0cdee369173b1a3e",
+  "repo": "jestjs/jest",
+  "slug": "received-color-received-value-must-be-a-mock",
+  "errorCode": null,
+  "errorMessage": "${RECEIVED_COLOR('received')} value must be a mock or spy function",
+  "messagePattern": "(.+?) value must be a mock or spy function",
+  "errorType": "validation",
+  "errorClass": "Error",
+  "httpStatus": null,
+  "severity": "error",
+  "filePath": "packages/expect/src/spyMatchers.ts",
+  "lineNumber": 1272,
+  "sourceCode": "};\n\nconst isMock = (received: any) =>\n  received != null && received._isMockFunction === true;\n\nconst isSpy = (received: any) =>\n  received != null &&\n  received.calls != null &&\n  typeof received.calls.all === 'function' &&\n  typeof received.calls.count === 'function';\n\nconst ensureMockOrSpy = (\n  received: any,\n  matcherName: string,\n  expectedArgument: string,\n  options: MatcherHintOptions,\n) => {\n  if (!isMock(received) && !isSpy(received)) {\n    throw new Error(\n      matcherErrorMessage(\n        matcherHint(matcherName, undefined, expectedArgument, options),\n        `${RECEIVED_COLOR('received')} value must be a mock or spy function`,\n        printWithType('Received', received, printReceived),\n      ),\n    );\n  }\n};\n\nconst ensureMock = (\n  received: any,\n  matcherName: string,\n  expectedArgument: string,\n  options: MatcherHintOptions,\n) => {\n  if (!isMock(received)) {\n    throw new Error(\n      matcherErrorMessage(",
+  "sourceCodeStart": 1254,
+  "sourceCodeEnd": 1290,
+  "githubUrl": "https://github.com/jestjs/jest/blob/4b85fca625bcb71a9b21d43972c3a99a0c717eee/packages/expect/src/spyMatchers.ts#L1254-L1290",
+  "documentation": "The `ensureMock` helper in packages/expect/src/spyMatchers.ts:1272 guards all spy matchers (`toHaveBeenCalledWith`, `toHaveReturned`, `toHaveBeenNthCalledWith`, etc.). It throws this error when the received value is neither a jest mock (`jest.fn()` / jest.spyOn result, detected by isMock) nor a legacy spy (isSpy, e.g. jasmine spies in jasmine-based setups), because spy matchers have no meaning on plain values.",
+  "triggerScenarios": "`expect(myService).toHaveBeenCalledWith(...)` where myService is the real class/instance rather than a jest.fn; wrapping the result of a function call (`expect(fn()).toHaveReturned()`) instead of the function itself; asserting on a stub library (e.g. sinon) mock that jest does not recognize.",
+  "commonSituations": "Dependency injection where the real implementation replaced the mock; forgetting `jest.mock(...)` so the import is the real module; mixing sinon with jest; calling spy matchers on mock properties instead of the mock itself.",
+  "solutions": [
+    "Pass the mock itself: `expect(mockFn).toHaveBeenCalledWith(...)` not `expect(mockFn()).to...`",
+    "Create the mock with `jest.fn()` or `jest.spyOn(obj, 'method')` before asserting",
+    "Verify jest.mock/jest.spyOn actually applied (log the received value; it should have .mock property)"
+  ],
+  "exampleFix": "// before\nexpect(userService.getUser).toHaveBeenCalledWith(1); // real method, not a spy\n// after\nconst spy = jest.spyOn(userService, 'getUser');\nuserService.getUser(1);\nexpect(spy).toHaveBeenCalledWith(1);",
+  "handlingStrategy": "type-guard",
+  "validationCode": "if (typeof received !== 'function' || typeof (received as any).mock !== 'object') throw new TypeError('spy matchers require jest.fn() or jest.spyOn mocks');",
+  "typeGuard": "const isJestMock = (v: unknown): v is jest.Mock => typeof v === 'function' && typeof (v as any).mock === 'object';",
+  "tryCatchPattern": null,
+  "preventionTips": [
+    "Always mock dependencies with jest.fn() or jest.spyOn before using spy matchers",
+    "Verify jest.mock(...) hoisting actually replaced the module under test",
+    "Do not call the function inside expect(); pass the mock reference itself",
+    "Avoid mixing sinon/jasmine doubles with jest spy matchers"
+  ],
+  "tags": [
+    "jest",
+    "expect",
+    "mocks",
+    "spy-matchers",
+    "type-mismatch"
+  ],
+  "backgroundTag": null,
+  "analyzedSha": "4b85fca625bcb71a9b21d43972c3a99a0c717eee",
+  "analyzedAt": "2026-12-23T07:30:35.386Z",
+  "contentChangedAt": "2026-12-23T07:30:35.386Z",
+  "schemaVersion": 2
+}

@@ -1,0 +1,23 @@
+{
+  "project": "Jackson",
+  "title": "InvalidDefinitionException: Cannot construct instance of (no Creators, like default constructor, exist)",
+  "description": "Jackson has no way to create your class. Give it a constructor without arguments, or mark one with @JsonCreator.",
+  "observedMessage": "Cannot construct instance of `Fails$User` (no Creators, like default constructor, exist)",
+  "match": "Cannot construct instance of",
+  "casesTitle": "What Jackson can create",
+  "lead": "diff",
+  "seen": [
+    {
+      "url": "https://stackoverflow.com/questions/55032293",
+      "title": "Cannot construct instance of `class name` (although at least on Creator exists)"
+    },
+    {
+      "url": "https://stackoverflow.com/questions/52708773",
+      "title": "cannot deserialize from Object value (no delegate- or property-based Creator) even with default constructor present"
+    }
+  ],
+  "source": {
+    "url": "https://github.com/FasterXML/jackson-databind/blob/jackson-databind-2.23.1/src/main/java/com/fasterxml/jackson/databind/DeserializationContext.java#L1432",
+    "text": "DeserializationContext.java in Jackson 2.23.1"
+  }
+}

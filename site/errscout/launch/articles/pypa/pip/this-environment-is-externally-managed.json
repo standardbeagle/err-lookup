@@ -1,0 +1,14 @@
+{
+  "project": "pip",
+  "title": "error: externally-managed-environment",
+  "description": "Your system owns this Python, so pip will not install into it. Make a virtual environment and install there.",
+  "observedMessage": "error: externally-managed-environment",
+  "casesTitle": "What pip refuses on Debian 13",
+  "lead": "code",
+  "seen": [
+    {
+      "url": "https://stackoverflow.com/questions/75608323",
+      "title": "How do I solve \"error: externally-managed-environment\" every time I use pip 3?"
+    }
+  ]
+}

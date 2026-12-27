@@ -1,0 +1,49 @@
+{
+  "id": "5bdc7848d509d87e",
+  "repo": "pandas-dev/pandas",
+  "slug": "single-positional-indexer-is-out-of-bounds",
+  "errorCode": null,
+  "errorMessage": "single positional indexer is out-of-bounds",
+  "messagePattern": "single positional indexer is out-of-bounds",
+  "errorType": "validation",
+  "errorClass": "IndexError",
+  "httpStatus": null,
+  "severity": "error",
+  "filePath": "pandas/core/indexing.py",
+  "lineNumber": 2473,
+  "sourceCode": "    def _validate_integer(self, key: int | np.integer, axis: AxisInt) -> None:\n        \"\"\"\n        Check that 'key' is a valid position in the desired axis.\n\n        Parameters\n        ----------\n        key : int\n            Requested position.\n        axis : int\n            Desired axis.\n\n        Raises\n        ------\n        IndexError\n            If 'key' is not a valid position in axis 'axis'.\n        \"\"\"\n        len_axis = len(self.obj._get_axis(axis))\n        if key >= len_axis or key < -len_axis:\n            raise IndexError(\"single positional indexer is out-of-bounds\")\n\n    # -------------------------------------------------------------------\n\n    def _getitem_tuple(self, tup: tuple[Any, ...]):\n        tup = self._validate_tuple_indexer(tup)\n        with suppress(IndexingError):\n            return self._getitem_lowerdim(tup)\n\n        return self._getitem_tuple_same_dim(tup)\n\n    def _get_list_axis(self, key, axis: AxisInt):\n        \"\"\"\n        Return Series values by list or array of integers.\n\n        Parameters\n        ----------\n        key : list-like positional indexer\n        axis : int",
+  "sourceCodeStart": 2455,
+  "sourceCodeEnd": 2491,
+  "githubUrl": "https://github.com/pandas-dev/pandas/blob/41ce818b760a90b0348859d58c7dadddc2c3f139/pandas/core/indexing.py#L2455-L2491",
+  "documentation": "`.iloc` scalar access requires an in-range positional integer. `_validate_integer` checks the key against the axis length, allowing negatives down to -len, and raises IndexError when the position is outside `[-len, len-1]`. This keeps iloc strictly in-bounds: unlike .loc it cannot create new rows or columns.",
+  "triggerScenarios": "`df.iloc[n]` where `n == len(df)` or larger (often right after filtering/shrinking the frame); `s.iloc[5]` on a 5-element Series; negative positions beyond the axis length such as `df.iloc[-len(df) - 1]`; stale cached row counts used in loops.",
+  "commonSituations": "Accessing 'the next row' assuming unfiltered data; off-by-one in loops using `range(len(df) + 1)`; code paths where the frame was emptied (len 0) so any position is out of bounds; upgrading pandas and previously lenient positional code now failing.",
+  "solutions": [
+    "Bounds-check before access: `if 0 <= i < len(df): df.iloc[i]`",
+    "Use `df.iloc[-1]` for the last row instead of computing `len(df) - 1` manually",
+    "Handle empty frames explicitly: `if df.empty: ...` before positional access",
+    "Use .loc with actual labels if you intended label-based access"
+  ],
+  "exampleFix": "// before\nlast = df.iloc[len(df)]  # IndexError: single positional indexer is out-of-bounds\n// after\nif not df.empty:\n    last = df.iloc[-1]\nelse:\n    last = None",
+  "handlingStrategy": "validation",
+  "validationCode": "def safe_iloc_scalar(df, axis_pos, axis=0):\n    n = len(df) if axis == 0 else len(df.columns)\n    if not (-n <= axis_pos < n):\n        raise IndexError(f'position {axis_pos} out of bounds for axis of length {n}')\n    return df.iloc[axis_pos] if axis == 0 else df.iloc[:, axis_pos]",
+  "typeGuard": "def in_bounds(pos, length) -> bool:\n    return isinstance(pos, (int, np.integer)) and -length <= pos < length",
+  "tryCatchPattern": "try:\n    row = df.iloc[pos]\nexcept IndexError:\n    row = None  # or return a default record",
+  "preventionTips": [
+    "Bounds-check every computed position before use",
+    "Handle df.empty before positional access",
+    "Prefer negative indices (-1) over len-1 arithmetic",
+    "Use .loc with labels when the key is a label"
+  ],
+  "tags": [
+    "pandas",
+    "iloc",
+    "out-of-bounds",
+    "scalar-index"
+  ],
+  "backgroundTag": "index-out-of-range",
+  "analyzedSha": "41ce818b760a90b0348859d58c7dadddc2c3f139",
+  "analyzedAt": "2026-12-22T13:36:16.203Z",
+  "contentChangedAt": "2026-12-22T13:36:16.203Z",
+  "schemaVersion": 2
+}

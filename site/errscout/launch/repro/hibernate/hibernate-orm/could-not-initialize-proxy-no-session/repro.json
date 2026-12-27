@@ -1,0 +1,19 @@
+{
+  "image": "maven:3-eclipse-temurin-21",
+  "install": "sh setup.sh",
+  "versions": "ls lib | sed -n 's/^hibernate-core-\\(.*\\)\\.jar/Hibernate ORM \\1/p'; java -version 2>&1 | sed -n 's/.*version \"\\([^\"]*\\)\".*/Java \\1/p'",
+  "show": [],
+  "fails": {
+    "file": "Fails.java",
+    "command": "javac -cp 'lib/*' -d out Library.java Fails.java && java -cp 'out:lib/*' Fails"
+  },
+  "works": {
+    "file": "Works.java",
+    "command": "javac -cp 'lib/*' -d out Library.java Works.java && java -cp 'out:lib/*' Works"
+  },
+  "cases": {
+    "file": "Cases.java",
+    "command": "javac -cp 'lib/*' -d out Library.java Cases.java && java -cp 'out:lib/*' Cases"
+  },
+  "notTested": "Spring Data JPA, open-in-view, Hibernate 5 and 6"
+}

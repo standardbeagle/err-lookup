@@ -10,5 +10,9 @@
       "url": "https://stackoverflow.com/questions/47333227",
       "title": "Pandas: ValueError: cannot convert float NaN to integer"
     }
-  ]
+  ],
+  "source": {
+    "url": "https://github.com/python/cpython/blob/v3.14.0/Objects/longobject.c#L463",
+    "text": "longobject.c in Python itself"
+  }
 }

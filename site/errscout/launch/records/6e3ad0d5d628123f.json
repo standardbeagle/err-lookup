@@ -1,0 +1,50 @@
+{
+  "id": "6e3ad0d5d628123f",
+  "repo": "babel/babel",
+  "slug": "super-expression-must-either-be-null-or-a-function",
+  "errorCode": null,
+  "errorMessage": "Super expression must either be null or a function",
+  "messagePattern": "Super expression must either be null or a function",
+  "errorType": "exception",
+  "errorClass": "TypeError",
+  "httpStatus": null,
+  "severity": "error",
+  "filePath": "packages/babel-helpers/src/helpers/inherits.ts",
+  "lineNumber": 10,
+  "sourceCode": "/* @minVersion 7.0.0-beta.0 */\n\nimport setPrototypeOf from \"./setPrototypeOf.ts\";\n\nexport default function _inherits(\n  subClass: Function,\n  superClass: Function | null,\n) {\n  if (typeof superClass !== \"function\" && superClass !== null) {\n    throw new TypeError(\"Super expression must either be null or a function\");\n  }\n  // We can't use defineProperty to set the prototype in a single step because it\n  // doesn't work in Chrome <= 36. https://github.com/babel/babel/issues/14056\n  // V8 bug: https://bugs.chromium.org/p/v8/issues/detail?id=3334\n  subClass.prototype = Object.create(superClass && superClass.prototype, {\n    constructor: {\n      value: subClass,\n      writable: true,\n      configurable: true,\n    },\n  });\n  Object.defineProperty(subClass, \"prototype\", { writable: false });\n  if (superClass) setPrototypeOf(subClass, superClass);\n}\n",
+  "sourceCodeStart": 1,
+  "sourceCodeEnd": 25,
+  "githubUrl": "https://github.com/babel/babel/blob/82e6e99b5d33e4e058474c8eb1e61a7c356661c3/packages/babel-helpers/src/helpers/inherits.ts#L1-L25",
+  "documentation": "_inherits is a Babel runtime helper emitted to compile ES6 'class X extends Y'. Before wiring up the prototype chain it validates that the superclass expression is either a constructor function or explicitly null; anything else (undefined, an object, a number) cannot be extended, so it throws this TypeError. It signals that the class the code compiles has no valid superclass at the moment of class evaluation.",
+  "triggerScenarios": "Executing transpiled code where 'class A extends B' compiles with B === undefined (missing import), B is a non-function value (object, array, primitive), or B is defined lazily/after the class declaration is evaluated. Also occurs when a CommonJS/ESM interop default export is not a class, e.g. 'extends SomeModule' instead of 'extends SomeModule.default' or vice versa.",
+  "commonSituations": "Migrating between CommonJS and ES modules where the default/namespace interop shape changed; circular imports so the base class is still undefined when the subclass is evaluated; bundler misconfiguration leaving an import as undefined; typos in the import name; passing an object built by older Babel's _inherits into code compiled by a newer version.",
+  "solutions": [
+    "Check that the imported base class name is correct and actually exported (console.log the value right before the class declaration).",
+    "Fix module interop: use 'extends M.default' vs 'extends M' appropriately for your bundler/transpiler, or mark the module with Babel's interop helpers.",
+    "Break circular imports so the base class module is fully evaluated before the subclass module, or import the base class lazily.",
+    "If the superclass may legitimately be absent, import _inherits's caller behavior: guard the expression before the class or use 'extends null' with an explicit null.",
+    "Recompile the whole project consistently with the same Babel version so runtime helpers and emitted class code match."
+  ],
+  "exampleFix": "// before (circular import: base still undefined)\nimport Base from './base.js';\nexport default class Child extends Base {}\n// after (lazy binding via a function superclass, or restructure so base.js has no cycle)\nimport Base from './base.js';\nif (typeof Base !== 'function' && Base !== null) throw new Error('Base not loaded: check circular imports');\nexport default class Child extends Base {}",
+  "handlingStrategy": "type-guard",
+  "validationCode": "if (typeof Base !== 'function' && Base !== null) throw new Error('Base class for extends is not a function/null: ' + String(Base));",
+  "typeGuard": "function isValidSuperClass(v) { return typeof v === 'function' || v === null; }",
+  "tryCatchPattern": "try { new Child(); } catch (e) { if (e instanceof TypeError && /Super expression/.test(e.message)) { /* inspect Base import, log module shape */ } else { throw e; } }",
+  "preventionTips": [
+    "Verify every 'extends X' import resolves to a real class (log typeof X during build/tests).",
+    "Keep base-class imports free of cycles; run `madge --circular` in CI.",
+    "Compile all modules with one Babel config so interop helpers are consistent."
+  ],
+  "tags": [
+    "babel",
+    "es6-classes",
+    "prototype",
+    "module-interop",
+    "runtime"
+  ],
+  "backgroundTag": null,
+  "analyzedSha": "82e6e99b5d33e4e058474c8eb1e61a7c356661c3",
+  "analyzedAt": "2026-12-23T09:59:57.933Z",
+  "contentChangedAt": "2026-12-23T09:59:57.933Z",
+  "schemaVersion": 2
+}

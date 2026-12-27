@@ -1,0 +1,79 @@
+{
+  "ranAt": "2026-12-27T05:41:31.000Z",
+  "inputs": "a29933265322592c",
+  "versions": [
+    "Debian 13.8",
+    "Python 3.13.5",
+    "pip 25.1.1"
+  ],
+  "fails": {
+    "output": "error: externally-managed-environment\n\n× This environment is externally managed\n╰─> To install Python packages system-wide, try apt install\n    python3-xyz, where xyz is the package you are trying to\n    install.\n    \n    If you wish to install a non-Debian-packaged Python package,\n    create a virtual environment using python3 -m venv path/to/venv.\n    Then use path/to/venv/bin/python and path/to/venv/bin/pip. Make\n    sure you have python3-full installed.\n    \n    If you wish to install a non-Debian packaged Python application,\n    it may be easiest to use pipx install xyz, which will manage a\n    virtual environment for you. Make sure you have pipx installed.\n    \n    See /usr/share/doc/python3.13/README.venv for more information.\n\nnote: If you believe this is a mistake, please contact your Python installation or OS distribution provider. You can override this, at the risk of breaking your Python installation or OS, by passing --break-system-packages.\nhint: See PEP 668 for the detailed specification.\n",
+    "exitCode": 1
+  },
+  "works": {
+    "output": "requests 2.34.2 in .venv\n",
+    "exitCode": 0
+  },
+  "cases": [
+    {
+      "on": "pip 25.1.1 on Debian 13.8",
+      "call": "pip install requests",
+      "result": "error: externally-managed-environment"
+    },
+    {
+      "on": "pip 25.1.1 on Debian 13.8",
+      "call": "pip install --user requests",
+      "result": "error: externally-managed-environment"
+    },
+    {
+      "on": "pip 25.1.1 on Debian 13.8",
+      "call": "python3 -m pip install requests",
+      "result": "error: externally-managed-environment"
+    },
+    {
+      "on": "pip 25.1.1 on Debian 13.8",
+      "call": "pip uninstall requests",
+      "result": "error: externally-managed-environment"
+    },
+    {
+      "on": "pip 25.1.1 on Debian 13.8",
+      "call": "pip install --target libs requests",
+      "result": "works: Successfully installed certifi-2026.11.20 charset_normalizer-3.5.3 idna-3.22 requests-2.34.2 urllib3-2.8.1"
+    },
+    {
+      "on": "pip 25.1.1 on Debian 13.8",
+      "call": "pip download requests",
+      "result": "works: Successfully downloaded requests charset_normalizer idna urllib3 certifi"
+    },
+    {
+      "on": "pip 25.1.1 on Debian 13.8",
+      "call": "pip list",
+      "result": "works: lines printed: 5"
+    },
+    {
+      "on": "pip 25.1.1 on Debian 13.8",
+      "call": "python3 -m venv v",
+      "result": "works: prints nothing"
+    },
+    {
+      "on": "pip 25.1.1 on Debian 13.8",
+      "call": "v/bin/pip install requests",
+      "result": "works: 2.34.2"
+    },
+    {
+      "on": "pip 25.1.1 on Debian 13.8",
+      "call": "python3 -c \"import requests\", outside the venv",
+      "result": "ModuleNotFoundError: No module named 'requests'"
+    },
+    {
+      "on": "pip 25.1.1 on Debian 13.8",
+      "call": ". v/bin/activate, then pip install cowsay",
+      "result": "works: ~/v/bin/pip"
+    },
+    {
+      "on": "pip 25.1.1 on Debian 13.8",
+      "call": "pip install --user --break-system-packages requests",
+      "result": "works: ~/.local/lib/python3.13/site-packages/requests/__init__.py"
+    }
+  ]
+}

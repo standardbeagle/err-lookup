@@ -1,0 +1,19 @@
+{
+  "project": "Hibernate",
+  "title": "LazyInitializationException: Could not initialize proxy - no session",
+  "description": "A lazy association was read after the session closed. Load it in the query with join fetch, or read it while the session is open.",
+  "observedMessage": "Could not initialize proxy [Library$Author#1] - no session",
+  "match": "Could not initialize proxy",
+  "casesTitle": "What still works after the session closes",
+  "lead": "diff",
+  "seen": [
+    {
+      "url": "https://stackoverflow.com/questions/21574236",
+      "title": "How to fix org.hibernate.LazyInitializationException - could not initialize proxy - no Session"
+    },
+    {
+      "url": "https://stackoverflow.com/questions/22821695",
+      "title": "How to fix Hibernate LazyInitializationException: failed to lazily initialize a collection of roles, could not initialize proxy - no Session"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "project": "Babel",
+  "title": "TypeError: Super expression must either be null or a function",
+  "description": "The class after extends is undefined or an object when the file runs. Check its spelling, its import and circular imports.",
+  "observedMessage": "Super expression must either be null or a function",
+  "casesTitle": "What a class can extend",
+  "lead": "diff",
+  "seen": [
+    {
+      "url": "https://stackoverflow.com/questions/30116430",
+      "title": "ReactJS giving error Uncaught TypeError: Super expression must either be null or a function, not undefined"
+    }
+  ]
+}

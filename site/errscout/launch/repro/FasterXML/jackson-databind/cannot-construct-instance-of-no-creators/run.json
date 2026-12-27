@@ -1,0 +1,93 @@
+{
+  "ranAt": "2026-12-27T05:42:58.691Z",
+  "inputs": "be9fdd9f0347216c",
+  "versions": [
+    "Jackson 2.23.1",
+    "Java 21.0.13.1"
+  ],
+  "fails": {
+    "output": "Exception in thread \"main\" com.fasterxml.jackson.databind.exc.InvalidDefinitionException: Cannot construct instance of `Fails$User` (no Creators, like default constructor, exist): cannot deserialize from Object value (no delegate- or property-based Creator)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 2]\n\tat com.fasterxml.jackson.databind.exc.InvalidDefinitionException.from(InvalidDefinitionException.java:67)\n\tat com.fasterxml.jackson.databind.DeserializationContext.reportBadDefinition(DeserializationContext.java:1947)\n\tat com.fasterxml.jackson.databind.DatabindContext.reportBadDefinition(DatabindContext.java:824)\n\tat com.fasterxml.jackson.databind.DeserializationContext.handleMissingInstantiator(DeserializationContext.java:1434)\n\tat com.fasterxml.jackson.databind.deser.BeanDeserializerBase.deserializeFromObjectUsingNonDefault(BeanDeserializerBase.java:1517)\n\tat com.fasterxml.jackson.databind.deser.BeanDeserializer.deserializeFromObject(BeanDeserializer.java:340)\n\tat com.fasterxml.jackson.databind.deser.BeanDeserializer.deserialize(BeanDeserializer.java:177)\n\tat com.fasterxml.jackson.databind.deser.DefaultDeserializationContext.readRootValue(DefaultDeserializationContext.java:342)\n\tat com.fasterxml.jackson.databind.ObjectMapper._readMapAndClose(ObjectMapper.java:5064)\n\tat com.fasterxml.jackson.databind.ObjectMapper.readValue(ObjectMapper.java:3966)\n\tat com.fasterxml.jackson.databind.ObjectMapper.readValue(ObjectMapper.java:3934)\n\tat Fails.main(Fails.java:9)\n",
+    "exitCode": 1
+  },
+  "works": {
+    "output": "Ada\n",
+    "exitCode": 0
+  },
+  "cases": [
+    {
+      "on": "Jackson 2.23.1",
+      "call": "a class whose only constructor takes two values",
+      "result": "InvalidDefinitionException: Cannot construct instance of `Cases$NoDefault` (no Creators, like default constructor, exist): cannot deserialize from Object value (no delegate- or property-based Creator)"
+    },
+    {
+      "on": "Jackson 2.23.1",
+      "call": "a class whose only constructor takes one String",
+      "result": "MismatchedInputException: Cannot construct instance of `Cases$OneText` (although at least one Creator exists): cannot deserialize from Object value (no delegate- or property-based Creator)"
+    },
+    {
+      "on": "Jackson 2.23.1",
+      "call": "the first class with a private constructor that takes nothing",
+      "result": "reads it"
+    },
+    {
+      "on": "Jackson 2.23.1",
+      "call": "a constructor with @JsonCreator and @JsonProperty",
+      "result": "reads it"
+    },
+    {
+      "on": "Jackson 2.23.1",
+      "call": "a record",
+      "result": "reads it"
+    },
+    {
+      "on": "Jackson 2.23.1",
+      "call": "an inner class that is not static",
+      "result": "InvalidDefinitionException: Cannot construct instance of `Cases$Inner`: non-static inner classes like this can only by instantiated using default, no-argument constructor"
+    },
+    {
+      "on": "Jackson 2.23.1",
+      "call": "a static nested class",
+      "result": "reads it"
+    },
+    {
+      "on": "Jackson 2.23.1",
+      "call": "an abstract class",
+      "result": "InvalidDefinitionException: Cannot construct instance of `Cases$Shape` (no Creators, like default constructor, exist): abstract types either need to be mapped to concrete types, have custom deserializer, or contain additional type information"
+    },
+    {
+      "on": "Jackson 2.23.1",
+      "call": "an interface",
+      "result": "InvalidDefinitionException: Cannot construct instance of `Cases$Named` (no Creators, like default constructor, exist): abstract types either need to be mapped to concrete types, have custom deserializer, or contain additional type information"
+    },
+    {
+      "on": "Jackson 2.23.1",
+      "call": "an interface with @JsonTypeInfo and a type in the JSON",
+      "result": "reads it"
+    },
+    {
+      "on": "Jackson 2.23.1",
+      "call": "the JSON is text, \"Ada\", and the class expects an object",
+      "result": "MismatchedInputException: Cannot construct instance of `Cases$Nested` (although at least one Creator exists): no String-argument constructor/factory method to deserialize from String value ('Ada')"
+    },
+    {
+      "on": "Jackson 2.23.1",
+      "call": "the JSON is an empty text, \"\"",
+      "result": "InvalidFormatException: Cannot coerce empty String (\"\") to `Cases$Nested` value (but could if coercion was enabled using `CoercionConfig`)"
+    },
+    {
+      "on": "Jackson 2.23.1",
+      "call": "the JSON is a number, 5",
+      "result": "MismatchedInputException: Cannot construct instance of `Cases$Nested` (although at least one Creator exists): no int/Int-argument constructor/factory method to deserialize from Number value (5)"
+    },
+    {
+      "on": "Jackson 2.23.1",
+      "call": "a list field that gets text items",
+      "result": "MismatchedInputException: Cannot construct instance of `Cases$Nested` (although at least one Creator exists): no String-argument constructor/factory method to deserialize from String value ('Ada')"
+    },
+    {
+      "on": "Jackson 2.23.1",
+      "call": "the JSON is an array",
+      "result": "MismatchedInputException: Cannot deserialize value of type `Cases$Nested` from Array value (token `JsonToken.START_ARRAY`)"
+    }
+  ]
+}

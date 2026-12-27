@@ -1,0 +1,21 @@
+{
+  "image": "python:3.14-slim",
+  "install": "pip install --user django==6.1.4",
+  "versions": "python -c 'import platform; from importlib.metadata import version as v; print(\"Django\",v(\"django\")); print(\"Python\",platform.python_version())'",
+  "fails": {
+    "file": "fails.py",
+    "command": "python fails.py"
+  },
+  "works": {
+    "file": "works.py",
+    "command": "python works.py"
+  },
+  "cases": {
+    "file": "cases.py",
+    "command": "python cases.py"
+  },
+  "notTested": "Celery, pytest-django, PyCharm run configurations",
+  "show": [
+    "mysettings.py"
+  ]
+}

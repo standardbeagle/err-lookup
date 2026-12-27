@@ -1,0 +1,20 @@
+{
+  "image": "Dockerfile",
+  "install": "sh setup.sh",
+  "versions": "python3 -c 'import platform; print(\"Debian \"+open(\"/etc/debian_version\").read().strip()); print(\"Python\",platform.python_version())'; pip --version | cut -d' ' -f1,2",
+  "show": [],
+  "fails": {
+    "file": "fails.sh",
+    "command": "sh fails.sh"
+  },
+  "works": {
+    "file": "works.sh",
+    "command": "sh works.sh"
+  },
+  "cases": {
+    "file": "cases.py",
+    "command": "python3 cases.py"
+  },
+  "note": "The network is off while our scripts run, so setup.sh downloads requests first and tells pip to look in that folder.",
+  "notTested": "Ubuntu, Homebrew, Arch, conda, sudo pip"
+}

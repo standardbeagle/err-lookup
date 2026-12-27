@@ -1,0 +1,19 @@
+{
+  "image": "python:3.14-slim",
+  "install": "sh setup.sh",
+  "versions": "python -c 'import platform; print(\"Python\",platform.python_version())'; pip --version | cut -d' ' -f1,2",
+  "fails": {
+    "file": "fails.sh",
+    "command": "sh serve.sh fails.sh"
+  },
+  "works": {
+    "file": "works.sh",
+    "command": "sh serve.sh works.sh"
+  },
+  "cases": {
+    "file": "cases.py",
+    "command": "sh serve.sh cases.py"
+  },
+  "note": "The network is off while our scripts run. setup.sh saves PyPI's real page for numpy, and serve.sh serves it on localhost, so pip decides from the same list it would see online.",
+  "notTested": "private indexes, Windows, macOS, 32-bit Python"
+}

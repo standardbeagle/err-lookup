@@ -1,0 +1,14 @@
+{
+  "project": "pandas",
+  "title": "IndexError: single positional indexer is out-of-bounds",
+  "description": "iloc counts rows from 0, and there is no row at that position. Often a filter matched nothing and iloc[0] had nothing to take.",
+  "observedMessage": "single positional indexer is out-of-bounds",
+  "casesTitle": "What iloc finds in a frame of three rows",
+  "lead": "diff",
+  "seen": [
+    {
+      "url": "https://stackoverflow.com/questions/42739327",
+      "title": "iloc giving 'IndexError: single positional indexer is out-of-bounds'"
+    }
+  ]
+}

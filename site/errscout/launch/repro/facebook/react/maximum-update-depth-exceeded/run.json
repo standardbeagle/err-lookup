@@ -1,0 +1,74 @@
+{
+  "ranAt": "2026-12-27T05:42:53.484Z",
+  "inputs": "f0d213fec4528838",
+  "versions": [
+    "React 19.3.1",
+    "jsdom 31.3.0",
+    "Node.js v24.24.0"
+  ],
+  "fails": {
+    "output": "Maximum update depth exceeded. This can happen when a component calls setState inside useEffect, but useEffect either doesn't have a dependency array, or one of the dependencies changes on every render.\nMaximum update depth exceeded. This can happen when a component calls setState inside useEffect, but useEffect either doesn't have a dependency array, or one of the dependencies changes on every render.\nMaximum update depth exceeded. This can happen when a component calls setState inside useEffect, but useEffect either doesn't have a dependency array, or one of the dependencies changes on every render.\nMaximum update depth exceeded. This can happen when a component calls setState inside useEffect, but useEffect either doesn't have a dependency array, or one of the dependencies changes on every render.\nMaximum update depth exceeded. This can happen when a component calls setState inside useEffect, but useEffect either doesn't have a dependency array, or one of the dependencies changes on every render.\nMaximum update depth exceeded. This can happen when a component calls setState inside useEffect, but useEffect either doesn't have a dependency array, or one of the dependencies changes on every render.\nfinished\n",
+    "exitCode": 0
+  },
+  "works": {
+    "output": "finished\n",
+    "exitCode": 0
+  },
+  "cases": [
+    {
+      "on": "React 19.3.1",
+      "call": "useEffect with no list, sets a new number",
+      "result": "Maximum update depth exceeded. Only logged; still going at 2000 renders, where we stopped it"
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "useEffect with no list, sets the same number each time",
+      "result": "settles after 3 renders"
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "useEffect with [], sets a new number",
+      "result": "settles after 2 renders"
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "useEffect with [v], sets v + 1",
+      "result": "Maximum update depth exceeded. Only logged; still going at 2000 renders, where we stopped it"
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "useEffect with no list, sets []",
+      "result": "Maximum update depth exceeded. Only logged; still going at 2000 renders, where we stopped it"
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "useEffect with an object made in the component in its list",
+      "result": "Maximum update depth exceeded. Only logged; still going at 2000 renders, where we stopped it"
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "useEffect with a function made in the component in its list",
+      "result": "Maximum update depth exceeded. Only logged; still going at 2000 renders, where we stopped it"
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "useLayoutEffect with no list, sets a new number",
+      "result": "Maximum update depth exceeded. Thrown after 54 renders"
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "componentDidUpdate calls setState with no condition",
+      "result": "Maximum update depth exceeded. Thrown after 53 renders"
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "componentDidUpdate calls setState if v < 5",
+      "result": "settles after 6 renders"
+    },
+    {
+      "on": "React 19.3.1",
+      "call": "onClick={this.toggle()} in a class component",
+      "result": "no such message; still going at 2000 renders, where we stopped it. Logged: Cannot update during an existing state transition (such as within `render`)."
+    }
+  ]
+}

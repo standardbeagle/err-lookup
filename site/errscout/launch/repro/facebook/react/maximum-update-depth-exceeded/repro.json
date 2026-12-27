@@ -1,0 +1,19 @@
+{
+  "image": "node:24-slim",
+  "install": "npm install react@19.3.1 react-dom@19.3.1 jsdom@31.3.0 tsx",
+  "versions": "node -p '\"React \"+require(\"react\").version+\"\\njsdom \"+JSON.parse(require(\"fs\").readFileSync(\"node_modules/jsdom/package.json\")).version+\"\\nNode.js \"+process.version'",
+  "fails": {
+    "file": "fails.jsx",
+    "command": "npx tsx fails.jsx"
+  },
+  "works": {
+    "file": "works.jsx",
+    "command": "npx tsx works.jsx"
+  },
+  "cases": {
+    "file": "cases.jsx",
+    "command": "npx tsx cases.jsx"
+  },
+  "note": "jsdom stands in for the browser, and tsx is only there to run JSX. The scripts stop themselves after a moment, because the failing one would go on.",
+  "notTested": "React 18, React Native, production builds of React"
+}
