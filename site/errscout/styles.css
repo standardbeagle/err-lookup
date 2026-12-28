@@ -113,6 +113,9 @@ button:disabled { opacity: .6; cursor: default; }
 .causes .swap p > code { display: block; margin-top: .25rem; padding: .6rem .75rem; border-radius: 0; font-size: .82rem; font-weight: 500; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
 .causes .swap .fail + code { background: #7d3208; box-shadow: inset 5px 0 var(--orange); }
 .causes .swap .pass + code { background: #0a5c4e; box-shadow: inset 5px 0 #35d6ba; }
+.causes .swap p:has(.copy) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+.causes .swap p:has(.copy) > code { grid-column: 1 / -1; }
+.causes .swap .copy { grid-area: 1 / 2; }
 .causes .t-s { color: #ffd98a; } .causes .t-k { color: #8fe9d5; }
 .causes a { display: inline-flex; align-items: center; justify-self: start; min-height: 44px; margin-top: .75rem; font-weight: 650; }
 .example-foot { display: flex; align-items: center; min-height: 60px; padding: .75rem clamp(1.1rem, 3vw, 2.25rem); color: var(--night); background: var(--teal); border-radius: 0 0 14px 14px; font-size: 1.1rem; font-weight: 750; }
@@ -167,6 +170,10 @@ label:has([type=radio]:focus-visible) { outline: 3px solid var(--link); outline-
 /* The fix, above the runs */
 .fix { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; gap: 2rem 5rem; }
 .answer { font-size: 1.2rem; line-height: 1.6; }
+ul.fixes { list-style: none; margin: 0 0 1.75rem; padding: 0; }
+.fixes li { max-width: none; }
+.fixes h3 { margin: 1.1rem 0 .35rem; }
+.fixes .command { margin: 0; }
 aside h2 { margin-bottom: .4rem; font-size: 1.1rem; letter-spacing: -.01em; }
 aside { align-self: start; }
 @media (min-width: 60.01rem) { aside { position: sticky; top: 1.5rem; } }

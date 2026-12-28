@@ -45,6 +45,7 @@ function seed(dir: string): ManifestEntry[] {
       project: "Kit", title: slug === "solo/lib/four" ? `ToolError: fix ${slug}` : `Fix ${slug}`, description: "What to do.", observedMessage: `boom </script><b> ${slug}`, means: "It means the flag is missing.",
       seen: [{ url: "https://github.com/acme/kit/issues/7", title: `Someone hit ${slug}` }],
       lead: (["code", "diff", "table"] as const)[i % 3],
+      ...(slug === "solo/lib/four" && { fixes: [{ title: "Pass the flag", code: "tool --flag", shownBy: "works.sh" }, { title: "Use <y>", code: "tool -y \\\n  > out", shownBy: "tool -y" }] }),
     });
     write(join(dir, "articles", `${slug}.md`), `Pass \`--flag\`.\n\n## Only ${slug} does this\n\nIt was missing.\n`);
     const repro = join(dir, "repro", slug);
@@ -136,6 +137,17 @@ describe("built site", () => {
     for (const want of ["cat > 'works.sh' <<'ERRSCOUT_END'\ntool --flag\nERRSCOUT_END", "install tool", "mkdir 'errscout-four'"]) expect(script).toContain(want);
   });
 
+  it("lists several fixes, each with its own copy button, on the page and as Markdown", () => {
+    const html = page("solo/lib/four");
+    const text = (id: string): string => new RegExp(`<pre id="${id}"[^>]*>([\\s\\S]*?)</pre>`).exec(html)![1]!.replace(/<[^>]*>/g, "").replace(/&gt;/g, ">");
+    expect(text("fix-1")).toBe("tool --flag");
+    expect(text("fix-2")).toBe("tool -y \\\n  > out");
+    for (const id of ["fix-1", "fix-2"]) expect(html.split(`data-copy="${id}"`)).toHaveLength(2);
+    expect(page("acme/kit/one")).not.toContain('id="fix-1"');
+    const md = readFileSync(join(dist, "solo/lib/four/index.md"), "utf8");
+    expect(md).toContain("### Pass the flag\n\n```sh\ntool --flag\n```\n\n### Use <y>\n\n```sh\ntool -y \\\n  > out\n```");
+  });
+
   it("lists every published page for programs", () => {
     const { errors } = JSON.parse(readFileSync(join(dist, "errors.json"), "utf8"));
     expect(errors.map((e: { url: string }) => e.url)).toHaveLength(4);
@@ -220,6 +232,7 @@ describe("manifest rules", () => {
     expect(problems({ causes: [cause, { ...cause, source: { ...cause.source, url: "https://github.com/solo/lib/blob/main/src/a.ts#L3" } }] })).toMatch(/at the commit that was read/);
     expect(problems({ shown: undefined })).toMatch(/shown needs the error/);
     expect(problems({ means: "" })).toMatch(/no means/);
+    expect(problems({ fixes: [] })).toMatch(/fixes are for pages with a run/);
     expect(problems({}, "We ran it with `--flag`.\n")).toMatch(/says "We ran", but nothing/);
   });
   const editRun = (dir: string, m: ManifestEntry, change: (r: Run) => void): void => {
@@ -237,6 +250,22 @@ describe("manifest rules", () => {
     expect(all).toMatch(/one: the working run still prints/);
     expect(all).toMatch(/two: the failing run did not print/);
     expect(all).toMatch(/three: the working run exited with 1/);
+  });
+  it("refuses a fix the run does not show", () => {
+    const { dir, m } = fresh();
+    const file = join(dir, "articles", `${m[0]!.slug}.json`);
+    const good = { title: "Pass the flag", code: "tool --flag", shownBy: "works.sh" }, other = { title: "Use y", code: "tool -y", shownBy: "tool -y" };
+    const problems = (...fixes: object[]): string => {
+      write(file, { ...JSON.parse(readFileSync(file, "utf8")), fixes });
+      return manifestProblems(dir).join("\n");
+    };
+    expect(problems(good, other)).not.toMatch(/fix/);
+    expect(problems(good)).toMatch(/at least two/);
+    expect(problems(good, { ...other, code: "tool -y\n" })).toMatch(/fix 2 needs a title, and code with no blank space/);
+    expect(problems(good, { ...other, title: "" })).toMatch(/fix 2 needs a title/);
+    expect(problems(good, { ...good, title: "Again" })).toMatch(/"Again" repeats/);
+    expect(problems(good, { ...other, shownBy: "tool -q" })).toMatch(/shown by "tool -q", which is not in the run/);
+    expect(problems(good, { ...other, shownBy: "tool -x" })).toMatch(/"Use y" still gives the error/);
   });
   it("refuses code edited after it was run", () => {
     const { dir, m } = fresh();

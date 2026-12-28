@@ -1,18 +1,19 @@
 ---
 /** The conditions behind one message, side by side: why each gives it, the code that does and the code that doesn't. */
 import Code from "./Code.astro";
+import Copy from "./Copy.astro";
 import Inline from "./Inline.astro";
 interface Item { title: string; why: string; fails: string; works: string; href: string; link: string }
-const { causes } = Astro.props as { causes: Item[] };
+const { causes, copy = false } = Astro.props as { causes: Item[]; copy?: boolean };
 ---
 <ul class={`causes n${causes.length}`}>
-  {causes.map((c) => (
+  {causes.map((c, i) => (
     <li>
       <h3>{c.title}</h3>
       <p><Inline text={c.why} /></p>
       <div class="swap">
         <p><b class="fail">Fails</b><code><Code text={c.fails} file="a.js" /></code></p>
-        <p><b class="pass">Works</b><code><Code text={c.works} file="a.js" /></code></p>
+        <p><b class="pass">Works</b><code id={copy ? `cause-${i + 1}` : undefined}><Code text={c.works} file="a.js" /></code>{copy && <Copy id={`cause-${i + 1}`} what={`the fix for: ${c.title}`} />}</p>
       </div>
       <a href={c.href} rel={c.href.startsWith("https:") ? "noopener" : undefined}>{c.link}<span class="sr-only">: {c.title}</span></a>
     </li>

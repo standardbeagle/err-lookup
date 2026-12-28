@@ -8,6 +8,7 @@ import Runs from "../../../../components/Runs.astro";
 import Copy from "../../../../components/Copy.astro";
 import PageList from "../../../../components/PageList.astro";
 import Shown from "../../../../components/Shown.astro";
+import FixList from "../../../../components/FixList.astro";
 import Causes from "../../../../components/Causes.astro";
 import Rerun from "../../../../components/Rerun.astro";
 import { getPages, isRun, pagesByRepo, type LaunchPage } from "../../../../launch.js";
@@ -63,7 +64,7 @@ const report = `${ISSUES_URL}?title=${encodeURIComponent(`ErrScout: ${p.slug}`)}
   {code && (
     <section class="wrap conditions" aria-labelledby="causes">
       <h2 id="causes">{things(code)} give this message</h2>
-      <Causes causes={sourceLinks(code)} />
+      <Causes causes={sourceLinks(code)} copy />
     </section>
   )}
 
@@ -71,6 +72,7 @@ const report = `${ISSUES_URL}?title=${encodeURIComponent(`ErrScout: ${p.slug}`)}
     <div class="text">
       <h2>The fix</h2>
       <p class="answer"><Inline text={answer!.text} /></p>
+      {ran && a.fixes && <FixList fixes={a.fixes} file={ran.repro.works.file} />}
       {a.lead !== "table" && <Body blocks={body} />}
     </div>
     <aside aria-label="About this page">

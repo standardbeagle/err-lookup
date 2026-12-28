@@ -1,0 +1,15 @@
+---
+/** Several ways out of one error: when each is the right one, and its code with a button of its own. */
+import Code from "./Code.astro";
+import Copy from "./Copy.astro";
+import type { Fix } from "../launch.js";
+const { fixes, file } = Astro.props as { fixes: Fix[]; file: string };
+---
+<ul class="fixes">
+  {fixes.map((f, i) => (
+    <li>
+      <h3>{f.title}</h3>
+      <div class="command"><pre id={`fix-${i + 1}`} tabindex="0"><Code text={f.code} file={file} /></pre><Copy id={`fix-${i + 1}`} what={`the fix: ${f.title}`} /></div>
+    </li>
+  ))}
+</ul>
