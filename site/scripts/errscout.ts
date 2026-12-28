@@ -7,6 +7,7 @@
  *   stamp <slug>...   record that a page's content changed now
  *   check             validate the manifest, and print advice on style
  *   audit [--previous-sitemap <file>]   check a finished build
+ *   indexnow [--previous-sitemap <file>]   tell search engines what changed, or list every page
  *
  * add and refresh read ERRSCOUT_DATA (default: the public dataset), one
  * <data>/repos/<owner>/<repo>.json per repo.
@@ -15,6 +16,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { ErrorEntry } from "@errlookup/schema";
 import { auditDist } from "../errscout/audit.js";
+import { announce, changedUrls } from "../errscout/indexnow.js";
 import { contentHash, isPreview, launchDir, manifestAdvice, manifestProblems, readManifest, type ManifestEntry } from "../errscout/launch.js";
 import { reproduce } from "../errscout/reproduce.js";
 import { DATA_ORIGIN, launchSlug } from "../errscout/site.js";
@@ -109,6 +111,12 @@ function run(slugs: string[]): void {
 }
 
 const [command, ...args] = process.argv.slice(2);
+const dist = resolve(process.env.ERRSCOUT_OUT_DIR || "dist-errscout");
+function previousSitemap(): string | undefined {
+  const at = args.indexOf("--previous-sitemap");
+  if (at !== -1 && !args[at + 1]) throw new Error("--previous-sitemap needs a file");
+  return at === -1 ? undefined : readFileSync(args[at + 1]!, "utf8");
+}
 if (command === "add") await add();
 else if (command === "refresh") await refresh();
 else if (command === "run") run(args);
@@ -118,11 +126,12 @@ else if (command === "check") {
   report(manifestProblems(dir), `${readManifest(dir).length} manifest entries are valid`);
 }
 else if (command === "audit") {
-  const at = args.indexOf("--previous-sitemap");
-  if (at !== -1 && !args[at + 1]) throw new Error("--previous-sitemap needs a file");
-  const previousSitemap = at === -1 ? undefined : readFileSync(args[at + 1]!, "utf8");
-  report(auditDist({ dist: resolve(process.env.ERRSCOUT_OUT_DIR || "dist-errscout"), launchDir: dir, preview: isPreview(), previousSitemap }), "errscout audit: all checks pass");
+  report(auditDist({ dist, launchDir: dir, preview: isPreview(), previousSitemap: previousSitemap() }), "errscout audit: all checks pass");
+} else if (command === "indexnow") {
+  const urls = changedUrls(readFileSync(resolve(dist, "sitemap.xml"), "utf8"), previousSitemap());
+  if (urls.length > 0) await announce(urls);
+  console.log(`IndexNow: sent ${urls.length} address(es)`);
 } else {
-  console.error("usage: errscout add | refresh | run <slug>... | stamp <slug>... | check | audit [--previous-sitemap <file>]");
+  console.error("usage: errscout add | refresh | run <slug>... | stamp <slug>... | check | audit [--previous-sitemap <file>] | indexnow [--previous-sitemap <file>]");
   process.exitCode = 2;
 }

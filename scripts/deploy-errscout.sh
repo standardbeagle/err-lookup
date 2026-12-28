@@ -42,6 +42,7 @@ if [ "$MODE" = production ]; then
     echo "error: $count published pages, below the floor of $MIN_PAGES" >&2
     exit 1
   fi
+  previous=
   if [ "$FIRST" != --first-release ]; then
     previous=$(mktemp)
     trap 'rm -f "$previous"' EXIT
@@ -54,3 +55,10 @@ fi
 
 cd "$REPO_ROOT/site/errscout"
 npx --yes wrangler@4 pages deploy ../dist-errscout --project-name errscout --branch "$BRANCH" --commit-dirty=true
+
+if [ "$MODE" = production ]; then
+  # The release is live by now, so a search engine that cannot be reached is a
+  # warning, not a failed deploy.
+  pnpm --filter @errlookup/site errscout indexnow ${previous:+--previous-sitemap "$previous"} ||
+    echo "warning: the release is live, but IndexNow was not told; to send every page: pnpm --filter @errlookup/site errscout indexnow" >&2
+fi

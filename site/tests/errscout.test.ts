@@ -11,7 +11,8 @@ import { highlight } from "../errscout/highlight.js";
 import { contentHash, manifestAdvice, manifestProblems, type ManifestEntry } from "../errscout/launch.js";
 import { parseBody } from "../errscout/markdown.js";
 import { inputsHash, type Run } from "../errscout/reproduce.js";
-import { launchSlug } from "../errscout/site.js";
+import { announce, changedUrls } from "../errscout/indexnow.js";
+import { INDEXNOW_KEY, launchSlug, SITE } from "../errscout/site.js";
 
 const siteRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const tmp = mkdtempSync(join(tmpdir(), "errscout-"));
@@ -150,6 +151,8 @@ describe("built site", () => {
     expect(page("search")).toContain("Searching it sends your text to errors.standardbeagle.com");
   });
 
+  it("serves the IndexNow key", () => expect(readFileSync(join(dist, `${INDEXNOW_KEY}.txt`), "utf8")).toBe(INDEXNOW_KEY));
+
   it("has no inline script, which the CSP would block", () => {
     const scripts = page("search").match(/<script\b[^>]*>/g)!;
     expect(scripts.length).toBeGreaterThan(0);
@@ -287,6 +290,31 @@ describe("manifest rules", () => {
     expect(manifestProblems(dir).join()).toMatch(/restore launch\/records/);
   });
   it("the committed manifest is valid", () => expect(manifestProblems(resolve(siteRoot, "errscout/launch"))).toEqual([]));
+});
+
+describe("IndexNow", () => {
+  const map = (...rows: [string, string][]): string => rows.map(([p, d]) => `<url><loc>${SITE}${p}</loc><lastmod>${d}</lastmod></url>`).join("\n");
+  it("sends new and changed pages with the home page, and nothing when nothing changed", () => {
+    const now = map(["/a/", "1"], ["/b/", "2"], ["/c/", "1"]);
+    expect(changedUrls(now, map(["/a/", "1"], ["/b/", "1"]))).toEqual([`${SITE}/`, `${SITE}/b/`, `${SITE}/c/`]);
+    expect(changedUrls(now, now)).toEqual([]);
+    expect(changedUrls(now)).toHaveLength(4);
+  });
+  it("waits for the live key, then sends, and reports a refusal", async () => {
+    const calls: [string, RequestInit | undefined][] = [];
+    let live = 0;
+    const server = (status: number) => (async (url: string, init?: RequestInit) => {
+      calls.push([url, init]);
+      if (init?.method === "POST") return new Response("", { status });
+      return live++ === 0 ? new Response("", { status: 404 }) : new Response(INDEXNOW_KEY);
+    }) as typeof fetch;
+    await announce([`${SITE}/a/`], { fetch: server(202), wait: 0 });
+    expect(calls).toHaveLength(3);
+    expect(JSON.parse(String(calls[2]![1]!.body))).toEqual({ host: "errscout.com", key: INDEXNOW_KEY, keyLocation: `${SITE}/${INDEXNOW_KEY}.txt`, urlList: [`${SITE}/a/`] });
+    await expect(announce([`${SITE}/a/`], { fetch: server(403), wait: 0 })).rejects.toThrow(/HTTP 403/);
+    const dead = (async () => new Response("", { status: 404 })) as typeof fetch;
+    await expect(announce([`${SITE}/a/`], { fetch: dead, wait: 0, tries: 2 })).rejects.toThrow(/does not serve the key/);
+  });
 });
 
 describe("helpers", () => {

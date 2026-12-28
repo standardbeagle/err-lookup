@@ -11,6 +11,8 @@ export const articleUrl = (slug: string): string => `${REPO_URL}/blob/main/site/
 /** Cloudflare Web Analytics token for errscout.com; null until the site has one. Setting it also needs
  *  static.cloudflareinsights.com (script-src) and cloudflareinsights.com (connect-src) in public/_headers. */
 export const ANALYTICS_TOKEN: string | null = null;
+/** Proves to IndexNow that a request comes from this site. Public by design: the site serves it at /<key>.txt. */
+export const INDEXNOW_KEY = "5b4cb00f836c5550eaf930c144c0250a";
 /** A repo gets its own page once it has this many published errors. */
 export const REPO_PAGE_MIN = 3;
 
