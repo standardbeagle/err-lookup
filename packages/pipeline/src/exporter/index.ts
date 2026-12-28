@@ -13,6 +13,7 @@ import { repositories, errors, infoPages, publishedRepos } from "../db/schema.js
 import { qualityRows, qualitySummary } from "./quality.js";
 import { assignSitemapShards } from "./sitemap-shards.js";
 import { splitIndexParts } from "./index-parts.js";
+import { correctEntry, unusedCorrections } from "./corrections.js";
 import {
   CURRENT_SCHEMA_VERSION,
   INFO_PAGE_SCHEMA_VERSION,
@@ -98,7 +99,7 @@ function rowToRepoEntry(r: typeof repositories.$inferSelect): RepoEntry {
   };
 }
 
-/** Read all analyzed repos + their errors from the working DB. */
+/** Read all analyzed repos + their errors from the working DB, with corrections applied. */
 export function readDataset(db: Db): {
   repos: RepoEntry[];
   errorsByRepo: Map<string, ErrorEntry[]>;
@@ -114,7 +115,7 @@ export function readDataset(db: Db): {
   const errorsByRepo = new Map<string, ErrorEntry[]>();
   for (const repo of repos) {
     const rows = db.select().from(errors).where(eq(errors.repo, repo.repo)).orderBy(asc(errors.slug)).all();
-    errorsByRepo.set(repo.repo, rows.map(rowToErrorEntry));
+    errorsByRepo.set(repo.repo, rows.map((r) => correctEntry(rowToErrorEntry(r))));
   }
   return { repos, errorsByRepo };
 }
@@ -247,6 +248,8 @@ export function buildDataset(
   counts: { repos: number; errors: number; rejected: number };
   /** One-line state of the questionable-page backlog for the run log. */
   quality: string;
+  /** Ids of corrections that no longer match an entry. */
+  unusedCorrections: string[];
 } {
   const { repos, errorsByRepo } = readDataset(db);
   const datasetVersion = opts.datasetVersion ?? new Date().toISOString();
@@ -430,6 +433,7 @@ export function buildDataset(
     manifest,
     counts: { repos: validRepos.length, errors: allErrors.length, rejected },
     quality: qualitySummary(allErrors.length, qualityRows(validByRepo)),
+    unusedCorrections: unusedCorrections(allErrors).map((c) => c.id),
   };
 }
 
@@ -444,12 +448,13 @@ export function publishDataset(
   manifest: object;
   counts: { repos: number; errors: number; rejected: number };
   quality: string;
+  unusedCorrections: string[];
 } {
   const outDir = resolve(opts.outDir ?? defaultOutDir());
   const tmpDir = `${outDir}.tmp-${process.pid}`;
 
   // Build + validate into the temp dir first.
-  const { files, manifest, counts, quality } = buildDataset(db, opts);
+  const { files, manifest, counts, quality, unusedCorrections: unused } = buildDataset(db, opts);
 
   rmSync(tmpDir, { recursive: true, force: true });
   for (const f of files) {
@@ -466,7 +471,7 @@ export function publishDataset(
   renameSync(tmpDir, outDir);
   rmSync(backup, { recursive: true, force: true });
 
-  return { manifest, counts, quality };
+  return { manifest, counts, quality, unusedCorrections: unused };
 }
 
 /** Walk up from cwd to the pnpm workspace root (pnpm --filter runs set cwd to the package dir). */

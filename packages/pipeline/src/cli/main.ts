@@ -100,7 +100,7 @@ async function main(): Promise<void> {
     });
     const { db, raw } = openDb(dbPath());
     try {
-      const { manifest, counts, quality } = publishDataset(db, {
+      const { manifest, counts, quality, unusedCorrections } = publishDataset(db, {
         outDir: values["out-dir"] ? resolve(values["out-dir"]) : undefined,
       });
       console.log(
@@ -108,6 +108,9 @@ async function main(): Promise<void> {
           JSON.stringify(manifest, null, 2)
         }`
       );
+      if (unusedCorrections.length > 0) {
+        console.warn(`warning: corrections with no matching entry: ${unusedCorrections.join(", ")}`);
+      }
     } finally {
       raw.close();
     }
