@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Publisher, run hourly from cron: export + deploy only when new analysis
-# landed since the last publish, and past ERRLOOKUP_PUBLISH_SLOW_AT_REPOS at
+# or a new correction landed since the last publish, and past ERRLOOKUP_PUBLISH_SLOW_AT_REPOS at
 # most once every ERRLOOKUP_PUBLISH_SLOW_HOURS (4h): ~180 deploys/month worst
 # case. Safe alongside a running batch — export is an atomic WAL reader,
 # deploys are atomic per Pages deployment. Own lock; skips silently when
-# nothing changed. A code-only push does not deploy until analysis changes.
+# nothing changed. Any other code push does not deploy until analysis changes.
 # Fast-forwards the checkout to origin/$ERRLOOKUP_PUBLISH_BRANCH (default main)
 # first, and refuses to publish a tree it cannot attribute to a commit.
 set -u -o pipefail
@@ -39,6 +39,15 @@ EOF2
 if [ -z "$latest" ]; then
   echo "$(date -u +%FT%TZ) no analyzed repos yet, nothing to publish" >>"$LOG"
   exit 0
+fi
+
+# Corrections to published entries arrive by git, not by a scan. Fold the blob on
+# the publish branch into the marker so a new one ships without new analysis.
+# If the fetch fails, the last fetched state decides and the next run catches up.
+CORRECTIONS="origin/${ERRLOOKUP_PUBLISH_BRANCH:-main}:packages/pipeline/src/exporter/corrections.ts"
+git -C "$REPO_ROOT" fetch --quiet origin "${ERRLOOKUP_PUBLISH_BRANCH:-main}" 2>>"$LOG" || true
+if fixes=$(git -C "$REPO_ROOT" rev-parse --verify --quiet "$CORRECTIONS"); then
+  latest="$latest+fixes${fixes:0:12}"
 fi
 
 last=$(cat "$STATE_FILE" 2>/dev/null || echo "")
