@@ -11,5 +11,22 @@
       "url": "https://stackoverflow.com/questions/42739327",
       "title": "iloc giving 'IndexError: single positional indexer is out-of-bounds'"
     }
+  ],
+  "fixes": [
+    {
+      "title": "The filter may match nothing",
+      "code": "first = None if paris.empty else paris.iloc[0]",
+      "shownBy": "works.py"
+    },
+    {
+      "title": "The number is a label from the index",
+      "code": "row = df.loc[10]",
+      "shownBy": "df.loc[10]['a']"
+    },
+    {
+      "title": "The first row, or an empty frame if there is none",
+      "code": "first = df.head(1)",
+      "shownBy": "df[df['a'] > 5].head(1).shape, no row matches"
+    }
   ]
 }

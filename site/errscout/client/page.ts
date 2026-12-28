@@ -3,7 +3,8 @@ const said = document.querySelector<HTMLElement>("#said");
 
 for (const b of document.querySelectorAll<HTMLButtonElement>("button[data-copy], button[data-copy-from]")) {
   b.hidden = false;
-  const label = b.textContent!;
+  // Only the visible word changes: the rest of the label is for screen readers and stays hidden.
+  const word = b.firstChild as Text, label = word.data;
   b.addEventListener("click", async () => {
     let done = "Copied";
     try {
@@ -12,11 +13,15 @@ for (const b of document.querySelectorAll<HTMLButtonElement>("button[data-copy],
         // Safari only allows a copy that starts inside the click, so it gets the promise and not its result.
         const text = fetch(copyFrom).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.text(); });
         await navigator.clipboard.write([new ClipboardItem({ "text/plain": text.then((t) => new Blob([t], { type: "text/plain" })) })]);
-      } else await navigator.clipboard.writeText(document.getElementById(copy!)!.textContent!.trimEnd() + "\n");
+      } else {
+        // A newline at the end would run a one-line command as soon as it is pasted into a shell.
+        const text = document.getElementById(copy!)!.textContent!.trimEnd();
+        await navigator.clipboard.writeText(text.includes("\n") ? `${text}\n` : text);
+      }
     } catch { done = "Couldn't copy"; }
-    b.textContent = done;
+    word.data = done;
     if (said) said.textContent = done;
-    setTimeout(() => { b.textContent = label; if (said) said.textContent = ""; }, 1800);
+    setTimeout(() => { word.data = label; if (said) said.textContent = ""; }, 1800);
   });
 }
 

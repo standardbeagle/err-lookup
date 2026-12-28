@@ -66,10 +66,20 @@ export interface Article {
   source?: { url: string; text: string };
   /** Default "code". */
   lead?: Lead;
+  /** Two or more ways out, each to copy on its own. Only on a page with a run; one without has causes. */
+  fixes?: Fix[];
   /** Set on a page that rests on reading the source, not on a run. */
   read?: Read;
   /** What gives this message. Only with read. */
   causes?: Cause[];
+}
+
+/** One way out: when it is the right one, and the command or code. */
+export interface Fix {
+  title: string;
+  code: string;
+  /** What shows that it works: the file name of the working script, or a call from the run, word for word. */
+  shownBy: string;
 }
 
 /** The source a page was worked out from. */
@@ -195,6 +205,7 @@ export function manifestProblems(dir = launchDir()): string[] {
 }
 
 function codeProblems({ article: a, read, causes, body, repo }: CodePage, bad: (why: string) => void): void {
+  if (a.fixes) bad("fixes are for pages with a run; put the working code in causes");
   for (const k of ["version", "at"] as const) if (!filled(read[k])) bad(`read has no ${k}`);
   if (!/^[0-9a-f]{40}$/.test(read.commit)) bad("read.commit must be a full commit hash");
   if (!isDate(read.at)) bad("read.at must be a date");
@@ -212,10 +223,18 @@ function codeProblems({ article: a, read, causes, body, repo }: CodePage, bad: (
   if (claim) bad(`says "${claim}", but nothing on this page was run`);
 }
 
-function runProblems(dir: string, { article: a, run, ...m }: RunPage, bad: (why: string) => void): void {
+function runProblems(dir: string, { article: a, run, repro, ...m }: RunPage, bad: (why: string) => void): void {
   if (a.causes) bad("causes are for pages read from the code");
   if (a.lead && !["code", "diff", "table"].includes(a.lead)) bad(`unknown lead "${a.lead}"`);
   if (a.lead === "table" && run.cases.length === 0) bad("lead is table, but the run made no other calls");
+  if (a.fixes?.length === 1) bad("a list of fixes needs at least two; one fix is the working script");
+  for (const [i, f] of (a.fixes ?? []).entries()) {
+    if (!filled(f.title) || !filled(f.code) || f.code !== f.code.trim()) bad(`fix ${i + 1} needs a title, and code with no blank space around it`);
+    if (a.fixes!.findIndex((x) => x.code === f.code || x.title === f.title) !== i) bad(`fix "${f.title}" repeats another one`);
+    const calls = run.cases.filter((c) => c.call === f.shownBy);
+    if (f.shownBy !== repro.works.file && calls.length === 0) bad(`fix "${f.title}" is shown by "${f.shownBy}", which is not in the run`);
+    if (calls.some((c) => c.result.includes(a.match ?? a.observedMessage))) bad(`fix "${f.title}" still gives the error in the run`);
+  }
   // The claim "tested" rests on these lines.
   if (run.inputs !== inputsHash(reproDir(dir, m))) bad(`the code changed since it was run; run: pnpm errscout run ${m.slug}`);
   if (filled(a.observedMessage)) {

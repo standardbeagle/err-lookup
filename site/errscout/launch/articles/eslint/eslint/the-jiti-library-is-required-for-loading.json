@@ -15,5 +15,17 @@
       "url": "https://github.com/antfu/eslint-config/issues/668",
       "title": "4.3.0 Error missing package jiti"
     }
+  ],
+  "fixes": [
+    {
+      "title": "Install the loader",
+      "code": "npm install --save-dev jiti",
+      "shownBy": "eslint.config.ts, jiti 2"
+    },
+    {
+      "title": "Let Node read the file, without jiti",
+      "code": "npx eslint --flag unstable_native_nodejs_ts_config",
+      "shownBy": "no jiti, --flag unstable_native_nodejs_ts_config"
+    }
   ]
 }

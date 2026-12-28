@@ -16,5 +16,22 @@
       "url": "https://stackoverflow.com/questions/44682018",
       "title": "TypeError: Object of type 'bytes' is not JSON serializable"
     }
+  ],
+  "fixes": [
+    {
+      "title": "A NumPy array",
+      "code": "jsonify(scores=scores.tolist())",
+      "shownBy": "works.py"
+    },
+    {
+      "title": "A single NumPy number",
+      "code": "jsonify(total=total.item())",
+      "shownBy": "works.py"
+    },
+    {
+      "title": "NumPy values all over the app",
+      "code": "import numpy as np\nfrom flask.json.provider import DefaultJSONProvider\n\ndef convert(v):\n    if isinstance(v, (np.ndarray, np.generic)):\n        return v.tolist()\n    return DefaultJSONProvider.default(v)\n\nclass Provider(DefaultJSONProvider):\n    default = staticmethod(convert)\n\napp.json = Provider(app)",
+      "shownBy": "np.array([1, 2]), with a default function that calls tolist()"
+    }
   ]
 }

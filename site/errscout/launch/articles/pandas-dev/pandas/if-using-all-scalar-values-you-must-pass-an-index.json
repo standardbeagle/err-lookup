@@ -11,5 +11,27 @@
       "url": "https://stackoverflow.com/questions/17839973",
       "title": "Constructing DataFrame from values in variables yields \"ValueError: If using all scalar values, you must pass an index\""
     }
+  ],
+  "fixes": [
+    {
+      "title": "The dict is one row",
+      "code": "df = pd.DataFrame([user])",
+      "shownBy": "works.py"
+    },
+    {
+      "title": "One row, with a row label you choose",
+      "code": "df = pd.DataFrame(user, index=[0])",
+      "shownBy": "pd.DataFrame({'a': 1, 'b': 2}, index=[0])"
+    },
+    {
+      "title": "One row per key",
+      "code": "df = pd.DataFrame(user.items(), columns=['key', 'value'])",
+      "shownBy": "pd.DataFrame({'a': 1, 'b': 2}.items(), columns=['key', 'value'])"
+    },
+    {
+      "title": "The dict is still JSON text",
+      "code": "import json\n\ndf = pd.DataFrame([json.loads(text)])",
+      "shownBy": "pd.DataFrame([json.loads('{\"a\": 1, \"b\": 2}')])"
+    }
   ]
 }

@@ -15,5 +15,17 @@
       "url": "https://stackoverflow.com/questions/51899990",
       "title": "Pass object to routes file used as middleware in nodejs"
     }
+  ],
+  "fixes": [
+    {
+      "title": "The file exports an object with the function in it",
+      "code": "app.use(auth.requireUser);",
+      "shownBy": "works.js"
+    },
+    {
+      "title": "The file uses export default",
+      "code": "app.use(require('./auth.mjs').default);",
+      "shownBy": "app.use(require('./esm.mjs').default)"
+    }
   ]
 }

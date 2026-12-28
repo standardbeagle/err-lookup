@@ -20,5 +20,22 @@
   "source": {
     "url": "https://github.com/spring-projects/spring-framework/blob/v7.1.1/spring-beans/src/main/java/org/springframework/beans/factory/NoSuchBeanDefinitionException.java#L77",
     "text": "NoSuchBeanDefinitionException.java in Spring 7.1.1"
-  }
+  },
+  "fixes": [
+    {
+      "title": "The class is in a package that is not scanned",
+      "code": "@ComponentScan(\"com.example\")",
+      "shownBy": "Works.java"
+    },
+    {
+      "title": "The class has no annotation",
+      "code": "@Bean\nMailer mailer() {\n    return new Mailer();\n}",
+      "shownBy": "a @Bean method returns it"
+    },
+    {
+      "title": "The bean may be missing",
+      "code": "@Autowired(required = false)\nprivate Mailer mailer;",
+      "shownBy": "@Autowired(required = false), nothing registered"
+    }
+  ]
 }

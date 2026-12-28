@@ -15,5 +15,27 @@
       "url": "https://stackoverflow.com/questions/25463423",
       "title": "res.sendFile absolute path"
     }
+  ],
+  "fixes": [
+    {
+      "title": "Build the full path",
+      "code": "res.sendFile(path.join(__dirname, 'index.html'));",
+      "shownBy": "works.js"
+    },
+    {
+      "title": "Name the folder",
+      "code": "res.sendFile('index.html', { root: __dirname });",
+      "shownBy": "res.sendFile('index.html', { root: __dirname })"
+    },
+    {
+      "title": "The server file is in src/, one folder down",
+      "code": "res.sendFile(path.join(__dirname, '../index.html'));",
+      "shownBy": "from src/: res.sendFile(path.join(__dirname, '../index.html'))"
+    },
+    {
+      "title": "The server file uses import",
+      "code": "res.sendFile(path.join(import.meta.dirname, 'index.html'));",
+      "shownBy": "in an ES module: res.sendFile(path.join(import.meta.dirname, 'index.html'))"
+    }
   ]
 }

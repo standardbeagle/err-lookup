@@ -16,5 +16,17 @@
       "url": "https://stackoverflow.com/questions/22821695",
       "title": "How to fix Hibernate LazyInitializationException: failed to lazily initialize a collection of roles, could not initialize proxy - no Session"
     }
+  ],
+  "fixes": [
+    {
+      "title": "Fetch it in the query",
+      "code": "Book book = session\n    .createQuery(\"from Book b left join fetch b.author\", Book.class)\n    .getSingleResult();",
+      "shownBy": "Works.java"
+    },
+    {
+      "title": "Load it before the session closes",
+      "code": "Hibernate.initialize(book.getAuthor());",
+      "shownBy": "Hibernate.initialize(book.getAuthor()) while open"
+    }
   ]
 }

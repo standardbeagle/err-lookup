@@ -3,6 +3,10 @@
 Written 2026-11-09. Nothing in this plan has been executed: no scan was started
 and no model call was made on either account.
 
+**State on 2026-12-28:** scans are stopped, and Andy chose to leave them so. The last session ended normally
+on 2026-12-23 (4 projects, 0 failures). On `beagle-ab` the cron jobs for the watchdog, the info pages and the
+provider probe are commented out with `GLM-OFF-2026-09-22`, and nothing was found that starts a session by itself.
+
 ## The short version
 
 - **The scanner last ran on 2026-09-23.** The published dataset is 2,311 repos

@@ -88,7 +88,7 @@ function runMarkdown(p: RunPage): string {
     `# ${a.title}`,
     `${a.project} (${p.repo}). ${basis(p)}, ${run.ranAt.slice(0, 10)}. Source: ${SITE}${p.path}`,
     "What you see:", fence(excerpt(p).map((l) => l.text).join("\n")), `What it means: ${a.means}`,
-    text[0]!,
+    text[0]!, ...(a.fixes ?? []).flatMap((f) => [`### ${f.title}`, fence(f.code, repro.works.file)]),
     `## The run that fails: ${repro.fails.file}`, fence(fileOf(p, repro.fails.file), repro.fails.file), "Printed:", fence(errorLine(p)),
     `## The run that works: ${repro.works.file}`, fence(fileOf(p, repro.works.file), repro.works.file), "Printed:", fence(run.works.output),
     ...(repro.show ?? []).flatMap((f) => [`Both use ${f}:`, fence(fileOf(p, f), f)]),

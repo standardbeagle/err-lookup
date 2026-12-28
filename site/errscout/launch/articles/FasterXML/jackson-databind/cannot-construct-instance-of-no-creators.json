@@ -20,5 +20,22 @@
   "source": {
     "url": "https://github.com/FasterXML/jackson-databind/blob/jackson-databind-2.23.1/src/main/java/com/fasterxml/jackson/databind/DeserializationContext.java#L1432",
     "text": "DeserializationContext.java in Jackson 2.23.1"
-  }
+  },
+  "fixes": [
+    {
+      "title": "Add a constructor without arguments",
+      "code": "private User() {}",
+      "shownBy": "the first class with a private constructor that takes nothing"
+    },
+    {
+      "title": "Keep your constructor",
+      "code": "@JsonCreator\nUser(@JsonProperty(\"name\") String name) {\n    this.name = name;\n}",
+      "shownBy": "a constructor with @JsonCreator and @JsonProperty"
+    },
+    {
+      "title": "Use a record",
+      "code": "record User(String name) {}",
+      "shownBy": "a record"
+    }
+  ]
 }

@@ -16,5 +16,22 @@
       "url": "https://stackoverflow.com/questions/15556499",
       "title": "Django DB Settings 'Improperly Configured' Error"
     }
+  ],
+  "fixes": [
+    {
+      "title": "A script of your own",
+      "code": "import os\n\nos.environ.setdefault('DJANGO_SETTINGS_MODULE', 'mysettings')",
+      "shownBy": "works.py"
+    },
+    {
+      "title": "A script that uses models",
+      "code": "import os\nimport django\n\nos.environ.setdefault('DJANGO_SETTINGS_MODULE', 'mysettings')\ndjango.setup()",
+      "shownBy": "import the User model after django.setup()"
+    },
+    {
+      "title": "Without a script",
+      "code": "python manage.py shell",
+      "shownBy": "python manage.py shell -c, on a manage.py that sets the variable"
+    }
   ]
 }
