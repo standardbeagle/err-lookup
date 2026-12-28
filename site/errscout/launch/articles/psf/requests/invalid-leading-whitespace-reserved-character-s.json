@@ -16,5 +16,17 @@
       "url": "https://github.com/hbrennhaeuser/homeassistant_integration_ntfy/issues/24",
       "title": "Unable to send multi-line message when sending attachments."
     }
+  ],
+  "fixes": [
+    {
+      "title": "A token from a file or a secret",
+      "code": "headers = {'Authorization': 'Bearer ' + token.strip()}",
+      "shownBy": "works.py"
+    },
+    {
+      "title": "A value you encode as base64",
+      "code": "import base64\n\nvalue = base64.b64encode(data).decode()",
+      "shownBy": "base64.b64encode(...).decode()"
+    }
   ]
 }

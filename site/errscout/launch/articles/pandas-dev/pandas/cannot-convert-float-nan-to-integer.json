@@ -15,5 +15,27 @@
   "source": {
     "url": "https://github.com/python/cpython/blob/v3.14.0/Objects/longobject.c#L463",
     "text": "longobject.c in Python itself"
-  }
+  },
+  "fixes": [
+    {
+      "title": "Keep the gap",
+      "code": "df['qty'] = df['qty'].astype('Int64')",
+      "shownBy": "works.py"
+    },
+    {
+      "title": "Put a 0 in the gap",
+      "code": "df['qty'] = df['qty'].fillna(0).astype(int)",
+      "shownBy": "s.fillna(0).astype(int)"
+    },
+    {
+      "title": "Drop the rows with a gap",
+      "code": "df = df.dropna(subset=['qty'])\ndf['qty'] = df['qty'].astype(int)",
+      "shownBy": "df = df.dropna(subset=['qty']), then df['qty'] = df['qty'].astype(int)"
+    },
+    {
+      "title": "Keep the gap and round the fractions",
+      "code": "df['qty'] = df['qty'].round().astype('Int64')",
+      "shownBy": "pd.Series([3.5, None]).round().astype('Int64')"
+    }
+  ]
 }

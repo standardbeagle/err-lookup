@@ -16,5 +16,17 @@
       "url": "https://stackoverflow.com/questions/17223517",
       "title": "Mongoose: CastError: Cast to ObjectId failed for value \"[object Object]\" at path \"_id\""
     }
+  ],
+  "fixes": [
+    {
+      "title": "The id comes from outside",
+      "code": "if (!mongoose.isObjectIdOrHexString(id)) return res.status(404).send('no such user');",
+      "shownBy": "works.js"
+    },
+    {
+      "title": "A word from your own URLs lands in /users/:id",
+      "code": "app.get('/users/new', newUser);\napp.get('/users/:id', showUser);",
+      "shownBy": "GET /users/new in Express, with /users/new declared first"
+    }
   ]
 }

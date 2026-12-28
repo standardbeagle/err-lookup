@@ -15,5 +15,22 @@
       "url": "https://github.com/BenLorantfy/nestjs-zod/issues/184",
       "title": "Swagger Generation Fails for z.date() due to JSON Schema Conversion Error"
     }
+  ],
+  "fixes": [
+    {
+      "title": "Keep z.date(), and describe it as a date-time string",
+      "code": "const schema = z.toJSONSchema(Event, {\n  unrepresentable: ({ zodSchema }) => {\n    if (zodSchema._zod.def.type === 'date') {\n      return { type: 'string', format: 'date-time' };\n    }\n  },\n});",
+      "shownBy": "works.mjs"
+    },
+    {
+      "title": "It is a string in your code too",
+      "code": "const createdAt = z.iso.datetime();",
+      "shownBy": "z.iso.datetime()"
+    },
+    {
+      "title": "A string in JSON, a Date in your code",
+      "code": "const createdAt = z.iso.datetime().pipe(z.coerce.date());\nconst schema = z.toJSONSchema(createdAt, { io: 'input' });",
+      "shownBy": "z.iso.datetime().pipe(z.coerce.date()) with io: 'input'"
+    }
   ]
 }

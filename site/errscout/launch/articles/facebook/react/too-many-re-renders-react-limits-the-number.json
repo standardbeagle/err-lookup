@@ -19,5 +19,17 @@
   "source": {
     "url": "https://github.com/facebook/react/blob/v19.3.1/packages/react-reconciler/src/ReactFiberHooks.js#L823",
     "text": "ReactFiberHooks.js in React 19.3.1"
-  }
+  },
+  "fixes": [
+    {
+      "title": "The setter belongs to a click",
+      "code": "<button onClick={() => setOpen(!open)}>Menu</button>",
+      "shownBy": "works.jsx"
+    },
+    {
+      "title": "The setter has to run while rendering",
+      "code": "if (count < 3) setCount(count + 1);",
+      "shownBy": "if (v < 3) set(v + 1) in the component body"
+    }
+  ]
 }

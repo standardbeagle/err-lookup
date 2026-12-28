@@ -25,7 +25,8 @@ Paths are relative to this folder. `REPRO` is the page's folder under `site/errs
    - `code` otherwise: both scripts, one after the other
 
    Code comes before the explanation on every page. Four judges out of four asked for that when it didn't.
-7. **Hold back what isn't settled.** Nobody reads every page before it goes up, so a draft that `draft.py` exits 1 on is not published. Fix the notes or leave the page out.
+7. **List the fixes.** When the page offers more than one way out, put each in `fixes` in the article's JSON: a `title` that says when it is the right one, the `code` alone and ready to paste, and `shownBy`, the working script's file name or the call from the run that shows it. A fix the run doesn't show needs a new call in the run first.
+8. **Hold back what isn't settled.** Nobody reads every page before it goes up, so a draft that `draft.py` exits 1 on is not published. Fix the notes or leave the page out.
 
 ## What is essential
 

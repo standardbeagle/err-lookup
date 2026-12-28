@@ -16,5 +16,22 @@
       "url": "https://stackoverflow.com/questions/17091769",
       "title": "Python pandas: fill a dataframe row by row"
     }
+  ],
+  "fixes": [
+    {
+      "title": "The values are a result of their own",
+      "code": "cities = pd.DataFrame({'cities': df['city'].unique()})",
+      "shownBy": "works.py"
+    },
+    {
+      "title": "Fill the first rows and leave NaN in the rest",
+      "code": "df['new'] = pd.Series(values, index=df.index[:len(values)])",
+      "shownBy": "df['b'] = pd.Series([1, 2], index=df.index[:2]), same df"
+    },
+    {
+      "title": "The same value in every row",
+      "code": "df['new'] = 7",
+      "shownBy": "df['b'] = 7"
+    }
   ]
 }

@@ -15,5 +15,22 @@
       "url": "https://stackoverflow.com/questions/43245040",
       "title": "How can I use Jest to spy on a method call?"
     }
+  ],
+  "fixes": [
+    {
+      "title": "Watch the real function",
+      "code": "jest.spyOn(mailer, 'send');\nmailer.send('ada@example.com');\nexpect(mailer.send).toHaveBeenCalled();",
+      "shownBy": "jest.spyOn(m, 'send'), then expect(m.send)"
+    },
+    {
+      "title": "Watch it, and keep it from running",
+      "code": "jest.spyOn(mailer, 'send').mockReturnValue('nothing sent');",
+      "shownBy": "jest.spyOn(m, 'send').mockReturnValue('nothing sent')"
+    },
+    {
+      "title": "Replace the whole module",
+      "code": "jest.mock('./mailer');",
+      "shownBy": "jest.mock('./mailer'), then expect(mailer.send)"
+    }
   ]
 }

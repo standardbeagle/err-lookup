@@ -11,5 +11,22 @@
       "url": "https://stackoverflow.com/questions/75608323",
       "title": "How do I solve \"error: externally-managed-environment\" every time I use pip 3?"
     }
+  ],
+  "fixes": [
+    {
+      "title": "An environment for your project",
+      "code": "python3 -m venv .venv\n.venv/bin/pip install requests",
+      "shownBy": "works.sh"
+    },
+    {
+      "title": "The same, with plain pip from then on",
+      "code": "python3 -m venv .venv\n. .venv/bin/activate\npip install requests",
+      "shownBy": ". v/bin/activate, then pip install cowsay"
+    },
+    {
+      "title": "A folder next to your script",
+      "code": "pip install --target libs requests",
+      "shownBy": "pip install --target libs requests"
+    }
   ]
 }

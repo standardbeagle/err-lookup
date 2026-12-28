@@ -15,5 +15,22 @@
       "url": "https://stackoverflow.com/questions/19875789",
       "title": "Django gives Bad Request (400) when DEBUG = False"
     }
+  ],
+  "fixes": [
+    {
+      "title": "Name the hosts, and your own machine",
+      "code": "ALLOWED_HOSTS = ['example.com', 'localhost', '127.0.0.1']",
+      "shownBy": "works.py"
+    },
+    {
+      "title": "A domain and every subdomain",
+      "code": "ALLOWED_HOSTS = ['.example.com']",
+      "shownBy": "DEBUG=False, ALLOWED_HOSTS=['.example.com'], request for www.example.com"
+    },
+    {
+      "title": "Only for development",
+      "code": "DEBUG = True",
+      "shownBy": "DEBUG=True, ALLOWED_HOSTS=[], request for localhost"
+    }
   ]
 }

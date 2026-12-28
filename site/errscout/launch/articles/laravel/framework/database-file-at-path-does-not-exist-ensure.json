@@ -20,5 +20,17 @@
       "url": "https://github.com/usetrmnl/larapaper/issues/51",
       "title": "Cannot find database.sqlite with docker-compose deployment"
     }
+  ],
+  "fixes": [
+    {
+      "title": "In .env, name the file and not a database",
+      "code": "DB_DATABASE=database/database.sqlite",
+      "shownBy": "DB_DATABASE=database/database.sqlite, run in the project folder"
+    },
+    {
+      "title": "The file is gone, and an empty database will do",
+      "code": "php artisan migrate --force",
+      "shownBy": "the file is gone, php artisan migrate --force"
+    }
   ]
 }

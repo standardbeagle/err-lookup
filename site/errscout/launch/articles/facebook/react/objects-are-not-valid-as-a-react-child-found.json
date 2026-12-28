@@ -20,5 +20,27 @@
   "source": {
     "url": "https://github.com/facebook/react/blob/v19.3.1/packages/react-reconciler/src/ReactChildFiber.js#L316",
     "text": "ReactChildFiber.js in React 19.3.1"
-  }
+  },
+  "fixes": [
+    {
+      "title": "One field of an object",
+      "code": "<p>{user.name}</p>",
+      "shownBy": "works.jsx"
+    },
+    {
+      "title": "A list of objects",
+      "code": "<ul>{users.map((u) => <li key={u.id}>{u.name}</li>)}</ul>",
+      "shownBy": "<ul>{[user].map((u) => <li key={u.name}>{u.name}</li>)}</ul>"
+    },
+    {
+      "title": "A Date",
+      "code": "<p>{date.toISOString()}</p>",
+      "shownBy": "<p>{new Date(0).toISOString()}</p>"
+    },
+    {
+      "title": "An Error",
+      "code": "<p>{error.message}</p>",
+      "shownBy": "<p>{new Error('no network').message}</p>"
+    }
+  ]
 }

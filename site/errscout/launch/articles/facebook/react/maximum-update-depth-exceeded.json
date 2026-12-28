@@ -11,5 +11,22 @@
       "url": "https://stackoverflow.com/questions/48497358",
       "title": "ReactJS: Maximum update depth exceeded error"
     }
+  ],
+  "fixes": [
+    {
+      "title": "The effect depends on an object made in the component",
+      "code": "useEffect(() => {\n  setTotal((t) => t + prices.length);\n}, [options.currency, prices.length]);",
+      "shownBy": "works.jsx"
+    },
+    {
+      "title": "The effect should run once",
+      "code": "useEffect(() => {\n  setCount(count + 1);\n}, []);",
+      "shownBy": "useEffect with [], sets a new number"
+    },
+    {
+      "title": "setState in componentDidUpdate",
+      "code": "componentDidUpdate() {\n  if (this.state.count < 5) this.setState({ count: this.state.count + 1 });\n}",
+      "shownBy": "componentDidUpdate calls setState if v < 5"
+    }
   ]
 }
