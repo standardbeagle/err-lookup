@@ -1,7 +1,7 @@
 {
   "project": "Zod",
   "title": "Date cannot be represented in JSON Schema",
-  "description": "z.toJSONSchema() throws on z.date(). Pass unrepresentable: 'any' and an override together, or use z.iso.datetime() for a string field.",
+  "description": "z.toJSONSchema() throws on z.date(). Pass a function as unrepresentable, or use z.iso.datetime() for a string field.",
   "observedMessage": "Date cannot be represented in JSON Schema",
   "means": "JSON has no date type, so Zod has nothing to turn `z.date()` into, and it stops instead of guessing. The message doesn't say which field the date is in.",
   "casesTitle": "What each Zod schema and option gives",

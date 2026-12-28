@@ -5,6 +5,8 @@ const on = 'Zod ' + JSON.parse(readFileSync('node_modules/zod/package.json')).ve
 const toDate = ({ zodSchema, jsonSchema }) => {
   if (zodSchema._zod.def.type === 'date') Object.assign(jsonSchema, { type: 'string', format: 'date-time' });
 };
+const dates = ({ zodSchema }) => (zodSchema._zod.def.type === 'date' ? { type: 'string', format: 'date-time' } : undefined);
+const coerced = z.iso.datetime().pipe(z.coerce.date());
 const codec = z.codec(z.iso.datetime(), z.date(), {
   decode: (s) => new Date(s),
   encode: (d) => d.toISOString(),
@@ -24,7 +26,11 @@ const cases = {
   "a z.codec() from ISO string to Date": () => brief(z.toJSONSchema(codec)),
   "that codec with io: 'input'": () => brief(z.toJSONSchema(codec, { io: 'input' })),
   "that codec, decoding '2026-01-02T03:04:05Z'": () => 'Date ' + codec.decode('2026-01-02T03:04:05Z').toISOString(),
-  "both options, on an object that also has a z.bigint()": () => JSON.stringify(z.toJSONSchema(mixed, { unrepresentable: 'any', override: toDate }).properties),
+  "z.iso.datetime().pipe(z.coerce.date()) with io: 'input'": () => brief(z.toJSONSchema(coerced, { io: 'input' })),
+  "z.iso.datetime().pipe(z.coerce.date()), no options": () => brief(z.toJSONSchema(coerced)),
+  "that coerced pipe, parsing '2026-01-02T03:04:05Z'": () => 'Date ' + coerced.parse('2026-01-02T03:04:05Z').toISOString(),
+  "the function, on an object that also has a z.bigint()": () => JSON.stringify(z.toJSONSchema(mixed, { unrepresentable: dates }).properties),
+  "unrepresentable: 'any' and an override, on that object": () => JSON.stringify(z.toJSONSchema(mixed, { unrepresentable: 'any', override: toDate }).properties),
   "z.date() parsing '2026-01-02T03:04:05Z'": () => String(z.date().parse('2026-01-02T03:04:05Z')),
   "z.bigint(), no options": () => brief(z.toJSONSchema(z.bigint())),
 };

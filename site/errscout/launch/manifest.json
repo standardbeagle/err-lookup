@@ -158,8 +158,8 @@
     "oldPath": "/colinhacks/zod/date-cannot-be-represented-in-json-schema/",
     "status": "published",
     "publishedAt": "2026-12-27T18:42:42.060Z",
-    "updatedAt": "2026-12-27T22:15:39.100Z",
-    "contentHash": "5439719fb7f2b9d7"
+    "updatedAt": "2026-12-28T01:33:57.920Z",
+    "contentHash": "f279058117c923b9"
   },
   {
     "slug": "vitejs/vite/port-is-already-in-use",

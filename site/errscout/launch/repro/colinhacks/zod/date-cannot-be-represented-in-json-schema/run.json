@@ -1,6 +1,6 @@
 {
-  "ranAt": "2026-12-27T01:41:53.384Z",
-  "inputs": "31065b5c97b8a09e",
+  "ranAt": "2026-12-28T01:33:56.131Z",
+  "inputs": "c410530225ec5d78",
   "versions": [
     "Zod 4.6.7",
     "Node.js v24.24.0"
@@ -66,7 +66,27 @@
     },
     {
       "on": "Zod 4.6.7",
-      "call": "both options, on an object that also has a z.bigint()",
+      "call": "z.iso.datetime().pipe(z.coerce.date()) with io: 'input'",
+      "result": "{\"type\":\"string\",\"format\":\"date-time\"} and a regular expression as pattern"
+    },
+    {
+      "on": "Zod 4.6.7",
+      "call": "z.iso.datetime().pipe(z.coerce.date()), no options",
+      "result": "Error: Date cannot be represented in JSON Schema"
+    },
+    {
+      "on": "Zod 4.6.7",
+      "call": "that coerced pipe, parsing '2026-01-02T03:04:05Z'",
+      "result": "Date 2026-01-02T03:04:05.000Z"
+    },
+    {
+      "on": "Zod 4.6.7",
+      "call": "the function, on an object that also has a z.bigint()",
+      "result": "Error: BigInt cannot be represented in JSON Schema"
+    },
+    {
+      "on": "Zod 4.6.7",
+      "call": "unrepresentable: 'any' and an override, on that object",
       "result": "{\"at\":{\"type\":\"string\",\"format\":\"date-time\"},\"id\":{}}"
     },
     {
