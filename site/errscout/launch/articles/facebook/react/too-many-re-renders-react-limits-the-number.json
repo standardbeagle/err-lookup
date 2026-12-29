@@ -1,9 +1,9 @@
 {
   "project": "React",
   "title": "Too many re-renders. React limits the number of renders",
-  "description": "A state setter runs while the component is rendering, most often because onClick was given a call and not a function.",
+  "description": "Something sets state while your component is still rendering. Most often it's an onClick that calls the function instead of passing it.",
   "observedMessage": "Too many re-renders. React limits the number of renders to prevent an infinite loop.",
-  "means": "Your component sets its own state while it is rendering, so every render starts another. React stops the loop, but doesn't say which setter keeps it going.",
+  "means": "Your component changes its own state while it's rendering, which makes it render again, which changes the state again. React puts a stop to it, but it won't tell you which setter is doing it.",
   "casesTitle": "Which setters loop",
   "lead": "diff",
   "seen": [

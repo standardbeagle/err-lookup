@@ -1,9 +1,9 @@
 {
   "project": "Python Requests",
   "title": "InvalidSchema: No connection adapters were found",
-  "description": "Requests has no adapter for the way this URL starts. A port without a scheme, as in localhost:8080, or stray quote marks are enough.",
+  "description": "Requests doesn't recognise how your URL starts. A missing http:// is enough, as in localhost:8080, and so are stray quote marks around the URL.",
   "observedMessage": "No connection adapters were found for 'localhost:8080/health'",
-  "means": "An adapter is the part of Requests that speaks one protocol. It has one for `http://` and one for `https://`, and your URL starts with neither. The message shows the URL but never says that its start is the problem.",
+  "means": "An adapter is the part of Requests that speaks a protocol, and out of the box there's one for `http://` and one for `https://`. Your URL starts with neither. It's easy to miss, because the message prints the whole URL without saying the problem is right at the start.",
   "match": "No connection adapters were found for",
   "casesTitle": "Which URLs get past the adapter check",
   "lead": "table",

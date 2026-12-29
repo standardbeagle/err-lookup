@@ -113,8 +113,8 @@
     "oldPath": "/eslint/eslint/the-jiti-library-is-required-for-loading-typescr/",
     "status": "published",
     "publishedAt": "2026-12-27T18:42:42.059Z",
-    "updatedAt": "2026-12-28T19:00:51.874Z",
-    "contentHash": "d54f80671f550a4c"
+    "updatedAt": "2026-12-29T02:06:12.670Z",
+    "contentHash": "df83ced2d0a517eb"
   },
   {
     "slug": "expressjs/express/app-use-requires-a-middleware-function",
@@ -122,8 +122,8 @@
     "oldPath": "/expressjs/express/app-use-requires-a-middleware-function/",
     "status": "published",
     "publishedAt": "2026-12-27T18:42:42.060Z",
-    "updatedAt": "2026-12-28T19:00:51.875Z",
-    "contentHash": "35303c208cb81835"
+    "updatedAt": "2026-12-29T02:07:58.456Z",
+    "contentHash": "26644c696ea3a591"
   },
   {
     "slug": "vllm-project/vllm/reasoningconfig-failed-to-tokenize-reasoning",
@@ -158,8 +158,8 @@
     "oldPath": "/colinhacks/zod/date-cannot-be-represented-in-json-schema/",
     "status": "published",
     "publishedAt": "2026-12-27T18:42:42.060Z",
-    "updatedAt": "2026-12-28T19:00:51.875Z",
-    "contentHash": "383b343d73b4639b"
+    "updatedAt": "2026-12-29T02:07:58.457Z",
+    "contentHash": "b55ac8fd1159f6d5"
   },
   {
     "slug": "vitejs/vite/port-is-already-in-use",
@@ -167,8 +167,8 @@
     "oldPath": "/vitejs/vite/port-port-is-already-in-use/",
     "status": "published",
     "publishedAt": "2026-12-27T18:42:42.060Z",
-    "updatedAt": "2026-12-27T22:15:39.100Z",
-    "contentHash": "68dfed6c3d239d4a"
+    "updatedAt": "2026-12-29T02:07:58.457Z",
+    "contentHash": "89892e21d8ae79c5"
   },
   {
     "slug": "urllib3/urllib3/cant-connect-to-https-url-because-the-ssl-module",
@@ -185,8 +185,8 @@
     "oldPath": "/psf/requests/no-connection-adapters-were-found-for-url-r/",
     "status": "published",
     "publishedAt": "2026-12-27T18:42:42.060Z",
-    "updatedAt": "2026-12-27T22:15:39.100Z",
-    "contentHash": "1a91be899af894cf"
+    "updatedAt": "2026-12-29T02:07:58.457Z",
+    "contentHash": "54d12bd6cd380137"
   },
   {
     "slug": "rust-lang/cargo/manifest-is-missing-either-a-package",
@@ -230,8 +230,8 @@
     "oldPath": "/laravel/framework/database-file-at-path-path-does-not-exist-en/",
     "status": "published",
     "publishedAt": "2026-12-27T18:42:42.060Z",
-    "updatedAt": "2026-12-28T19:00:51.875Z",
-    "contentHash": "3beac7aa185a9be9"
+    "updatedAt": "2026-12-29T02:07:58.457Z",
+    "contentHash": "1ef979395f8b546e"
   },
   {
     "slug": "pydantic/pydantic/the-type-annotation-for-pydantic-extra",
@@ -266,8 +266,8 @@
     "oldPath": "/spring-projects/spring-boot/unable-to-find-a-suitable-main-class-please-add-a/",
     "status": "published",
     "publishedAt": "2026-12-27T18:42:42.060Z",
-    "updatedAt": "2026-12-27T22:15:39.100Z",
-    "contentHash": "ea9719046fe3560e"
+    "updatedAt": "2026-12-29T02:07:58.457Z",
+    "contentHash": "458ef1be0d81f9ff"
   },
   {
     "slug": "2dust/v2rayN/failed-to-run-core-please-check-the-prompt",
@@ -302,8 +302,8 @@
     "oldPath": "/psf/requests/invalid-leading-whitespace-reserved-character-s/",
     "status": "published",
     "publishedAt": "2026-12-27T18:42:42.061Z",
-    "updatedAt": "2026-12-28T19:00:51.875Z",
-    "contentHash": "b95b59ca5aefe99b"
+    "updatedAt": "2026-12-29T02:06:12.672Z",
+    "contentHash": "fc0f15d92b4aee57"
   },
   {
     "slug": "abhigyanpatwari/GitNexus/analyzer-build-or-dependency-runtime-changed-while",
@@ -320,8 +320,8 @@
     "oldPath": "/pallets/flask/unable-to-build-urls-outside-an-active-request-wit/",
     "status": "published",
     "publishedAt": "2026-12-27T18:42:42.061Z",
-    "updatedAt": "2026-12-27T22:15:39.101Z",
-    "contentHash": "769f3a432484566b"
+    "updatedAt": "2026-12-29T02:07:58.458Z",
+    "contentHash": "2bfd941b65016f80"
   },
   {
     "slug": "guzzle/guzzle/the-scheme-is-not-allowed-by-the-protocols-request",
@@ -401,8 +401,8 @@
     "oldPath": "/pandas-dev/pandas/if-using-all-scalar-values-you-must-pass-an-index/",
     "status": "published",
     "publishedAt": "2026-12-27T18:42:42.061Z",
-    "updatedAt": "2026-12-28T19:00:51.872Z",
-    "contentHash": "5f830bffa5bccb7a"
+    "updatedAt": "2026-12-29T02:07:58.458Z",
+    "contentHash": "e3cf2e5fb3522548"
   },
   {
     "slug": "pandas-dev/pandas/cannot-convert-float-nan-to-integer",
@@ -410,8 +410,8 @@
     "oldPath": "/pandas-dev/pandas/cannot-convert-float-nan-to-integer-4f37d3/",
     "status": "published",
     "publishedAt": "2026-12-27T18:42:42.061Z",
-    "updatedAt": "2026-12-28T19:00:51.874Z",
-    "contentHash": "3108e6e1b7525aff"
+    "updatedAt": "2026-12-29T02:07:58.458Z",
+    "contentHash": "218fbe5ca1b40c96"
   },
   {
     "slug": "pandas-dev/pandas/length-of-values-does-not-match-length-of-index",
@@ -419,8 +419,8 @@
     "oldPath": "/pandas-dev/pandas/length-of-values-len-data-does-not-match-leng/",
     "status": "published",
     "publishedAt": "2026-12-27T18:42:42.061Z",
-    "updatedAt": "2026-12-28T19:00:51.874Z",
-    "contentHash": "02e120f4495b9f38"
+    "updatedAt": "2026-12-29T02:07:58.458Z",
+    "contentHash": "daf1935860854363"
   },
   {
     "slug": "facebook/react/objects-are-not-valid-as-a-react-child-found",
@@ -428,8 +428,8 @@
     "oldPath": "/facebook/react/objects-are-not-valid-as-a-react-child-found-c/",
     "status": "published",
     "publishedAt": "2026-12-27T18:42:42.061Z",
-    "updatedAt": "2026-12-28T19:00:51.876Z",
-    "contentHash": "846adb31ddfcc635"
+    "updatedAt": "2026-12-29T02:06:12.672Z",
+    "contentHash": "eeba3183ceca0e3e"
   },
   {
     "slug": "facebook/react/element-type-is-invalid-expected-a-string",
@@ -437,8 +437,8 @@
     "oldPath": "/facebook/react/130/",
     "status": "published",
     "publishedAt": "2026-12-27T18:42:42.061Z",
-    "updatedAt": "2026-12-27T22:15:39.102Z",
-    "contentHash": "e3805e00296f3af6"
+    "updatedAt": "2026-12-29T02:07:58.459Z",
+    "contentHash": "e2862b9e1ae91227"
   },
   {
     "slug": "facebook/react/too-many-re-renders-react-limits-the-number",
@@ -446,8 +446,8 @@
     "oldPath": "/facebook/react/too-many-re-renders-react-limits-the-number-of-re/",
     "status": "published",
     "publishedAt": "2026-12-27T18:42:42.061Z",
-    "updatedAt": "2026-12-28T19:00:51.876Z",
-    "contentHash": "8f36309be95626d9"
+    "updatedAt": "2026-12-29T02:06:12.673Z",
+    "contentHash": "2fa5a5706f0c07a7"
   },
   {
     "slug": "pallets/flask/object-of-type-is-not-json-serializable",
@@ -455,8 +455,8 @@
     "oldPath": "/pallets/flask/object-of-type-type-o-name-is-not-json-seri/",
     "status": "published",
     "publishedAt": "2026-12-27T18:42:42.061Z",
-    "updatedAt": "2026-12-28T19:01:48.377Z",
-    "contentHash": "9cdfb6596cc04aab"
+    "updatedAt": "2026-12-29T02:07:58.459Z",
+    "contentHash": "2ef516186b8fcf7a"
   },
   {
     "slug": "expressjs/express/path-must-be-absolute-or-specify-root-to-res",
@@ -464,8 +464,8 @@
     "oldPath": "/expressjs/express/path-must-be-absolute-or-specify-root-to-res-sendf/",
     "status": "published",
     "publishedAt": "2026-12-27T18:42:42.061Z",
-    "updatedAt": "2026-12-28T19:00:51.876Z",
-    "contentHash": "ea731127ba9683a4"
+    "updatedAt": "2026-12-29T02:06:12.673Z",
+    "contentHash": "5226fff9130969cc"
   },
   {
     "slug": "Automattic/mongoose/cast-to-objectid-failed-for-value-type-at-path",
@@ -473,8 +473,8 @@
     "oldPath": "/Automattic/mongoose/cast-to-objectid-failed-for-value-value-type/",
     "status": "published",
     "publishedAt": "2026-12-27T18:42:42.061Z",
-    "updatedAt": "2026-12-28T19:00:51.876Z",
-    "contentHash": "245e74a04ad68b1a"
+    "updatedAt": "2026-12-29T02:07:58.459Z",
+    "contentHash": "e098e78170382567"
   },
   {
     "slug": "django/django/you-must-set-settings-allowed-hosts-if-debug",
@@ -482,8 +482,8 @@
     "oldPath": "/django/django/you-must-set-settings-allowed-hosts-if-debug-is-fa/",
     "status": "published",
     "publishedAt": "2026-12-27T18:42:42.061Z",
-    "updatedAt": "2026-12-28T19:00:51.877Z",
-    "contentHash": "460a7cfb8fe4bb24"
+    "updatedAt": "2026-12-29T02:07:58.460Z",
+    "contentHash": "e9843647ebbed8d8"
   },
   {
     "slug": "spring-projects/spring-framework/no-qualifying-bean-of-type-available",
@@ -491,8 +491,8 @@
     "oldPath": "/spring-projects/spring-framework/no-qualifying-bean-of-type-available/",
     "status": "published",
     "publishedAt": "2026-12-27T18:42:42.062Z",
-    "updatedAt": "2026-12-28T19:00:51.877Z",
-    "contentHash": "2a807262ae2d3f87"
+    "updatedAt": "2026-12-29T02:07:58.460Z",
+    "contentHash": "f696d41ccf27bf67"
   },
   {
     "slug": "pypa/pip/this-environment-is-externally-managed",
@@ -500,8 +500,8 @@
     "oldPath": "/pypa/pip/this-environment-is-externally-managed/",
     "status": "published",
     "publishedAt": "2026-12-27T18:42:42.062Z",
-    "updatedAt": "2026-12-28T19:00:51.877Z",
-    "contentHash": "dc09fc56700a6b94"
+    "updatedAt": "2026-12-29T02:07:58.460Z",
+    "contentHash": "c2d24f17a43b0e81"
   },
   {
     "slug": "pypa/pip/no-matching-distribution-found-for",
@@ -509,8 +509,8 @@
     "oldPath": "/pypa/pip/no-matching-distribution-found-for-req/",
     "status": "published",
     "publishedAt": "2026-12-27T18:42:42.062Z",
-    "updatedAt": "2026-12-27T22:15:39.103Z",
-    "contentHash": "4c00e9070f6be84e"
+    "updatedAt": "2026-12-29T02:07:58.460Z",
+    "contentHash": "dc6e9a23c820ca30"
   },
   {
     "slug": "facebook/react/invalid-hook-call-hooks-can-only-be-called-inside",
@@ -518,8 +518,8 @@
     "oldPath": "/facebook/react/invalid-hook-call-hooks-can-only-be-called-inside-6cb246/",
     "status": "published",
     "publishedAt": "2026-12-27T18:42:42.062Z",
-    "updatedAt": "2026-12-27T22:15:39.103Z",
-    "contentHash": "5123aebe8f7f5d9c"
+    "updatedAt": "2026-12-29T02:07:58.460Z",
+    "contentHash": "7fcdf266d3fc53bb"
   },
   {
     "slug": "facebook/react/maximum-update-depth-exceeded",
@@ -527,8 +527,8 @@
     "oldPath": "/facebook/react/185/",
     "status": "published",
     "publishedAt": "2026-12-27T18:42:42.062Z",
-    "updatedAt": "2026-12-28T19:00:51.877Z",
-    "contentHash": "434da2e1b30c7362"
+    "updatedAt": "2026-12-29T02:06:12.674Z",
+    "contentHash": "c0cfc588eb428b86"
   },
   {
     "slug": "hibernate/hibernate-orm/could-not-initialize-proxy-no-session",
@@ -536,8 +536,8 @@
     "oldPath": "/hibernate/hibernate-orm/could-not-initialize-proxy-no-session/",
     "status": "published",
     "publishedAt": "2026-12-27T18:42:42.062Z",
-    "updatedAt": "2026-12-28T19:00:51.877Z",
-    "contentHash": "64845bfb0f4dcf25"
+    "updatedAt": "2026-12-29T02:07:58.460Z",
+    "contentHash": "23315d5262b98809"
   },
   {
     "slug": "FasterXML/jackson-databind/cannot-construct-instance-of-no-creators",
@@ -545,8 +545,8 @@
     "oldPath": "/FasterXML/jackson-databind/cannot-construct-instance-of-s-problem-s/",
     "status": "published",
     "publishedAt": "2026-12-27T18:42:42.062Z",
-    "updatedAt": "2026-12-28T19:00:51.878Z",
-    "contentHash": "9ff4f891bb434d57"
+    "updatedAt": "2026-12-29T02:07:58.460Z",
+    "contentHash": "ae7bd38ee87a37f0"
   },
   {
     "slug": "jestjs/jest/value-must-be-a-mock-or-spy-function",
@@ -554,8 +554,8 @@
     "oldPath": "/jestjs/jest/received-color-received-value-must-be-a-mock/",
     "status": "published",
     "publishedAt": "2026-12-27T18:42:42.062Z",
-    "updatedAt": "2026-12-28T19:00:51.878Z",
-    "contentHash": "fd8b3645d3ad3fdd"
+    "updatedAt": "2026-12-29T02:06:12.674Z",
+    "contentHash": "3742769582cc787e"
   },
   {
     "slug": "babel/babel/super-expression-must-either-be-null-or-a-function",
@@ -563,8 +563,8 @@
     "oldPath": "/babel/babel/super-expression-must-either-be-null-or-a-function/",
     "status": "published",
     "publishedAt": "2026-12-27T18:42:42.062Z",
-    "updatedAt": "2026-12-27T22:15:39.103Z",
-    "contentHash": "1c589bbbe5a865d5"
+    "updatedAt": "2026-12-29T02:07:58.461Z",
+    "contentHash": "e555b4e843d4b115"
   },
   {
     "slug": "pandas-dev/pandas/single-positional-indexer-is-out-of-bounds",
@@ -572,8 +572,8 @@
     "oldPath": "/pandas-dev/pandas/single-positional-indexer-is-out-of-bounds/",
     "status": "published",
     "publishedAt": "2026-12-27T18:42:42.062Z",
-    "updatedAt": "2026-12-28T19:00:51.874Z",
-    "contentHash": "2fa3ce1d461ca654"
+    "updatedAt": "2026-12-29T02:06:12.675Z",
+    "contentHash": "cee47332945202e7"
   },
   {
     "slug": "django/django/requested-but-settings-are-not-configured",
@@ -581,8 +581,8 @@
     "oldPath": "/django/django/requested-s-but-settings-are-not-configured-you/",
     "status": "published",
     "publishedAt": "2026-12-27T18:42:42.062Z",
-    "updatedAt": "2026-12-28T19:00:51.877Z",
-    "contentHash": "10da3069ad34a42c"
+    "updatedAt": "2026-12-29T02:06:12.675Z",
+    "contentHash": "191382ee653fe2e1"
   },
   {
     "slug": "redis/node-redis/the-client-is-closed",
@@ -590,8 +590,8 @@
     "oldPath": "/redis/node-redis/the-client-is-closed-0a3aab/",
     "status": "published",
     "publishedAt": "2026-12-27T22:19:40.647Z",
-    "updatedAt": "2026-12-27T22:19:40.647Z",
-    "contentHash": "b5670a3e06b557bd"
+    "updatedAt": "2026-12-29T02:06:12.675Z",
+    "contentHash": "4a334bb187f1b6c0"
   },
   {
     "slug": "nestjs/nest/forbidden-resource",
@@ -599,8 +599,8 @@
     "oldPath": "/nestjs/nest/forbidden-resource-52910f/",
     "status": "published",
     "publishedAt": "2026-12-27T22:19:40.648Z",
-    "updatedAt": "2026-12-27T22:19:40.648Z",
-    "contentHash": "caa05521d8784bbc"
+    "updatedAt": "2026-12-29T02:07:58.461Z",
+    "contentHash": "861fd0dd8d50d2db"
   },
   {
     "slug": "pandas-dev/pandas/no-columns-to-parse-from-file",
@@ -608,7 +608,7 @@
     "oldPath": "/pandas-dev/pandas/no-columns-to-parse-from-file/",
     "status": "published",
     "publishedAt": "2026-12-27T22:19:40.648Z",
-    "updatedAt": "2026-12-27T22:19:40.648Z",
-    "contentHash": "c92bd40e43037fd4"
+    "updatedAt": "2026-12-29T02:06:12.675Z",
+    "contentHash": "be38288ca36a3242"
   }
 ]

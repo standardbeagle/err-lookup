@@ -1,9 +1,9 @@
 {
   "project": "Spring",
   "title": "NoSuchBeanDefinitionException: No qualifying bean of type … available",
-  "description": "Spring found no bean it can use for that type. Often the class has its annotation, but sits in a package that is never scanned.",
+  "description": "Spring couldn't find a bean of that type. Often the class has the right annotation but sits in a package Spring never looks in.",
   "observedMessage": "No qualifying bean of type 'com.example.mail.Mailer' available",
-  "means": "A bean is an object Spring creates and manages for you. Something asked for one of this type and Spring has none. The class may well exist: if Spring never looked in its package, you get this same message and no hint.",
+  "means": "A bean is an object that Spring creates and looks after for you. Something asked for one of this type, and Spring doesn't have one. Your class may be there and look fine. If Spring never looked in its package, you get this same message and no hint.",
   "match": "No qualifying bean of type",
   "casesTitle": "What Spring needs to find a bean",
   "lead": "diff",

@@ -1,9 +1,9 @@
 {
   "project": "Babel",
   "title": "TypeError: Super expression must either be null or a function",
-  "description": "The class after extends is undefined or an object when the file runs. Check its spelling, its import and circular imports.",
+  "description": "Whatever comes after extends isn't a class by the time the file runs. Check the spelling, the import, and whether two files import each other.",
   "observedMessage": "Super expression must either be null or a function",
-  "means": "\"Super expression\" is whatever you wrote after `extends`, and it isn't a class. The message doesn't say which class is broken, or what it got instead.",
+  "means": "The \"super expression\" is whatever you wrote after `extends`, and it turned out not to be a class. The message names neither the class nor what it got instead.",
   "casesTitle": "What a class can extend",
   "lead": "diff",
   "seen": [

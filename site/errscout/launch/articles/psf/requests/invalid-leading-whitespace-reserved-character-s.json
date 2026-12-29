@@ -1,9 +1,9 @@
 {
   "project": "Python Requests",
   "title": "InvalidHeader: Invalid leading whitespace, reserved character(s), or return character(s)",
-  "description": "A newline at the end of a token is enough. Strip the value before it goes in the header, and look at the end of the message to see what is in it.",
+  "description": "There's probably a newline on the end of your token. Strip the value before it goes in the header, and check the end of the message to see what's in it.",
   "observedMessage": "Invalid leading whitespace, reserved character(s), or return character(s) in header value: 'Bearer abc123\\n'",
-  "means": "A header value has to be one line with no whitespace in front, and yours isn't. The value is printed at the end of the message, so look there for `\\n`. That the newline usually comes from the file the token was read from, it doesn't say.",
+  "means": "A header value has to fit on one line and can't start with a space, and yours breaks one of those rules. The value is printed at the end of the message, so look there for a `\\n`. If you read a token from a file, that's usually where the newline came from.",
   "match": "Invalid leading whitespace, reserved character(s), or return character(s) in header",
   "casesTitle": "Which header values Requests refuses",
   "lead": "table",

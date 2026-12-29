@@ -1,9 +1,9 @@
 {
   "project": "Django",
   "title": "ImproperlyConfigured: Requested setting …, but settings are not configured",
-  "description": "A script read a Django setting before anything said where the settings are. Set DJANGO_SETTINGS_MODULE first.",
+  "description": "Your script read a Django setting before anything told Django where the settings are. Set DJANGO_SETTINGS_MODULE first.",
   "observedMessage": "Requested setting TIME_ZONE, but settings are not configured.",
-  "means": "Something read a Django setting before Django knew which settings file to use. The setting it names isn't the problem. It is only the first one that was read.",
+  "means": "Something asked for a Django setting before Django knew which settings file to use. Don't worry about the setting it names. It just happened to be the first one anybody read.",
   "match": "Requested setting",
   "casesTitle": "What Django needs before the first setting",
   "lead": "diff",

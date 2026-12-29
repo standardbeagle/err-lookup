@@ -1,9 +1,9 @@
 {
   "project": "Vite",
   "title": "Error: Port 5173 is already in use",
-  "description": "Vite only stops on a busy port when strictPort is true. Stop the program that has the port, or let Vite take the next free one.",
+  "description": "Something else already has the port, and strictPort tells Vite not to try another. Stop the other program, or let Vite pick the next free port.",
   "observedMessage": "Error: Port 5173 is already in use",
-  "means": "Another program is already listening on that port, and `strictPort` in your config tells Vite not to try the next one. The message doesn't say which program it is.",
+  "means": "Another program is already listening on that port. Normally Vite would just try the next one, but `strictPort` in your config tells it not to. It can't tell you which program got there first.",
   "match": "Error: Port",
   "casesTitle": "What Vite does when the port is taken",
   "lead": "diff",

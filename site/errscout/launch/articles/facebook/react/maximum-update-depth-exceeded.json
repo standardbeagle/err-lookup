@@ -1,9 +1,9 @@
 {
   "project": "React",
   "title": "Maximum update depth exceeded",
-  "description": "Setting state causes a render, and the render sets state again. Often an effect depends on an object or function that is new every time.",
+  "description": "Setting state causes a render, and that render sets state again. Often it's an effect that depends on an object or function you create on every render.",
   "observedMessage": "Maximum update depth exceeded.",
-  "means": "\"Update depth\" is how many times in a row a change of state has led to another. Something in your component sets state after every render, so it never settles. The message doesn't say which state it is.",
+  "means": "\"Update depth\" is how many state changes in a row have set each other off. Something in your component sets state after every render, so it never settles down. React doesn't say which state it is.",
   "casesTitle": "Which loops React stops",
   "lead": "diff",
   "seen": [

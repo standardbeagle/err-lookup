@@ -1,9 +1,9 @@
 {
   "project": "React",
   "title": "Element type is invalid: expected a string or a class/function",
-  "description": "The thing used as a component is undefined, or an object that holds it. Usually a default import of a file with named exports, or the reverse.",
+  "description": "The component you're using is undefined, or it's an object with the component inside. Usually the import and the export don't match.",
   "observedMessage": "Element type is invalid: expected a string (for built-in components) or a class/function (for composite components) but got: undefined.",
-  "means": "You used something as a component that isn't one. What React got is after \"but got\", and `undefined` usually means an import that found nothing.",
+  "means": "You used something as a component that isn't one. Look at what comes after \"but got\". If it says `undefined`, you probably imported something that isn't there.",
   "match": "Element type is invalid: expected a string (for built-in components) or a class/function (for composite components)",
   "casesTitle": "What React got, and what it said",
   "lead": "table",

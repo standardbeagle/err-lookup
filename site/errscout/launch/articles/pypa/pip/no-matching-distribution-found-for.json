@@ -1,9 +1,9 @@
 {
   "project": "pip",
   "title": "ERROR: No matching distribution found for …",
-  "description": "pip found no file of that package that fits your Python, your system and the version you asked for. The lines above the error say which.",
+  "description": "pip couldn't find a file that fits your Python, your system and the version you asked for. The lines just above the error usually help.",
   "observedMessage": "No matching distribution found for numpy==1.21.6",
-  "means": "A distribution is a file pip can install. pip found none that fits your Python, your machine and the version you asked for. The package may well exist, and the lines above this one say what was left out.",
+  "means": "A distribution is a file pip can install. pip couldn't find one that fits your Python, your machine and the version you asked for. The package may well exist. Look at the lines above this one to see what pip skipped.",
   "match": "No matching distribution found for",
   "casesTitle": "What pip says for each request",
   "lead": "table",

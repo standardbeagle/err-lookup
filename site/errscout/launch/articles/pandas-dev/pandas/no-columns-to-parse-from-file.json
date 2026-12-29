@@ -1,9 +1,9 @@
 {
   "project": "pandas",
   "title": "EmptyDataError: No columns to parse from file",
-  "description": "read_csv found no line to read. The file is empty, it was already read to the end, or skiprows skipped all of it.",
+  "description": "read_csv didn't find anything to read. The file is empty, it was already read to the end, or skiprows skipped all of it.",
   "observedMessage": "No columns to parse from file",
-  "means": "pandas went looking for the header line and there was no text to read. So it isn't about your columns, whatever it says. The message leaves out which file it was and why there was nothing in it.",
+  "means": "pandas went looking for the header line and there was no text there at all. So whatever the message says, this isn't about your columns. It also doesn't tell you which file it was, or why there was nothing in it.",
   "shown": {
     "text": "Traceback (most recent call last):\n  File \"feature_drebin.py\", line 18, in <module>\n    df = pd.read_csv(os.path.join(root, name))\n…\n  File \"pandas/_libs/parsers.pyx\", line 565, in pandas._libs.parsers.TextReader.__cinit__\npandas.errors.EmptyDataError: No columns to parse from file",
     "url": "https://stackoverflow.com/questions/50333067",
@@ -32,7 +32,7 @@
   "causes": [
     {
       "title": "The file is empty",
-      "why": "It has no bytes, or only blank lines, which `read_csv` skips. Often the job that writes it failed or hasn't finished.",
+      "why": "It has no bytes, or only blank lines, which `read_csv` skips. Often the job that's supposed to write it failed or hasn't finished yet.",
       "fails": "df = pd.read_csv(path)",
       "works": "try:\n    df = pd.read_csv(path)\nexcept pd.errors.EmptyDataError:\n    df = pd.DataFrame()",
       "source": {
@@ -42,7 +42,7 @@
     },
     {
       "title": "It was already read",
-      "why": "Given an open file or a `StringIO`, pandas starts where the last read or write stopped. At the end, nothing is left.",
+      "why": "If you pass an open file or a `StringIO`, pandas starts where the last read or write stopped. If that's the end, there's nothing left.",
       "fails": "buf = io.StringIO()\nbuf.write(text)\ndf = pd.read_csv(buf)",
       "works": "buf = io.StringIO()\nbuf.write(text)\nbuf.seek(0)\ndf = pd.read_csv(buf)",
       "source": {
@@ -52,7 +52,7 @@
     },
     {
       "title": "skiprows skipped it all",
-      "why": "`skiprows` is at least the number of lines in the file, so no header is left. A short file in a folder of long ones does it.",
+      "why": "You're skipping at least as many lines as the file has, so there's no header left. It only takes one short file in a folder of long ones.",
       "fails": "# the file has 3 lines\ndf = pd.read_csv(path, skiprows=5)",
       "works": "# the file has 3 lines\ndf = pd.read_csv(path, skiprows=1)",
       "source": {

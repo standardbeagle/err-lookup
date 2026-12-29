@@ -1,4 +1,4 @@
-You probably have `DB_DATABASE` left over from MySQL with a name like `laravel`, when it needs to be gone or pointed at a file. Check the path in the brackets. If it's a database name, pull the `DB_DATABASE` line out of `.env` and Laravel uses `database/database.sqlite`. If the path is right and the file isn't there, run `php artisan migrate --force` to create it, or make an empty file and run `php artisan migrate`.
+You probably have `DB_DATABASE` left over from MySQL, with a name like `laravel`. Either take it out or point it at a file. Check the path in the brackets. If it's a database name, pull the `DB_DATABASE` line out of `.env` and Laravel uses `database/database.sqlite`. If the path is right and the file isn't there, run `php artisan migrate --force` to create it, or make an empty file and run `php artisan migrate`.
 
 With `DB_CONNECTION=sqlite`, `DB_DATABASE` is the path of a file, not the name of a database. Laravel goes looking for a file called `laravel` and doesn't find one. Watch out with `migrate --force`: it makes an empty database, so if there was data in the old file, find that file first.
 

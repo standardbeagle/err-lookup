@@ -1,9 +1,9 @@
 {
   "project": "pandas",
   "title": "ValueError: If using all scalar values, you must pass an index",
-  "description": "Every value in the dict is a single value, so pandas cannot tell how many rows you want. Put the dict in a list for one row.",
+  "description": "Every value in your dict is a single value, so pandas can't tell how many rows you want. If you want one row, put the dict in a list.",
   "observedMessage": "If using all scalar values, you must pass an index",
-  "means": "\"Scalar\" means a single value, not a list. Every value you gave is one, so pandas can't tell how many rows the table should have. The index it asks for is the list of row labels, and passing one is only one of the ways out.",
+  "means": "\"Scalar\" just means a single value, as opposed to a list. All of yours are single values, so pandas can't work out how many rows to make. It asks for an index, meaning the row labels, but passing one is only one way out.",
   "casesTitle": "What each kind of dict gives",
   "lead": "diff",
   "seen": [

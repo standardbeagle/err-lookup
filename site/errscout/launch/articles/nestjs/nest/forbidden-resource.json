@@ -3,7 +3,7 @@
   "title": "ForbiddenException: Forbidden resource",
   "description": "One of your guards didn't answer true. It said no, forgot to return its answer, or returned an Observable that never gave one.",
   "observedMessage": "Forbidden resource",
-  "means": "A guard, the code that decides who may call a route, refused this request. That's all you get: Nest doesn't say which guard or why, and logs nothing on the server. A guard with a bug looks the same as one that says no.",
+  "means": "A guard, the code that decides who gets to call a route, turned this request away. That's all you get, because Nest doesn't say which guard or why, and it logs nothing on the server. A guard with a bug in it looks exactly like one that says no.",
   "shown": {
     "text": "{\n  \"statusCode\": 403,\n  \"message\": \"Forbidden resource\"\n}",
     "url": "https://github.com/nestjs/nest/issues/4552",
@@ -32,7 +32,7 @@
   "causes": [
     {
       "title": "The guard said no",
-      "why": "Nest turns every `false` into the same 403 and doesn't name the guard. Throw your own exception and the reply gives the reason.",
+      "why": "Nest turns every `false` into the same 403 and doesn't tell you which guard it was. If you throw your own exception instead, the reply gives the reason.",
       "fails": "return user.role === 'admin';",
       "works": "if (user.role !== 'admin') {\n  throw new ForbiddenException(\n    'Admins only');\n}\nreturn true;",
       "source": {
@@ -42,7 +42,7 @@
     },
     {
       "title": "The guard forgot to return",
-      "why": "A guard that returns nothing is refused like one that returns `false`, even if its check passed.",
+      "why": "If a guard returns nothing, Nest treats that like `false`, even if the check inside it passed.",
       "fails": "async canActivate(ctx) {\n  await this.check(ctx);\n}",
       "works": "async canActivate(ctx) {\n  return this.check(ctx);\n}",
       "source": {
@@ -52,7 +52,7 @@
     },
     {
       "title": "The Observable was empty",
-      "why": "If the guard returns an Observable that ends without a value, Nest takes that as `false`. A `filter()` that drops the only value does it.",
+      "why": "If the guard returns an Observable that ends without a value, Nest takes that as `false`. A `filter()` that drops the only value is enough.",
       "fails": "return user$.pipe(\n  filter((u) => u.isAdmin),\n  map(() => true)\n);",
       "works": "return user$.pipe(\n  map((u) => u.isAdmin)\n);",
       "source": {

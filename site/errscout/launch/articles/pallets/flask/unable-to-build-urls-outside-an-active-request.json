@@ -1,9 +1,9 @@
 {
   "project": "Flask",
   "title": "Unable to build URLs outside an active request without 'SERVER_NAME' configured",
-  "description": "url_for() needs SERVER_NAME when there is no request, as in a script or a background job. _external=False does not avoid it.",
+  "description": "url_for() needs to know your host name, and in a script or a background job there's no request to get it from. Set SERVER_NAME. Adding _external=False won't help.",
   "observedMessage": "Unable to build URLs outside an active request without 'SERVER_NAME' configured. Also configure 'APPLICATION_ROOT' and 'PREFERRED_URL_SCHEME' as needed.",
-  "means": "A full link needs a host name. During a request Flask takes it from the request, but a script or a background job has none, so you have to supply it. The error isn't about the route you asked for.",
+  "means": "A full link needs a host name. Flask normally gets it from the request, but a script or a background job doesn't have one, so you have to tell it. The error isn't about the route you asked for.",
   "casesTitle": "What url_for() returned in each setup",
   "lead": "diff",
   "seen": [
