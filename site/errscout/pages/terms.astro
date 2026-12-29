@@ -1,0 +1,40 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { SITE_NAME, ISSUES_URL } from "../site.js";
+---
+<Layout title={`${SITE_NAME} terms and privacy`} description="The terms for using ErrScout, and what the site and its host learn about your visit.">
+  <h1 slot="hero">Terms and privacy</h1>
+  <div class="wrap text">
+  <p>Last changed December 28, 2026.</p>
+  <h2>Using the site</h2>
+  <p>
+    {SITE_NAME} is free to read and needs no account. AI writes the pages, and they can be wrong, so
+    we offer them as they are, with no guarantee. Check a fix, and any script you copy from here,
+    before you run it on something you care about. <a href="/about/">About {SITE_NAME}</a> says what we test and what we don't.
+  </p>
+  <h2>Visitor statistics</h2>
+  <p>
+    Cloudflare hosts this site and adds its Web Analytics script to our pages. The script is made to
+    report visits to Cloudflare, which shows us statistics: the pages people open, the site that linked
+    to them, their country, browser, operating system and type of device, and how fast the page loaded.
+  </p>
+  <p>
+    Cloudflare says the script <a href="https://www.cloudflare.com/web-analytics/" rel="noopener">uses no cookies or
+    local storage</a>, and that it doesn't fingerprint people by IP address or browser to show these statistics.
+    We set no cookies of our own.
+  </p>
+  <p>
+    Right now our security settings tell browsers to block that script, so it should send nothing. We
+    list it because it is in the pages, and because we may let it run later.
+  </p>
+  <h2>What you paste</h2>
+  <p>
+    While you type, the matching happens in your browser and your text isn't sent anywhere. If you press Enter,
+    the text becomes part of the search page's address, so it reaches Cloudflare like any
+    address you open. The buttons and links that search ErrLookup, GitHub or Stack Overflow, or ask us
+    for a page, send it to that site. Take out passwords, keys and names first.
+  </p>
+  <h2>Questions</h2>
+  <p><a href={ISSUES_URL} rel="noopener">Open an issue on GitHub</a>. Issues are public, so leave out anything private.</p>
+  </div>
+</Layout>
