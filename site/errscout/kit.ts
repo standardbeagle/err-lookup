@@ -54,16 +54,16 @@ const fence = (code: string, file = ""): string => {
   return `${ticks}${/\.(\w+)$/.exec(file)?.[1] ?? ""}\n${code.trimEnd()}\n${ticks}`;
 };
 
-export const things = (p: CodePage): string => `${["Two", "Three", "Four"][p.causes.length - 2]} things`;
+export const ways = (p: CodePage): string => `${["Two", "Three", "Four"][p.causes.length - 2]} ways`;
 
 /** A page's causes, each linked to the lines that show it. */
 export const sourceLinks = (p: CodePage) => p.causes.map((c) => ({ ...c, href: c.source.url, link: "See it in the source" }));
 
 /** What a page rests on, in the words shown to readers. */
-export const basis = (p: LaunchPage): string => (isRun(p) ? `Tested on ${p.run.versions.join(", ")}` : `Read from the source of ${p.read.version}, not run`);
+export const basis = (p: LaunchPage): string => (isRun(p) ? `Tested on ${p.run.versions.join(", ")}` : `Worked out from the source code of ${p.read.version}, not from running it`);
 
 const blocks = (p: LaunchPage): string[] => p.body.map((b) => (b.type === "h2" ? `## ${b.text}` : b.type === "pre" ? fence(b.text) : b.text));
-const seenIn = ({ article: a }: LaunchPage): string[] => (a.seen?.length ? ["## Seen in", a.seen.map((s) => `- [${s.title}](${s.url})`).join("\n")] : []);
+const seenIn = ({ article: a }: LaunchPage): string[] => (a.seen?.length ? ["## People who hit it", a.seen.map((s) => `- [${s.title}](${s.url})`).join("\n")] : []);
 
 export const markdown = (p: LaunchPage): string => (isRun(p) ? runMarkdown(p) : codeMarkdown(p));
 
@@ -76,7 +76,7 @@ function codeMarkdown(p: CodePage): string {
     answer!,
     ...p.causes.flatMap((c, i) => [`## Cause ${i + 1}: ${c.title}`, c.why, "Fails:", fence(c.fails), "Works:", fence(c.works), `Shown by [${c.source.text}](${c.source.url}).`]),
     ...text, ...seenIn(p),
-    "Written by AI from the source code. Nothing here was run, so check the fix in your own project.",
+    "Written by AI, going by the source code. We haven't run any of this, so try the fix in your own project before you count on it.",
   ].join("\n\n") + "\n";
 }
 
@@ -91,15 +91,15 @@ function runMarkdown(p: RunPage): string {
     text[0]!, ...(a.fixes ?? []).flatMap((f) => [`### ${f.title}`, fence(f.code, repro.works.file)]),
     `## The run that fails: ${repro.fails.file}`, fence(fileOf(p, repro.fails.file), repro.fails.file), "Printed:", fence(errorLine(p)),
     `## The run that works: ${repro.works.file}`, fence(fileOf(p, repro.works.file), repro.works.file), "Printed:", fence(run.works.output),
-    ...(repro.show ?? []).flatMap((f) => [`Both use ${f}:`, fence(fileOf(p, f), f)]),
+    ...(repro.show ?? []).flatMap((f) => [`Both scripts use ${f}:`, fence(fileOf(p, f), f)]),
     ...(repro.note ? [repro.note] : []),
     ...text.slice(1),
     ...(run.cases.length > 0
-      ? [`## ${a.casesTitle ?? "Other calls from the same run"}`, ["| On | Call | Result |", "|---|---|---|", ...run.cases.map((c) => `| ${cell(c.on)} | ${cell(c.call)} | ${cell(c.result)} |`)].join("\n")]
+      ? [`## ${a.casesTitle ?? "What else we tried"}`, ["| On | Call | Result |", "|---|---|---|", ...run.cases.map((c) => `| ${cell(c.on)} | ${cell(c.call)} | ${cell(c.result)} |`)].join("\n")]
       : []),
-    ...(repro.notTested ? [`Not tested: ${repro.notTested}.`] : []),
+    ...(repro.notTested ? [`What we haven't tried: ${repro.notTested}.`] : []),
     ...seenIn(p),
-    "Written by AI from these runs. Compare the versions with your own before you apply the fix.",
+    "Written by AI, going by these runs. Check your versions against ours before you use the fix.",
   ].join("\n\n") + "\n";
 }
 

@@ -7,6 +7,8 @@ the project's source. It lives in `site/errscout/` and is built and released apa
 
 ## Changing a page
 
+Text on the site is conversational, down to the headings and the search box. The `errscout-voice` skill says how.
+
 1. Edit the article in `site/errscout/launch/articles/`, or the code in `launch/repro/` followed by
    `pnpm errscout run <slug>`. Commands run from `site/`.
 2. `pnpm errscout stamp <slug>` records that the content changed. The build refuses an edit without it.

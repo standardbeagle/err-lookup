@@ -1,9 +1,9 @@
 {
   "project": "node-redis",
   "title": "ClientClosedError: The client is closed",
-  "description": "The client isn't open when you use it: you never called connect(), you already closed it, or it stopped reconnecting.",
+  "description": "The client isn't open when you use it. Either you never called connect(), you already closed it, or it gave up reconnecting.",
   "observedMessage": "The client is closed",
-  "means": "Your command was never sent, because the client isn't open. The error carries nothing more than those four words: not which command it was, and not whether you never connected, closed the client yourself, or it gave up.",
+  "means": "Your command never went out, because the client isn't open. Those four words are all you get. You don't find out which command it was, or whether you never connected, closed the client yourself, or it gave up on its own.",
   "shown": {
     "text": "ClientClosedError: The client is closed\n    at RedisSocket.disconnect (…/@node-redis/client/dist/lib/client/socket.js:62:19)\n    at Commander.disconnect (…/@node-redis/client/dist/lib/client/index.js:279:64)\n    at stop (…/test-redis/index.js:6:16)",
     "url": "https://github.com/redis/node-redis/issues/1756",
@@ -32,7 +32,7 @@
   "causes": [
     {
       "title": "You never connected",
-      "why": "`createClient()` only builds the client. It counts as closed until you call `connect()`.",
+      "why": "`createClient()` only builds the client. Until you call `connect()`, it counts as closed.",
       "fails": "const client = createClient();\nawait client.get('key');",
       "works": "const client = createClient();\nawait client.connect();\nawait client.get('key');",
       "source": {
@@ -42,7 +42,7 @@
     },
     {
       "title": "You already closed it",
-      "why": "`close()` and `quit()` mark the client closed at once, before the last replies are in. Any later command fails, and so does closing it twice.",
+      "why": "`close()` and `quit()` mark the client as closed right away, even before the last replies are in. Any command after that fails, and so does closing it a second time.",
       "fails": "await client.close();\nawait client.get('key');",
       "works": "await client.get('key');\nawait client.close();",
       "source": {
@@ -52,7 +52,7 @@
     },
     {
       "title": "It gave up reconnecting",
-      "why": "When `reconnectStrategy` returns `false` or an `Error`, the client closes for good. With `socketTimeout` set and no strategy of your own, one timeout is enough.",
+      "why": "When `reconnectStrategy` returns `false` or an `Error`, the client closes for good. If you set `socketTimeout` and don't have a strategy of your own, a single timeout is enough.",
       "fails": "createClient({\n  socket: { socketTimeout: 5000 }\n});",
       "works": "createClient({\n  socket: {\n    socketTimeout: 5000,\n    reconnectStrategy: (n) =>\n      Math.min(n * 100, 3000)\n  }\n});",
       "source": {

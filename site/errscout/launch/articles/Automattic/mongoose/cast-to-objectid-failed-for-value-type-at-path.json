@@ -1,9 +1,9 @@
 {
   "project": "Mongoose",
   "title": "CastError: Cast to ObjectId failed for value … at path …",
-  "description": "The string used as an id is not a 24-character hex id. Often a route like /users/:id caught another word, such as new.",
+  "description": "Something that isn't an id got used as one. Often a route like /users/:id caught another word, such as new.",
   "observedMessage": "Cast to ObjectId failed for value \"new\" (type string) at path \"_id\" for model \"User\"",
-  "means": "\"Cast\" means convert. Mongoose tried to turn the value in quotes into an ObjectId, which is 24 hex characters, and couldn't. So something that isn't an id was used as one, here the word `new` from a URL.",
+  "means": "\"Cast\" just means convert. Mongoose tried to turn the value in quotes into an ObjectId, which is 24 hex characters, and couldn't. Here it was handed the word `new`, straight out of a URL.",
   "match": "Cast to ObjectId failed for value",
   "casesTitle": "What Mongoose accepts as an id",
   "lead": "code",

@@ -1,9 +1,9 @@
 {
   "project": "Django",
   "title": "CommandError: You must set settings.ALLOWED_HOSTS if DEBUG is False",
-  "description": "With DEBUG off, Django needs the list of host names it may answer to. Host names only, without https:// or a port.",
+  "description": "Once DEBUG is off, Django wants a list of the host names your site uses. Just the names, without https:// or a port.",
   "observedMessage": "You must set settings.ALLOWED_HOSTS if DEBUG is False.",
-  "means": "With `DEBUG` off, Django only answers requests for host names you have listed, and your list is empty, so it refuses to start. The message doesn't say what to put in the list.",
+  "means": "With `DEBUG` off, Django only answers requests for host names you've listed. You haven't listed any, so it won't even start. It also leaves you to guess what goes in the list.",
   "casesTitle": "Which entry lets which host in",
   "lead": "table",
   "seen": [

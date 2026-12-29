@@ -1,5 +1,7 @@
-If the dict is one row, put it in a list: `pd.DataFrame([user])`. Passing `index=[0]` next to the dict gives you the same single row, and if you want one row per key instead, use `pd.DataFrame(user.items(), columns=["key", "value"])`.
+If your dict is one row, put it in a list: `pd.DataFrame([user])`. You can also pass `index=[0]` next to the dict and get the same single row. If you'd rather have one row for each key, use `pd.DataFrame(user.items(), columns=["key", "value"])`.
 
-In a dict of columns, pandas gets the row count from the lists inside it. Here every value is a single one, like a name or a number, so there is nothing to count and it asks for an index. One list among the values is enough: `{"a": [1, 2], "b": 3}` works, repeating the 3 on both rows. Strings count as single values rather than lists of letters, so `{"a": "text"}` gives the same error.
+When you give pandas a dict of columns, it counts the rows by looking at the lists inside. Yours only has single values, like a name or a number, so there's nothing to count. It only takes one list to fix that. `{"a": [1, 2], "b": 3}` works, and the 3 gets repeated on both rows. A string counts as one value too and not as a list of letters, so `{"a": "text"}` gives you the same error.
 
-`pd.read_json` on a flat object, `{"a": 1, "b": 2}`, hits the same message even though you never passed a dict. Parse it yourself for one row, `pd.DataFrame([json.loads(text)])`, or pass `typ="series"` for a Series. `pd.Series(d).to_frame().T` builds one row too, but with a number and a string in it every column comes out as `object`, while the list form keeps `int64` for the number.
+You can get here without ever writing a dict. `pd.read_json` on a flat object like `{"a": 1, "b": 2}` says exactly the same thing. For one row, parse it yourself with `pd.DataFrame([json.loads(text)])`, or pass `typ="series"` if a Series will do.
+
+`pd.Series(d).to_frame().T` builds one row too. But if you have a number and a string in there, every column comes out as `object`, while the list version keeps `int64` for the number.

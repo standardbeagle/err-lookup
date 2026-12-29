@@ -46,6 +46,8 @@ Then `pnpm errscout stamp <slug>` and `pnpm errscout check`. Step 8 holds here t
 - **Useful first.** The first paragraph has the whole fix.
 - **Honest.** Nobody claims an experience they didn't have. Runs are "we", and a page without one never claims one. Personal asides come only from `bank/asides.json`. No typos, fake dates or fake doubt, and the "Written by AI" line stays on the page.
 
+- **Conversational, everywhere.** `description`, `means`, headings, buttons and the site's own pages follow `references/voice.md` too, not only the article. Talk to the reader about their problem. No tallies of our work ("516 other calls"), no "gives this message", and not the same "The message doesn't say" on every page.
+
 Everything else here, in `references/` and in the checker's `could` lines, is a recommendation.
 
 Don't write for AI detectors. The one we tried flagged 11 of 16 original Standard Beagle posts and none of 12 raw model drafts.

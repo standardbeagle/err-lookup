@@ -12,7 +12,7 @@ import FixList from "../../../../components/FixList.astro";
 import Causes from "../../../../components/Causes.astro";
 import Rerun from "../../../../components/Rerun.astro";
 import { getPages, isRun, pagesByRepo, type LaunchPage } from "../../../../launch.js";
-import { basis, sourceLinks, things } from "../../../../kit.js";
+import { basis, sourceLinks, ways } from "../../../../kit.js";
 import { SITE, SITE_NAME, REPO_PAGE_MIN, ISSUES_URL, articleUrl, reproUrl } from "../../../../site.js";
 
 export function getStaticPaths() {
@@ -63,7 +63,7 @@ const report = `${ISSUES_URL}?title=${encodeURIComponent(`ErrScout: ${p.slug}`)}
   {ran && <div class="wrap"><Runs page={ran} /></div>}
   {code && (
     <section class="wrap conditions" aria-labelledby="causes">
-      <h2 id="causes">{things(code)} give this message</h2>
+      <h2 id="causes">{ways(code)} to get this error</h2>
       <Causes causes={sourceLinks(code)} copy />
     </section>
   )}
@@ -76,13 +76,13 @@ const report = `${ISSUES_URL}?title=${encodeURIComponent(`ErrScout: ${p.slug}`)}
       {a.lead !== "table" && <Body blocks={body} />}
     </div>
     <aside aria-label="About this page">
-      {ran && <><h2>Tested</h2><p><time datetime={ran.run.ranAt}>{day(ran.run.ranAt)}</time>, on the versions above</p></>}
-      {ran?.repro.notTested && <><h2>Not tested</h2><p>{ran.repro.notTested}</p></>}
-      {code && <><h2>Read, not run</h2><p>We read {code.read.version} at <a href={`https://github.com/${p.repo}/tree/${code.read.commit}`} rel="noopener">commit {code.read.commit.slice(0, 7)}</a> on <time datetime={code.read.at}>{day(code.read.at)}</time>. Try the fix before you rely on it.</p></>}
+      {ran && <><h2>When we tried it</h2><p>On <time datetime={ran.run.ranAt}>{day(ran.run.ranAt)}</time>, with the versions listed at the top</p></>}
+      {ran?.repro.notTested && <><h2>What we haven't tried</h2><p>{ran.repro.notTested}</p></>}
+      {code && <><h2>We haven't run this one</h2><p>We worked it out by reading the code of {code.read.version} at <a href={`https://github.com/${p.repo}/tree/${code.read.commit}`} rel="noopener">commit {code.read.commit.slice(0, 7)}</a> on <time datetime={code.read.at}>{day(code.read.at)}</time>. Give the fix a try before you count on it.</p></>}
       <div class="tools">
-        <Copy from={`${p.path}index.md`} label="Copy page for an AI agent" />
-        {ran && <a href="#rerun">Run it yourself</a>}
-        {calls.length > 0 && <a href="#calls">Compare {calls.length} calls</a>}
+        <Copy from={`${p.path}index.md`} label="Copy page for your AI agent" />
+        {ran && <a href="#rerun">Try it yourself</a>}
+        {calls.length > 0 && <a href="#calls">See what else we tried</a>}
       </div>
     </aside>
   </div>
@@ -93,15 +93,15 @@ const report = `${ISSUES_URL}?title=${encodeURIComponent(`ErrScout: ${p.slug}`)}
   {ran && <Rerun page={ran} />}
 
   <section class="wrap">
-    <h2>Sources</h2>
+    <h2>Where this comes from</h2>
     <dl class="tested">
-      {a.seen?.length && <><dt>Seen in</dt><dd>{a.seen.map((s, i) => <>{i > 0 && <br />}<a href={s.url} rel="noopener">{s.title}</a></>)}</dd></>}
-      <dt>Message in the source</dt><dd>{a.source ? <a href={a.source.url} rel="noopener">{a.source.text}</a> : <><a href={r.githubUrl} rel="noopener"><code>{r.filePath}</code></a> in {p.repo}</>}</dd>
-      <dt>Files and history</dt><dd>{ran ? <a href={reproUrl(p.slug)} rel="noopener">Scripts and saved output on GitHub</a> : <a href={articleUrl(p.slug)} rel="noopener">This page on GitHub</a>}</dd>
+      {a.seen?.length && <><dt>People who hit it</dt><dd>{a.seen.map((s, i) => <>{i > 0 && <br />}<a href={s.url} rel="noopener">{s.title}</a></>)}</dd></>}
+      <dt>The error in the code</dt><dd>{a.source ? <a href={a.source.url} rel="noopener">{a.source.text}</a> : <><a href={r.githubUrl} rel="noopener"><code>{r.filePath}</code></a> in {p.repo}</>}</dd>
+      <dt>Our files</dt><dd>{ran ? <a href={reproUrl(p.slug)} rel="noopener">Scripts and saved output on GitHub</a> : <a href={articleUrl(p.slug)} rel="noopener">This page on GitHub</a>}</dd>
       {p.publishedAt && <><dt>First published</dt><dd><time datetime={p.publishedAt}>{day(p.publishedAt)}</time></dd></>}
     </dl>
-    <p class="mute">Written by AI from {ran ? "the runs on this page" : "the source code"}. Something wrong? <a href={report} rel="noopener">Report it on GitHub</a> and we'll check it again.</p>
+    <p class="mute">Written by AI, going by {ran ? "the runs on this page" : "the source code"}. Spotted a mistake? <a href={report} rel="noopener">Tell us on GitHub</a> and we'll take another look.</p>
   </section>
 
-  {related.length > 0 && <section class="wrap"><h2>Other {a.project} errors</h2><PageList pages={related} /></section>}
+  {related.length > 0 && <section class="wrap"><h2>More {a.project} errors</h2><PageList pages={related} /></section>}
 </Layout>

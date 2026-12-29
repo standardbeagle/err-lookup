@@ -6,7 +6,7 @@ const { rows = 5, autofocus = false } = Astro.props as { rows?: number; autofocu
   <label for="q">Paste an error or a whole stack trace</label>
   <textarea id="q" name="q" rows={rows} autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q-private" autofocus={autofocus}
     placeholder={"Traceback (most recent call last):\n  File \"app.py\", line 12, in <module>\nValueError: cannot convert float NaN to integer"}></textarea>
-  <div class="scout-foot"><p id="q-private">Your trace is matched in this browser. It isn't sent anywhere.</p><button type="submit">Find the fix</button></div>
+  <div class="scout-foot"><p id="q-private">We look it up in your browser. Your text stays there until you search.</p><button type="submit">Find the fix</button></div>
   <p class="status" role="status"></p>
   <div class="results"></div>
 </form>

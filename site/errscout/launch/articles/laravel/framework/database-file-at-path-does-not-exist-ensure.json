@@ -1,9 +1,9 @@
 {
   "project": "Laravel",
   "title": "Database file at path [laravel] does not exist",
-  "description": "With SQLite, DB_DATABASE is the path of a file. Take the old MySQL name out of .env, or create the file that is missing.",
+  "description": "With SQLite, DB_DATABASE is the path to a file. Take the old MySQL name out of .env, or create the file if it's missing.",
   "observedMessage": "Database file at path [laravel] does not exist. Ensure this is an absolute path to the database.",
-  "means": "Laravel is using SQLite, where the whole database is one file, and there is no file at the path in the brackets. If that path looks like a database name, it's a setting left over from MySQL.",
+  "means": "You're on SQLite, where the whole database is a single file, and there's no file at the path in the brackets. If that path looks more like a database name, it's probably left over from MySQL.",
   "match": "does not exist. Ensure this is an absolute path to the database.",
   "casesTitle": "What each DB_DATABASE value does",
   "lead": "table",

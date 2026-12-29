@@ -1,9 +1,9 @@
 {
   "project": "Express",
   "title": "TypeError: path must be absolute or specify root to res.sendFile",
-  "description": "res.sendFile was given a relative path. Join it to __dirname, or pass the folder as root.",
+  "description": "You gave res.sendFile a relative path. Join it to __dirname, or tell Express which folder to look in with the root option.",
   "observedMessage": "path must be absolute or specify root to res.sendFile",
-  "means": "You gave `res.sendFile` a path that doesn't start at the top of the disk, and Express won't guess which folder it is in. The \"root\" it mentions is an option that names that folder.",
+  "means": "You gave `res.sendFile` a path that doesn't start at the top of the disk, and Express won't guess which folder you meant. The \"root\" in the message is an option you can use to name that folder.",
   "casesTitle": "What each path does in Express 4 and 5",
   "lead": "diff",
   "seen": [
