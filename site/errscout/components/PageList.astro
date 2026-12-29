@@ -6,7 +6,7 @@ const { pages } = Astro.props as { pages: LaunchPage[] };
 <ul class="pages">
   {pages.map((p, i) => (
     <li data-language={language(p)}>
-      <a href={p.path}><span class={p.article.project === pages[i - 1]?.article.project ? "project again" : "project"}>{p.article.project}</span><code>{p.article.title}</code><span class="why">{p.article.description}{!isRun(p) && <>{" "}<small>From the code, not run</small></>}</span></a>
+      <a href={p.path}><span class={p.article.project === pages[i - 1]?.article.project ? "project again" : "project"}>{p.article.project}</span><code>{p.article.title}</code><span class="why">{p.article.description}{!isRun(p) && <>{" "}<small>We haven't run this one</small></>}</span></a>
     </li>
   ))}
 </ul>

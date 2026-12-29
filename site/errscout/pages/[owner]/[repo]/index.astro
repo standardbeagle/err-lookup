@@ -14,7 +14,7 @@ export function getStaticPaths() {
 }
 const { full, pages } = Astro.props as { full: string; pages: LaunchPage[] };
 ---
-<Layout title={`${full} errors, explained and fixed`} description={`${pages.length} ${full} errors: what gives each one, and the fix.`}>
-  <div slot="hero"><h1>{pages[0]!.article.project} errors</h1><p class="lead">{pages.length} errors from {full}. What gives each one, and the fix.</p></div>
+<Layout title={`${full} errors, explained and fixed`} description={`${pages.length} ${full} errors: what causes them, and how to fix them.`}>
+  <div slot="hero"><h1>{pages[0]!.article.project} errors</h1><p class="lead">{pages.length} errors people run into with {full}, what causes them, and how to fix them.</p></div>
   <div class="wrap"><PageList pages={pages} /></div>
 </Layout>

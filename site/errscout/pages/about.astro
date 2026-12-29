@@ -2,63 +2,65 @@
 import Layout from "../layouts/Layout.astro";
 import { SITE_NAME, DATA_ORIGIN, ISSUES_URL } from "../site.js";
 ---
-<Layout title={`About ${SITE_NAME}`} description="What an ErrScout page rests on, what AI does, how mistakes get fixed, and who runs the site.">
+<Layout title={`About ${SITE_NAME}`} description="What's behind an ErrScout page, what AI does, what happens when we get something wrong, and who runs the site.">
   <h1 slot="hero">About {SITE_NAME}</h1>
   <div class="wrap text">
-  <h2>What gets a page</h2>
+  <h2>Why this site exists</h2>
   <p>
-    Messages that don't tell you what to change, above all the ones that several different
-    mistakes can give. A page lists those mistakes and what to do about each. It rests on one of
-    two things, and says which at the top.
+    Some error messages tell you exactly what to do. This site is for the other kind, where the same few
+    words can come from several different mistakes and you have to work out which one is yours. We go through
+    those mistakes one by one and show you what to do about each.
+  </p>
+  <h2>How we know</h2>
+  <p>
+    <b>Mostly, we tried it.</b> We write a script that hits the error, change it until it works, and run
+    both in a clean container. The code and the output on the page are copied straight from what we
+    saved, though we shorten long results in the tables.
   </p>
   <p>
-    <b>Tested.</b> We write a script that produces the error, change it until it works, and run
-    both in a clean container. The code and output you see are copied from the saved run by the
-    build. The tables shorten long results.
+    <b>Sometimes we've only read the code.</b> We start at the line that throws the error and follow the project's
+    code back to whatever leads there. You'll find links to the exact lines, so you can
+    check for yourself. We haven't run the examples on those pages, and they say so at the top, so give the fix a try before
+    you count on it.
   </p>
   <p>
-    <b>Read from the source, not run.</b> We follow the project's code back from the line that
-    throws to the conditions that lead there. Each one links to the lines that show it, at the
-    commit we read. We haven't run those examples, so try the fix before you rely on it.
-  </p>
-  <p>
-    A fix that works on the versions listed may not work on yours. Compare the versions first, then
-    use "Run it yourself" at the bottom of a tested page.
+    What works on our versions may not work on yours, so compare those first. If we ran it, you can
+    run it too: look for "Try it yourself" near the bottom of the page.
   </p>
   <h2>What AI does</h2>
   <p>
-    Nearly all of it. AI looks for errors that many people ask about, writes the scripts and
-    writes the page. Working through one error message this closely, case by case, is tedious
-    enough that hardly anybody does it by hand, and that's why this site exists.
+    Nearly all of it. AI looks for errors that lots of people ask about, writes the scripts, and
+    writes the pages. Going through a single error message this closely is tedious
+    enough that hardly anybody does it by hand, and that's why we built this.
   </p>
   <p>
-    On a tested page the runs decide what passes, not the AI. No person reads every page before it
-    goes up, so an explanation can still be wrong where the code is right. On any page, statements
-    about how a project's code works come from reading its source, not from a run.
+    When we've run the code, it's the run that decides whether a fix works, not the AI. But nobody reads
+    every page before it goes up, so the explanation can be wrong even where the code is right. And when we
+    tell you how a project works on the inside, that comes from reading its code, not from a run.
   </p>
-  <h2>When a page is wrong</h2>
+  <h2>When we get it wrong</h2>
   <p>
-    Every error page has a report link, or you can <a href={ISSUES_URL} rel="noopener">open an issue on GitHub</a>.
-    We run the script or read the code again and correct the page, or take the claim out if it
-    doesn't hold up. The pages, scripts and saved output are public, so every change to them is on record.
+    Tell us. There's a link at the bottom of every error page, or you can <a href={ISSUES_URL} rel="noopener">open an issue on GitHub</a>.
+    We'll run the script or read the code again and fix the page, and if something we said doesn't hold up, it comes out.
+    The pages, the scripts and the saved output are all public, so you can see every change we've made.
   </p>
   <p>
-    A page keeps its address. When a new version changes the answer, the page is updated where it
-    is, with a new date and the new versions.
+    A page's address doesn't change. If a new version changes the answer, we update the same page and
+    put the new date and versions on it.
   </p>
-  <h2>The older dataset</h2>
+  <h2>Our older collection</h2>
   <p>
-    <a href={`${DATA_ORIGIN}/about/`}>ErrLookup</a> is our much larger collection of errors that AI
-    analysed from source code, one place in the code at a time. When we tested some of its fixes,
-    several were wrong, so nothing is copied from it to here unchecked. The search page can look there too, but only if you press
-    the button, and what you typed is sent to that site when you do.
+    <a href={`${DATA_ORIGIN}/about/`}>ErrLookup</a> is a much bigger collection of errors that AI worked
+    out from source code. When we tested some of its fixes, several were wrong, so we don't copy anything
+    from there without checking it. You can search it from our search page too. That only happens if you press
+    the button, and it sends what you typed to that site.
   </p>
   <h2>Who runs it</h2>
   <p>{SITE_NAME} is built and owned by <a href="https://standardbeagle.com/">Standard Beagle</a>, a software company in Austin, Texas.</p>
   <h2>For programs and AI agents</h2>
   <p>
-    Add <code>index.md</code> to a page's address for the same content as Markdown, or <code>rerun.sh</code> on a tested
-    page for a script that reproduces the error in a container. <a href="/errors.json">errors.json</a> lists every page with its exact
+    Add <code>index.md</code> to a page's address to get it as Markdown. If we ran the code, <code>rerun.sh</code> gets you a script that
+    reproduces the error in a container. <a href="/errors.json">errors.json</a> lists every page with its exact
     message, and <a href="/llms.txt">llms.txt</a> is the index for language models.
   </p>
   </div>

@@ -25,7 +25,7 @@ const both = sides(fileOf(page, repro.fails.file).trimEnd(), fileOf(page, repro.
   </div>
   {(repro.show ?? []).map((f, i) => (
     <figure class="shared">
-      <figcaption>Both use {f} <Copy id={`run-show-${i}`} what={f} /></figcaption>
+      <figcaption>Both scripts use {f} <Copy id={`run-show-${i}`} what={f} /></figcaption>
       <pre tabindex="0" id={`run-show-${i}`}><Code text={fileOf(page, f).trimEnd()} file={f} /></pre>
     </figure>
   ))}

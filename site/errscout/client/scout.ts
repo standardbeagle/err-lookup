@@ -11,7 +11,7 @@ let index: Promise<IndexedPage[]> | undefined;
 export const pageIndex = (): Promise<IndexedPage[]> => (index ??= getJson<IndexedPage[]>("/search-index.json").catch((e) => { index = undefined; throw e; }));
 
 export function resultRow(p: IndexedPage): HTMLElement {
-  return el("li", {}, el("a", { href: p.path }, el("span", { class: "project", text: p.project ?? p.repo }), el("code", { text: p.title }), el("span", { class: "why", text: p.description ?? "" }), el("span", { class: "go", text: "Read the fix" })));
+  return el("li", {}, el("a", { href: p.path }, el("span", { class: "project", text: p.project ?? p.repo }), el("code", { text: p.title }), el("span", { class: "why", text: p.description ?? "" }), el("span", { class: "go", text: "See the fix" })));
 }
 
 /** The page's message is in the text word for word. Anything less is only a likely page. */
@@ -24,7 +24,7 @@ export function elsewhere(trace: string): HTMLElement {
   const request = `${ISSUES_URL}?title=${encodeURIComponent(`Please explain: ${terms}`)}&body=${encodeURIComponent("The project, its version and the message:\n\n\n(Take out anything private first.)\n")}`;
   const link = (href: string, text: string): HTMLElement => { const a = el("a", { href, text }) as HTMLAnchorElement; a.rel = "noopener"; return a; };
   return el("div", { class: "elsewhere" },
-    el("p", {}, "Search elsewhere for ", el("code", { text: terms || line }), terms === line ? "." : ". We took out the parts only your copy has, such as paths, numbers and quoted values."),
+    el("p", {}, "Search elsewhere for ", el("code", { text: terms || line }), terms === line ? "." : ". We left out the bits that are specific to you, like paths, numbers and quoted values."),
     el("p", { class: "links" },
       link(`https://github.com/search?type=issues&q=${q}`, "GitHub issues"),
       link(`https://stackoverflow.com/search?q=${q}`, "Stack Overflow"),
@@ -45,7 +45,7 @@ function attach(form: HTMLFormElement): void {
     const found = matchPages(q, pages).slice(0, 5);
     const read = q.includes("\n") ? [el("p", { class: "read" }, "The error in there: ", el("mark", { text: errorLine(q) }))] : [];
     form.classList.add("open");
-    status.textContent = found.length === 0 ? "We don't have that one yet." : exact(q, found[0]!) ? `${found[0]!.ran ? "We've tested" : "We've read the code behind"} this message in ${found[0]!.project}.` : found.length === 1 ? "One page may fit." : `${found.length} pages may fit.`;
+    status.textContent = found.length === 0 ? "We don't know that one yet." : exact(q, found[0]!) ? `We know this one. It's from ${found[0]!.project}${found[0]!.ran ? ", and we've tried the fix" : ""}.` : found.length === 1 ? "This might be the one." : `It might be one of these ${found.length}.`;
     out.replaceChildren(...read, ...(found.length > 0 ? [el("ul", { class: "pages" }, ...found.map(resultRow))] : q.length > 7 ? [elsewhere(q)] : []));
   };
   input.addEventListener("input", () => void show());

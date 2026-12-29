@@ -23,7 +23,7 @@ function untestedRow(m: ApiMatch): HTMLElement {
     try {
       const { record: r } = await getJson<{ record: ApiRecord }>(`${DATA_ORIGIN}/api/errors/${encodeURIComponent(m.id)}`);
       if (r.documentation) row.append(el("p", { text: r.documentation }));
-      if (r.solutions?.length) row.append(el("h3", { text: "Suggested fixes, untested" }), el("ol", {}, ...r.solutions.map((s) => el("li", { text: s }))));
+      if (r.solutions?.length) row.append(el("h3", { text: "Suggested fixes, which nobody has tested" }), el("ol", {}, ...r.solutions.map((s) => el("li", { text: s }))));
       if (r.githubUrl?.startsWith("https://github.com/")) row.append(el("p", {}, el("a", { href: r.githubUrl, text: "Source on GitHub" })));
       loading.remove();
     } catch {
@@ -45,7 +45,7 @@ button.addEventListener("click", async () => {
     ]);
     const known = new Set(tested.map((p) => p.id)), others = matches.filter((m) => !known.has(m.id));
     list.replaceChildren(...others.map(untestedRow));
-    status.textContent = others.length === 0 ? "No matches there either." : `${others.length} untested.`;
+    status.textContent = others.length === 0 ? "Nothing there either." : `Found ${others.length}. Nobody has tested the fixes.`;
   } catch { status.textContent = "Couldn't reach ErrLookup. Try again."; }
   button.disabled = false;
 });

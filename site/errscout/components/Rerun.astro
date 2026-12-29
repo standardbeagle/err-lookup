@@ -17,21 +17,21 @@ const shell = [
 ].filter(Boolean).join("\n");
 ---
 <section class="wrap" id="rerun">
-  <h2>Run it yourself</h2>
-  <p>This script makes a new folder, writes the page's files into it and runs both versions in the container image we used. It needs Docker. Read it first. The image may have newer patch versions by the time you run it.</p>
+  <h2>Try it yourself</h2>
+  <p>This script makes a new folder, puts the files from this page in it, and runs both versions in the same container image we used. You'll need Docker, and it's worth reading the script before you run it. The image may have picked up newer patch versions since we tried it.</p>
   <div class="command"><pre id="get" tabindex="0">{`curl -O ${url}rerun.sh\nless rerun.sh\nsh rerun.sh`}</pre><Copy id="get" what="the commands" /></div>
   <p><a href={`${p.path}rerun.sh`} download>Download rerun.sh</a></p>
   <details>
-    <summary>Do it by hand, and see everything it printed</summary>
-    <p>Put the files in an empty folder and start a shell in the container image. It keeps the installs out of your own setup:</p>
+    <summary>Do it by hand instead, or see everything it printed</summary>
+    <p>Put the files in an empty folder and start a shell in the container image. That way nothing gets installed on your own machine:</p>
     <pre tabindex="0">{shell}</pre>
     <p>Then, in that shell:</p>
     <pre tabindex="0">{steps(p).join("\n")}</pre>
     {repro.service && <p>The first command leaves a <code>{repro.service}</code> container running. Stop it with <code>docker stop</code> and the id it printed.</p>}
-    <p>To see the versions you have:</p>
+    <p>If you want to know which versions you ended up with:</p>
     <pre tabindex="0">{repro.versions}</pre>
-    <p>Everything the failing script printed (exit code {run.fails.exitCode}):</p>
+    <p>Here's everything the failing script printed. It ended with exit code {run.fails.exitCode}.</p>
     <pre class="term" tabindex="0">{run.fails.output.trimEnd()}</pre>
-    {p.files.filter((f) => !shown.has(f.name)).map((f) => <><p>{f.name}{f.name === repro.cases?.file && ", which made the calls in the table"}:</p><pre tabindex="0"><Code text={f.code.trimEnd()} file={f.name} /></pre></>)}
+    {p.files.filter((f) => !shown.has(f.name)).map((f) => <><p>{f.name}{f.name === repro.cases?.file && ", which is what filled in the table"}:</p><pre tabindex="0"><Code text={f.code.trimEnd()} file={f.name} /></pre></>)}
   </details>
 </section>

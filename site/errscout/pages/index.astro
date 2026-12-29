@@ -8,7 +8,6 @@ import { SITE, SITE_NAME } from "../site.js";
 const pages = getPages();
 /** A message that says little and has several causes: what this site is for. */
 const example = pages.find((p): p is CodePage => !isRun(p) && p.slug === "redis/node-redis/the-client-is-closed");
-const calls = pages.filter(isRun).reduce((n, p) => n + p.run.cases.length, 0);
 const read = pages.filter((p) => !isRun(p)).length;
 const jsonLd = {
   "@context": "https://schema.org", "@type": "WebSite", name: SITE_NAME, url: `${SITE}/`,
@@ -16,21 +15,21 @@ const jsonLd = {
 };
 ---
 <Layout
-  title={`${SITE_NAME}: what an error message really means`}
-  description="Open-source error messages explained: what gives each one, the code that fails and the code that works."
+  title={`${SITE_NAME}: what that error is really telling you`}
+  description="Got an error you can't make sense of? Paste it in and see what causes it, with the code that breaks and the code that works."
   jsonLd={jsonLd} bigSearch
 >
   <div slot="hero" class="home-hero">
     <div>
-      <h1>What the error really means, and what to change.</h1>
-      <p class="lead">Paste what your terminal said. If we have it, you get each mistake that gives that message, with the code that fails and the code that works.</p>
+      <h1>What that error is really telling you, and how to fix it.</h1>
+      <p class="lead">Paste in whatever your terminal just threw at you. If it's one we know, we'll show you what causes it, with code that breaks and code that works.</p>
     </div>
     <Scout />
   </div>
 
   {example && <Example page={example} />}
 
-  <Catalog pages={pages} title={`${pages.length} errors explained`}>
-    <p>{pages.length - read} were run: we broke it, fixed it, and tried {calls} other calls to see which give the same error.{read > 0 && ` The other ${read} come from reading the project's source, and say so.`}</p>
+  <Catalog pages={pages} title={`${pages.length} errors we can help with`}>
+    <p>For most of these, we wrote some code that hits the error, got it working, and kept both versions so you can try them yourself.{read > 0 && " For a few, we've only read the project's source code, and those pages tell you so."}</p>
   </Catalog>
 </Layout>
